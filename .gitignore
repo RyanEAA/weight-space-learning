@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
-data/
+/data/
 cache/
 results/*/episodes/
 results/*/deltas/
@@ -14,5 +14,6 @@ results/*_dryrun/
 *.key
 .DS_Store
 third_party/hypercl/out/
-third_party/hypercl/data/
+third_party/hypercl/datasets/
+!third_party/hypercl/data/
 notebooks/.ipynb_checkpoints/

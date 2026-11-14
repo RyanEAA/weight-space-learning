@@ -205,8 +205,8 @@ was already present.
   probability underflows to exactly 0 (logit gap ≳ 104 in float32) the entropy is `NaN`.
   `torch.argmin` propagates NaN in torch 2.x (a NaN entry is returned as the minimum); we could not
   check what torch 1.4.0 does on the same input. We instrumented a CL3 seed-1 run (monkey-patching
-  `torch.argmin` from a driver script outside the source tree) to count how often this happens;
-  the result is listed under "Runs performed".
+  `torch.argmin` from a driver script outside the source tree) to count how often this happens:
+  **never** (0 of 20,000 entropy vectors contained a NaN), so this cannot explain any CL3 gap.
 - Different torch versions draw different random numbers for the same seed in some ops and use
   different kernels, so per-seed numbers are not expected to match the authors' per-seed numbers
   (which are not published anyway); only the distribution over seeds is comparable.
@@ -225,15 +225,32 @@ to `third_party/hypercl/datasets/MNIST/` (4 `.gz` files + a 445 MB pickle cache)
 | `smoke_cl2_s1` | `... --infer_task_id --infer_with_entropy --cl_scenario 2 --random_seed 1` | 249 s (2 runs in parallel) | **85.78** (86.00 / 94.17 / 90.45 / 90.48 / 67.78) | 66.57 | 87.01 ± 0.47 |
 | `smoke_cl3_s1` | `... --infer_task_id --infer_with_entropy --cl_scenario 3 --random_seed 1` | 246 s (2 runs in parallel) | **56.57** (86.38 / 62.29 / 75.99 / 35.90 / 22.29) | 56.57 | 69.48 ± 0.80 |
 | `smoke_dsd_cl1` | `... --dont_set_default --infer_task_id --cl_scenario 1 --n_iter 20 --random_seed 1 --data_dir ../datasets` | 7.5 s | 97.63 (20 iterations/task, embeddings untrained; sanity check only) | n/a | — |
-| `smoke_cl3_s2` | as `smoke_cl3_s1` with `--random_seed 2` | see below | see below | | 69.48 ± 0.80 |
-| `smoke_cl3_s3` | as `smoke_cl3_s1` with `--random_seed 3` | see below | see below | | 69.48 ± 0.80 |
-| `smoke_cl2_s2` | as `smoke_cl2_s1` with `--random_seed 2` | see below | see below | | 87.01 ± 0.47 |
-| `diag_cl3_s1` | CL3 seed 1 again, via the NaN-counting driver | see below | see below | | |
+| `smoke_cl3_s2` | as `smoke_cl3_s1` with `--random_seed 2` | 543 s (4 runs in parallel) | **65.14** (94.23 / 74.98 / 55.28 / 68.73 / 32.48) | 65.14 | 69.48 ± 0.80 |
+| `smoke_cl3_s3` | as `smoke_cl3_s1` with `--random_seed 3` | 538 s (4 runs in parallel) | **65.61** (87.61 / 84.82 / 64.19 / 61.18 / 30.26) | 65.61 | 69.48 ± 0.80 |
+| `smoke_cl2_s2` | as `smoke_cl2_s1` with `--random_seed 2` | 540 s (4 runs in parallel) | **86.98** (98.87 / 93.19 / 78.98 / 91.54 / 72.31) | 65.30 | 87.01 ± 0.47 |
+| `diag_cl3_s1` | CL3 seed 1 again, via the NaN-counting driver (scratch script, source untouched) | ~9 min (4 in parallel) | **56.57** (identical to `smoke_cl3_s1`, bit-for-bit `56.570564`) | 56.57 | — |
 
-(The rows marked "see below" are filled in the "Additional seeds" subsection.)
+Summary of what we have so far (seed values, mean ± SEM over our seeds vs. the paper):
+
+| Scenario | Our seeds (`acc_after_mean`) | Ours | Paper (n = 20) |
+|---|---|---|---|
+| CL1 | 99.79 (seed 1) | 99.79 (n = 1) | 99.79 ± 0.01 |
+| CL2 | 85.78, 86.98 (seeds 1-2) | 86.38 ± 0.60 (n = 2) | 87.01 ± 0.47 (std ≈ 2.1) |
+| CL3 | 56.57, 65.14, 65.61 (seeds 1-3) | 62.44 ± 2.94 (n = 3) | 69.48 ± 0.80 (std ≈ 3.6) |
+
+CL1 and CL2 are consistent with the paper. CL3 is lower: seeds 2-3 are about one paper-std below
+the paper mean, seed 1 is ~3.6 paper-std below. With n = 3 this is suggestive, not conclusive; the
+Colab notebook (10 seeds, optionally in the original torch 1.4.0 environment) is the way to settle
+whether this is seed noise or a torch-version effect. The NaN-entropy hypothesis is **ruled out**:
+in `diag_cl3_s1` all 20,000 entropy vectors passed to `torch.argmin` (10k during-training tests +
+10k final) were NaN-free. In CL3 every error is a task-inference error (`acc_after_mean ==
+acc_task_infer_mean`), i.e. the within-head classification is essentially perfect and the gap is
+entirely in the entropy-based task inference, whose accuracy on later tasks (tasks 3-4: 22-36 %)
+is poor in our runs.
 
 Extrapolation for the full experiment on this machine (sequential): 10 seeds × (138 + 249 + 246) s
-≈ 6,300 s ≈ **1.8 h**; with three runs in parallel on the 10-core M4 (each run uses ~1.7 cores)
-≈ 40–50 min. For the paper's 20 seeds: ≈ 3.5 h sequential. On a Colab T4 the hypernet forward
+≈ 6,300 s ≈ **1.8 h**; four runs in parallel on the 10-core M4 took ~540 s each (≈ 2.25 min of wall
+time per run), so 30 runs ≈ **70 min** with 4-way parallelism. For the paper's 20 seeds: ≈ 3.5 h
+sequential / ≈ 2.3 h with 4 in parallel. On a Colab T4 the hypernet forward
 passes are faster but the CL2/CL3 test loop (batch size 1, 10k images × 5 embeddings) is
 latency-bound; expect ~1–2 min per run, i.e. ~1 h for 30 runs.
