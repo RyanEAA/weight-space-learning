@@ -5,14 +5,16 @@ main network (any ``wsl.model`` architecture: the MLP or the 1-D CNN) chunk by c
 for task embedding e_t and chunk embedding c_k the hypernetwork MLP outputs ``chunk_size``
 weights; the concatenation over k is reshaped into the main-network parameter dict.
 
-Continual learning (their eq. 2, without the look-ahead term; see ``third_party/hypercl``
-for the reference code):
+Continual learning (their eq. 2; see ``third_party/hypercl`` for the reference code):
 
-    L = L_task(f(x; h(e_t)), y)  +  beta / (t) * sum_{j < t} || h(e_j; theta) - h(e_j; theta*) ||^2
+    L = L_task(f(x; h(e_t)), y)  +  beta / (t) * sum_{j < t} || h(e_j; theta + dtheta) - h(e_j; theta*) ||^2
 
-where theta* are the hypernetwork parameters frozen at the start of task t and the targets
-h(e_j; theta*) are computed once per task boundary ("stored targets"). The task embeddings
-of earlier tasks are frozen; only e_t and theta are trained on task t.
+where theta* are the hypernetwork parameters frozen at the start of task t, the targets
+h(e_j; theta*) are computed once per task boundary ("stored targets"), and dtheta is the
+*look-ahead*: the (detached) parameter change the optimiser is about to make for the task loss,
+emulated for Adam exactly as hypercl's ``utils/optim_step.calc_delta_theta`` does
+(``lookahead=False`` drops the term, i.e. evaluates the regulariser at theta). The task
+embeddings of earlier tasks are frozen; only e_t and theta are trained on task t.
 
 Scenarios (same conventions as the rest of the package / van de Ven et al. 2022):
   task-IL   : the task id is given -> use e_t and arg-max over that task's output units
@@ -56,6 +58,7 @@ class HnetConfig:
     reg_batch_tasks: int = -1         # number of earlier tasks sampled per step (-1 = all)
     init_scale: float = 1.0           # scales the hypernet output init (keeps main-net init sane)
     grad_clip: float = 1.0            # global-norm gradient clipping (training is unstable without it)
+    lookahead: bool = True            # evaluate the regulariser at theta + dtheta (hypercl default)
 
 
 class ChunkedHypernet(nn.Module):
@@ -129,6 +132,26 @@ class _FunctionalMain:
             h = torch.relu(F.conv1d(h, p[f"{s.name}.W"], p[f"{s.name}.b"], stride=s.stride, padding=s.pad))
         h = h.flatten(1)
         return h @ p["head.W"] + p["head.b"]
+
+
+def adam_delta(opt: torch.optim.Adam, params: List[torch.nn.Parameter]) -> List[torch.Tensor]:
+    """The change each parameter is about to receive from ``opt.step()`` given the current .grad
+    (Adam without weight decay / amsgrad), detached; mirrors hypercl's calc_delta_theta."""
+    out = []
+    for group in opt.param_groups:
+        lr, (b1, b2), eps = group["lr"], group["betas"], group["eps"]
+        for p in group["params"]:
+            if p.grad is None:
+                out.append(torch.zeros_like(p)); continue
+            g = p.grad.detach()
+            st = opt.state.get(p, {})
+            step = int(st["step"]) + 1 if "step" in st else 1
+            m = st["exp_avg"] * b1 + (1 - b1) * g if "exp_avg" in st else (1 - b1) * g
+            v = st["exp_avg_sq"] * b2 + (1 - b2) * g * g if "exp_avg_sq" in st else (1 - b2) * g * g
+            m_hat = m / (1 - b1 ** step)
+            v_hat = v / (1 - b2 ** step)
+            out.append(-lr * m_hat / (v_hat.sqrt() + eps))
+    return out
 
 
 class HnetModel:
@@ -237,14 +260,26 @@ def train_sequence(scenario: Scenario, params0: Params, cfg: HnetConfig, model_s
                 else:
                     loss = F.cross_entropy(logits[:, units], remap[yb])
                 examples_seen += int(len(bi)); forward_examples += 3 * int(len(bi))
+                loss.backward()
+                model.hnet.task_emb.grad.mul_(emb_mask)
                 if t > 0 and cfg.beta > 0:
                     js = list(range(t))
                     if 0 < cfg.reg_batch_tasks < t:
                         js = rng.choice(t, cfg.reg_batch_tasks, replace=False).tolist()
-                    reg = sum(((model.hnet(j) - targets[j]) ** 2).sum() for j in js) / len(js)
-                    loss = loss + cfg.beta * reg
-                loss.backward()
-                model.hnet.task_emb.grad.mul_(emb_mask)
+                    if cfg.lookahead:
+                        # regulariser evaluated at theta + dtheta, dtheta = the task-loss Adam step (detached)
+                        names = [n for n, _ in model.hnet.named_parameters()]
+                        plist = [q for _, q in model.hnet.named_parameters()]
+                        deltas = adam_delta(opt, plist)
+                        shifted = {n: q + d for n, q, d in zip(names, plist, deltas)}
+
+                        def h_shift(j):
+                            return torch.func.functional_call(model.hnet, shifted, (j,))
+                        reg = sum(((h_shift(j) - targets[j]) ** 2).sum() for j in js) / len(js)
+                    else:
+                        reg = sum(((model.hnet(j) - targets[j]) ** 2).sum() for j in js) / len(js)
+                    (cfg.beta * reg).backward()
+                    model.hnet.task_emb.grad.mul_(emb_mask)
                 if cfg.grad_clip > 0:
                     torch.nn.utils.clip_grad_norm_(model.hnet.parameters(), cfg.grad_clip)
                 opt.step()

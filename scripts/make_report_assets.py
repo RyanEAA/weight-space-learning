@@ -88,25 +88,45 @@ def load(paths):
 
 
 # ---------------------------------------------------------------------------
+def _read_block_a(path):
+    """Block A CSV in either format: scripts/run_blockA_local.py (scenario 'CL1', acc) or the Colab
+    notebook (scenario 1/2/3, acc_after_mean). Returns a frame with columns scenario ('CLn'), acc."""
+    if not os.path.exists(path):
+        return None
+    d = pd.read_csv(path)
+    d["scenario"] = d["scenario"].astype(str).str.replace(r"^(\d)$", r"CL\1", regex=True)
+    if "acc" not in d and "acc_after_mean" in d:
+        d["acc"] = d["acc_after_mean"].astype(float)
+    return d
+
+
 def block_a_table(out_dir):
     lines = ["# Block A: HNET+ENT on Split MNIST vs. von Oswald et al. (2020), Table 1", "",
-             "Task-averaged final test accuracy (%), mean ± SEM. Paper: n = 20 seeds.", "",
-             "| scenario | paper (n=20) | hypercl code, our run | compact re-implementation (ours) |", "|---|---|---|---|"]
-    orig = pd.read_csv("report_assets/blockA_results.csv") if os.path.exists("report_assets/blockA_results.csv") else None
+             "Task-averaged final test accuracy (%), mean ± SEM over seeds. Paper: n = 20 seeds. "
+             "hypercl = the authors' code (third_party/hypercl, commit e325678) with the paper's default flags; "
+             "'local' = ported to Python 3.13 / torch 2.15 on CPU (scripts/run_blockA_local.py); "
+             "'Colab' = original environment, Python 3.7 / torch 1.4.0 (notebooks/blockA_colab.ipynb). "
+             "'compact' = our approximate re-implementation (wsl/baselines/hypernet.py) with hypercl's hyper-parameters.", "",
+             "| scenario | paper (n=20) | hypercl, local torch 2.15 | hypercl, Colab torch 1.4 | compact re-implementation (ours) |",
+             "|---|---|---|---|---|"]
+    local = _read_block_a("report_assets/blockA_results.csv")
+    colab = _read_block_a("report_assets/blockA_results_colab.csv")
     ours = pd.read_csv("report_assets/hnet_validation.csv") if os.path.exists("report_assets/hnet_validation.csv") else None
+
+    def cell(df, col, key, val):
+        if df is None or key not in df:
+            return "not run"
+        g = df[df[key] == val][col].astype(float)
+        if len(g) == 0:
+            return "not run"
+        sem = g.std(ddof=1) / np.sqrt(len(g)) if len(g) > 1 else float("nan")
+        return f"{g.mean():.2f} ± {sem:.2f} (n={len(g)})"
     for il, (name, m, s) in PAPER_T1.items():
-        def cell(df, col, key):
-            if df is None:
-                return "not run"
-            g = df[df[key] == (il if key == "il_type" else name)][col] if key in df else pd.Series(dtype=float)
-            if len(g) == 0:
-                return "not run"
-            sem = g.std(ddof=1) / np.sqrt(len(g)) if len(g) > 1 else float("nan")
-            return f"{g.mean():.2f} ± {sem:.2f} (n={len(g)})"
-        lines.append(f"| {name} ({il}-IL) | {m:.2f} ± {s:.2f} | {cell(orig, 'acc', 'scenario')} | {cell(ours, 'task_avg_acc', 'il_type')} |")
-    lines += ["", "Sources: `report_assets/blockA_results.csv` (hypercl via `notebooks/blockA_colab.ipynb` or the local port, "
-              "see `third_party/hypercl/CHANGES.md`), `report_assets/hnet_validation.csv` "
-              "(`scripts/validate_hnet_split_mnist.py`). Gaps are discussed in the report."]
+        lines.append(f"| {name} ({il}-IL) | {m:.2f} ± {s:.2f} | {cell(local, 'acc', 'scenario', name)} | "
+                     f"{cell(colab, 'acc', 'scenario', name)} | {cell(ours, 'task_avg_acc', 'il_type', il)} |")
+    lines += ["", "The CL3 gap of the local run (62.3 vs 69.5, about 5 standard errors) is systematic, not seed noise; "
+              "the Colab column tests whether the torch version explains it. Sources: `report_assets/blockA_results.csv`, "
+              "`report_assets/blockA_results_colab.csv`, `report_assets/hnet_validation.csv`."]
     open(os.path.join(out_dir, "blockA_table.md"), "w").write("\n".join(lines) + "\n")
 
 

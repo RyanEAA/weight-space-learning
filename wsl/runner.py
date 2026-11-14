@@ -103,6 +103,8 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
     if cfg["method"] == "random_edit":
         ref = cfg["reference"]
         parts[0] = f"random_edit-of-{ref.get('method', 'llm')}-{ref.get('llm', {}).get('condition', cfg['llm']['condition'])}"
+        if ref.get("repeat"):
+            parts[0] += f"-r{ref['repeat']}"
     # method-specific hyper-parameters that differ from the defaults (keeps earlier ids stable)
     hp = {"ewc": ("ewc_lambda", "lam"), "si": ("si_c", "c"), "lwf": ("lwf_alpha", "alpha"),
           "er": ("buffer_per_class", "buf"), "agem": ("buffer_per_class", "buf")}.get(cfg["method"])
