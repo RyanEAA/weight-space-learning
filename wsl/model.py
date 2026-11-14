@@ -4,6 +4,8 @@ Two architectures are registered (``ARCHS``):
 
   mlp     params = {"W1": (n_in, width), "b1": (width,), "W2": (width, n_out), "b2": (n_out,)}
           logits = relu(x @ W1 + b1) @ W2 + b2
+  mlp2    two hidden layers of ``width`` (W1,b1,W2,b2,W3,b3); used only to validate the compact
+          HNET+ENT against hypercl's 400-400 Split MNIST classifier
   cnn1d   the 3k-parameter strided 1-D CNN used for MNIST-1D (40 inputs):
             conv1: 1 -> C channels, kernel 5, stride 2, pad 2   (40 -> 20)
             conv2: C -> C channels, kernel 5, stride 2, pad 2   (20 -> 10)
@@ -61,6 +63,7 @@ class Arch:
 
 
 MLP_ARCH = Arch("mlp")
+MLP2_ARCH = Arch("mlp2")
 
 
 def cnn_arch(channels: int = CNN_CHANNELS) -> Arch:
@@ -69,11 +72,13 @@ def cnn_arch(channels: int = CNN_CHANNELS) -> Arch:
                                 ConvSpec("conv3", c, c, 3, 2, 1)])
 
 
-ARCHS = {"mlp": MLP_ARCH, "cnn1d": cnn_arch()}
+ARCHS = {"mlp": MLP_ARCH, "mlp2": MLP2_ARCH, "cnn1d": cnn_arch()}
 
 
 def arch_of(p: Params) -> Arch:
     """Infer the architecture from the parameter keys."""
+    if "W3" in p:
+        return MLP2_ARCH
     if "W1" in p:
         return MLP_ARCH
     if "conv1.W" in p:
@@ -87,6 +92,8 @@ def layer_names(p: Params) -> List[str]:
 
 def head_names(p: Params) -> Tuple[str, str]:
     """(weight key, bias key) of the output layer; weight is (in_features, n_out)."""
+    if "W3" in p:
+        return ("W3", "b3")
     return ("W2", "b2") if "W1" in p else ("head.W", "head.b")
 
 
@@ -101,6 +108,10 @@ def conv_out_len(L: int, s: ConvSpec) -> int:
 def describe_arch(p: Params) -> Dict[str, object]:
     """Human-readable architecture description for prompts and the describe_model tool."""
     a = arch_of(p)
+    if a.name == "mlp2":
+        return {"family": "mlp2", "summary": f"MLP {p['W1'].shape[0]} -> {p['W1'].shape[1]} -> {p['W2'].shape[1]} (ReLU) -> {p['W3'].shape[1]}",
+                "forward": "logits = relu(relu(x @ W1 + b1) @ W2 + b2) @ W3 + b3",
+                "layers": {k: list(p[k].shape) for k in layer_names(p)}, "n_parameters": n_params(p)}
     if not a.is_cnn:
         n_in, width = p["W1"].shape
         return {"family": "mlp",
@@ -165,6 +176,11 @@ def init_params(n_in: int, width: int, n_out: int, model_seed: int, arch: str = 
             "W2": rng.uniform(-b2, b2, (width, n_out)).astype(np.float32),
             "b2": rng.uniform(-b2, b2, (n_out,)).astype(np.float32),
         }
+    if arch == "mlp2":
+        b1, b2 = 1.0 / np.sqrt(n_in), 1.0 / np.sqrt(width)
+        return {"W1": rng.uniform(-b1, b1, (n_in, width)).astype(np.float32), "b1": rng.uniform(-b1, b1, (width,)).astype(np.float32),
+                "W2": rng.uniform(-b2, b2, (width, width)).astype(np.float32), "b2": rng.uniform(-b2, b2, (width,)).astype(np.float32),
+                "W3": rng.uniform(-b2, b2, (width, n_out)).astype(np.float32), "b3": rng.uniform(-b2, b2, (n_out,)).astype(np.float32)}
     if arch == "cnn1d":
         assert n_in == CNN_INPUT_LEN, f"cnn1d expects {CNN_INPUT_LEN} inputs, got {n_in}"
         a = cnn_arch(width)
@@ -204,7 +220,10 @@ def forward(p: Params, x: np.ndarray, return_hidden: bool = False):
     the output layer (hidden activations for the MLP, flattened conv features for the CNN)."""
     a = arch_of(p)
     x = np.asarray(x, dtype=np.float32)
-    if not a.is_cnn:
+    if a.name == "mlp2":
+        h = np.maximum(x @ p["W1"] + p["b1"], 0.0)
+        h = np.maximum(h @ p["W2"] + p["b2"], 0.0)
+    elif not a.is_cnn:
         h = np.maximum(x @ p["W1"] + p["b1"], 0.0)
     else:
         h = x[:, None, :]
@@ -281,6 +300,10 @@ def shuffle_hidden(p: Params, seed: int) -> Params:
     matching rows of the head (row index = channel * L + position).
     """
     rng = np.random.default_rng([int(seed), 2024])
+    if arch_of(p).name == "mlp2":
+        perm = rng.permutation(p["W2"].shape[1])
+        q = copy_params(p); q["W2"] = p["W2"][:, perm].copy(); q["b2"] = p["b2"][perm].copy(); q["W3"] = p["W3"][perm, :].copy()
+        return q
     if not arch_of(p).is_cnn:
         perm = rng.permutation(p["W1"].shape[1])
         return {"W1": p["W1"][:, perm].copy(), "b1": p["b1"][perm].copy(),
@@ -313,7 +336,12 @@ def to_torch(p: Params):
         def __init__(self):
             super().__init__()
             self.arch = a
-            if not a.is_cnn:
+            if a.name == "mlp2":
+                self.fc1 = nn.Linear(*p["W1"].shape); self.fc2 = nn.Linear(*p["W2"].shape); self.fc3 = nn.Linear(*p["W3"].shape)
+                with torch.no_grad():
+                    for fc, W, b in ((self.fc1, "W1", "b1"), (self.fc2, "W2", "b2"), (self.fc3, "W3", "b3")):
+                        fc.weight.copy_(torch.from_numpy(p[W].T)); fc.bias.copy_(torch.from_numpy(p[b]))
+            elif not a.is_cnn:
                 n_in, width = p["W1"].shape
                 self.fc1 = nn.Linear(n_in, width)
                 self.fc2 = nn.Linear(width, p["W2"].shape[1])
@@ -333,6 +361,8 @@ def to_torch(p: Params):
                     self.head.weight.copy_(torch.from_numpy(p["head.W"].T)); self.head.bias.copy_(torch.from_numpy(p["head.b"]))
 
         def forward(self, x):
+            if self.arch.name == "mlp2":
+                return self.fc3(torch.relu(self.fc2(torch.relu(self.fc1(x)))))
             if not self.arch.is_cnn:
                 return self.fc2(torch.relu(self.fc1(x)))
             h = x.unsqueeze(1)
@@ -341,6 +371,10 @@ def to_torch(p: Params):
             return self.head(h.flatten(1))
 
         def to_params(self) -> Params:
+            if self.arch.name == "mlp2":
+                return {"W1": self.fc1.weight.detach().numpy().T.copy(), "b1": self.fc1.bias.detach().numpy().copy(),
+                        "W2": self.fc2.weight.detach().numpy().T.copy(), "b2": self.fc2.bias.detach().numpy().copy(),
+                        "W3": self.fc3.weight.detach().numpy().T.copy(), "b3": self.fc3.bias.detach().numpy().copy()}
             if not self.arch.is_cnn:
                 return {"W1": self.fc1.weight.detach().numpy().T.copy(), "b1": self.fc1.bias.detach().numpy().copy(),
                         "W2": self.fc2.weight.detach().numpy().T.copy(), "b2": self.fc2.bias.detach().numpy().copy()}

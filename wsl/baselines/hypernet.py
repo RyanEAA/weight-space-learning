@@ -103,6 +103,7 @@ class _FunctionalMain:
         self.shapes = {k: like[k].shape for k in like}
         self.sizes = {k: int(np.prod(like[k].shape)) for k in like}
         self.is_cnn = "conv1.W" in like
+        self.is_mlp2 = "W3" in like
         if self.is_cnn:
             from ..model import arch_of
             self.convs = arch_of(like).convs
@@ -117,6 +118,9 @@ class _FunctionalMain:
 
     def __call__(self, vec: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
         p = self.unpack(vec)
+        if self.is_mlp2:
+            h = torch.relu(torch.relu(x @ p["W1"] + p["b1"]) @ p["W2"] + p["b2"])
+            return h @ p["W3"] + p["b3"]
         if not self.is_cnn:
             h = torch.relu(x @ p["W1"] + p["b1"])
             return h @ p["W2"] + p["b2"]

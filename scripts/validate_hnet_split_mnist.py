@@ -36,6 +36,9 @@ def main():
     ap.add_argument("--out", default="report_assets/hnet_validation.csv")
     ap.add_argument("--train-per-task", type=int, default=None)
     ap.add_argument("--grad-clip", type=float, default=1.0)
+    ap.add_argument("--arch", default="mlp2", help="mlp2 = hypercl's 400-400 classifier")
+    ap.add_argument("--emb", type=int, default=96)
+    ap.add_argument("--batch", type=int, default=128)
     a = ap.parse_args()
     rows = []
     if os.path.exists(a.out):
@@ -46,14 +49,16 @@ def main():
                 continue
             sc = make_scenario("split_mnist", il, seed, n_tasks=5, classes_per_task=2, mnist_side=28,
                                train_per_task=a.train_per_task)
-            p0 = init_params(sc.n_inputs, a.width, sc.n_outputs, seed)
-            cfg = HnetConfig(epochs=a.epochs, beta=a.beta, lr=a.lr, chunk_size=a.chunk,
+            p0 = init_params(sc.n_inputs, a.width, sc.n_outputs, seed, a.arch)
+            cfg = HnetConfig(epochs=a.epochs, beta=a.beta, lr=a.lr, chunk_size=a.chunk, emb_size=a.emb,
+                             chunk_emb_size=a.emb, batch_size=a.batch,
                              hidden=[int(h) for h in a.hidden.split(",")], grad_clip=a.grad_clip)
             t0 = time.time()
             out = train_sequence(sc, p0, cfg, seed)
             acc = float(np.mean(out["R"][-1])) * 100
             rows.append({"il_type": il, "seed": seed, "task_avg_acc": acc, "acc_all": out["extra"]["acc_all"] * 100,
-                         "hnet_params": out["memory_floats"], "epochs": a.epochs, "beta": a.beta,
+                         "hnet_params": out["memory_floats"], "epochs": a.epochs, "beta": a.beta, "arch": a.arch,
+                         "width": a.width, "hidden": a.hidden, "chunk": a.chunk, "emb": a.emb, "lr": a.lr,
                          "wall_s": round(time.time() - t0, 1)})
             print(f"{il:7s} seed {seed}: task-avg acc {acc:.2f}  (paper {PAPER[il][0]})  {rows[-1]['wall_s']}s")
             os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)

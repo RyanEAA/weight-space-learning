@@ -214,3 +214,16 @@ def test_parse_oneshot_cnn_view():
     full = {"conv1.W": np.zeros((16, 5)).tolist()}
     q = parse_oneshot_reply("```json\n" + json.dumps(full) + "\n```", p)
     assert np.all(q["conv1.W"] == 0) and q["conv1.W"].shape == (16, 1, 5)
+
+
+def test_mlp2_forward_matches_torch():
+    import torch
+    from wsl.model import from_torch, head_names, to_torch
+
+    p = init_params(12, 7, 4, 0, arch="mlp2")
+    assert head_names(p) == ("W3", "b3") and list(p) == ["W1", "b1", "W2", "b2", "W3", "b3"]
+    x = np.random.default_rng(0).normal(size=(5, 12)).astype(np.float32)
+    assert np.allclose(forward(p, x), to_torch(p)(torch.from_numpy(x)).detach().numpy(), atol=1e-5)
+    assert all(np.array_equal(p[k], from_torch(to_torch(p))[k]) for k in p)
+    q = shuffle_hidden(p, 1)
+    assert np.allclose(forward(p, x), forward(q, x), atol=1e-5)
