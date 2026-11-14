@@ -216,30 +216,56 @@ is kept as written; the bar it sets is therefore "CMA-ES or naive W_B plus 5 poi
 
 ## Running
 
+One command per experiment. Every sweep resumes (runs whose id is already in
+`results/<name>/runs.csv` are skipped) and writes one row per run; LLM sweeps also write one
+JSONL transcript per episode under `results/<name>/episodes/`.
+
 ```bash
-# 1. classical + weight-space + search baselines, Split MNIST, 3 scenarios, 5 seeds (~1 min)
+# --- main setting: MNIST-1D, 3k 1-D CNN, two-task Merge -------------------------------------
+python -m wsl.sweep configs/mnist1d_cnn_baselines.yaml   # every non-LLM method, 5 seeds (~15 min, 4 workers)
+python -m wsl.sweep configs/mnist1d_cnn_hnet.yaml        # HNET+ENT (approximate re-implementation), 5 seeds (~1 min)
+python -m wsl.sweep configs/mnist1d_cnn_hnet_beta.yaml   # its beta grid (appendix)
+python -m wsl.sweep configs/mnist1d_cnn_ewc_lambda.yaml  # EWC lambda sweep (appendix)
+
+# --- LLM runs (claude-cli backend, subscription-billed; see the decision rule) ---------------
+python -m wsl.sweep configs/smoke_cli.yaml               # one smoke episode (Sonnet, ~30 s)
+python -m wsl.sweep configs/pilot_opus.yaml              # pilot: Opus, 1 seed, K=0/10/25 x 3 repeats (9 episodes, ~1.5 h)
+python -m wsl.sweep configs/random_edit.yaml             # random-edit control matched to the pilot's edits (needs the pilot)
+python -m wsl.sweep configs/main_llm.yaml                # Opus, 3 seeds, K=0/10/25
+python -m wsl.sweep configs/controls_perm.yaml           # input-permutation control: LLM + nearest baselines, 3 seeds
+python scripts/isolation_check.py --model claude-sonnet-5-5   # the isolation check (report_assets/isolation_check.md)
+
+# --- Block A: HNET+ENT on Split MNIST with the authors' code ---------------------------------
+python scripts/run_blockA_local.py --seeds 10 --workers 3     # ported hypercl, CPU (~50 min with 3 workers)
+#   notebooks/blockA_colab.ipynb: same grid in the original Python 3.7 / torch 1.4 environment on Colab;
+#   save its blockA_results.csv as report_assets/blockA_results_colab.csv to add the column to the table.
+python scripts/validate_hnet_split_mnist.py --seeds 3 --epochs 21 --width 400 --arch mlp2 \
+       --chunk 42000 --hidden 10,10 --emb 96 --batch 128 --beta 0.01   # our re-implementation vs. the paper (~8 min)
+
+# --- report ---------------------------------------------------------------------------------
+python scripts/make_report_assets.py                     # every table and figure -> report_assets/
+python scripts/failure_analysis.py results/pilot_opus results/main_llm   # transcript analysis of the LLM episodes
+
+# --- legacy MLP setting (Split / Permuted MNIST, 5 tasks) -----------------------------------
 python -m wsl.sweep configs/baselines_split_mnist.yaml
-python -m wsl.sweep configs/baselines_other_datasets.yaml       # Permuted MNIST, MNIST-1D
-python -m wsl.sweep configs/budget_curves.yaml                  # search methods vs K
-
-# 2. mock LLM end to end (no API calls) + cost estimate for the grid
-python -m wsl.sweep configs/mock_e2e.yaml --dry-run
-
-# 3. cost estimate for any sweep without running it (optionally exact counts via the free count_tokens endpoint)
-python scripts/estimate_cost.py configs/llm_full.yaml [--count-tokens-api]
-
-# 4. real pilot (1 seed, C0 and C2 with K=10)  -- spends money; needs ANTHROPIC_API_KEY
-python -m wsl.sweep configs/llm_pilot.yaml
-python -m wsl.sweep configs/random_edit_control.yaml            # control matched to the pilot's edits
-
-# figures + summary table from one or more runs.csv
-python scripts/make_figures.py results/baselines_split_mnist/runs.csv results/llm_pilot/runs.csv figures/pilot
+python -m wsl.sweep configs/mock_e2e.yaml --dry-run      # mock LLM end to end + cost estimate (no model calls)
+python scripts/estimate_cost.py configs/llm_full.yaml     # API-backend cost estimate for any sweep
+python scripts/make_figures.py results/baselines_split_mnist/runs.csv figures/baselines
 ```
 
-Useful flags: `--list` (print the run ids), `--max-runs N`, `--workers N`. Sweeps resume:
-runs whose id is already in `results/<name>/runs.csv` are skipped. Every LLM reply is
-cached under `cache/llm/` by a hash of the full request, so re-running an identical
-sweep costs nothing; `results/<name>/ledger.json` records actual vs. nominal spend.
+Useful flags: `--list` (print the run ids), `--max-runs N`, `--workers N`, `--dry-run` (mock
+client). API-backend replies are cached under `cache/llm/` by a hash of the full request;
+`results/<name>/ledger.json` records spend (nominal $ for the claude-cli backend).
+
+| output | produced by |
+|---|---|
+| `report_assets/blockA_table.md` | `make_report_assets.py` from `blockA_results*.csv`, `hnet_validation.csv` |
+| `report_assets/merge_table.md` / `.csv` | `make_report_assets.py` from the MNIST-1D sweeps |
+| `report_assets/fig_budget.png` | same (curves from `results/<sweep>/curves/*.json`) |
+| `report_assets/cost_table.md` | same |
+| `report_assets/fig_controls.png` | same, once `results/controls_perm` exists |
+| `report_assets/llm_examples.md`, `failure_analysis.md` | `make_report_assets.py`, `failure_analysis.py` from the transcripts |
+| `report_assets/methods_notes.md` | `make_report_assets.py` (settings, sizing table, harness rules) |
 
 ### Budget safety
 
