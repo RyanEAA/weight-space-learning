@@ -106,15 +106,15 @@ def main():
         r = (accuracy(q, sc.tasks[0].x_test, sc.tasks[0].y_test), accuracy(q, sc.tasks[1].x_test, sc.tasks[1].y_test), eval_union(q, sc))
         ph.append(r); md.append(f"| ds{ds} | {r[0]:.3f} | {r[1]:.3f} | {r[2]:.3f} |")
     md += [f"| mean | {np.mean([r[0] for r in ph]):.3f} | {np.mean([r[1] for r in ph]):.3f} | {np.mean([r[2] for r in ph]):.3f} |", "",
-           "Reading: W_B's features are NOT destroyed. With a refitted linear head they classify the old digits at 0.81 "
-           "(W_A's features: 0.89; random features: 0.55) and all ten digits at 0.66, i.e. about the level of ER and "
-           "HNET+ENT. What fine-tuning broke is the *old-class head columns* (and biases), which no longer match the "
-           "drifted features: rescaling them (Weight Aligning) or shifting the new-class logits (bias calibration, "
-           "oracle calibration) cannot fix that, but refitting the head can, even from the 100 probe examples. The "
-           "earlier statement that 'the forgetting lives in the features' was too strong; the correct statement is: "
-           "the features drifted enough that the *stored* old-class head is useless, and a new head must be fitted "
-           "to them. Fitting is exactly what the harness forbids the LLM, so `probe_head` is reported as a ceiling "
-           "for data-driven head-only repair, not as a competitor under the LLM's rules.", ""]
+           "Reading: W_B's features are NOT destroyed. With a linear head refitted on the full training split they classify "
+           "the old digits at 0.81 (W_A's features: 0.89; random features: 0.55) and all ten digits at 0.66, about the level "
+           "of ER and HNET+ENT. What fine-tuning broke is the *old-class head columns* (and biases), which no longer match the "
+           "drifted features; rescaling them (Weight Aligning) or shifting the new-class logits (bias calibration, oracle "
+           "calibration) cannot fix that. A refit needs data, though: from the 100-example probe set alone the refitted head "
+           "reaches only 0.36 all-digit accuracy (over-fit; below naive's 0.47), so at the LLM's information level a "
+           "head-only repair does not beat W_B either. The earlier statement that 'the forgetting lives in the features' was "
+           "too strong; the accurate statement is: the features drifted enough that the stored old-class head is useless, "
+           "and recovering them needs a head fitted on far more labelled data than the probe set provides.", ""]
     # ---------------- (c) forgetting curves -------------------------------------------------
     md += ["## (c) Forgetting curves during task-B fine-tuning (seed ds0/ms10)", ""]
     sc, p0, wa, wb = cache[(0, 10)]
