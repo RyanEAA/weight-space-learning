@@ -26,8 +26,8 @@ W_A: random init trained on digits 0-4 (Adam, lr 2e-3, batch 64, 60 epochs, 2,40
 
 ## Baselines
 
-- Gradient methods (same optimiser/epochs): naive, joint (union of all data so far), EWC (diagonal Fisher from 1000 samples; λ as in the table), SI (c=1, ξ=0.1), LwF (α=1, T=2), ER and A-GEM (class-balanced buffer, 10 per class).
-- HNET+ENT (adapted): chunked task-conditioned hypernetwork generating all 2,986 CNN weights (task emb 8, chunk emb 8, chunk 500, MLP 50-50), output regulariser β=10 on stored targets, Adam lr 1e-3, 60 epochs per task, gradient clipping 1.0; entropy-based task inference at test time (5-way softmax per task head).
+- Gradient methods (same optimiser/epochs): naive, joint (union of all data so far), EWC (diagonal Fisher from 1000 samples; λ=100; a sweep over λ ∈ {1e2, 1e3, 1e4, 1e5} on 5 seeds changed all-digit accuracy by < 1.5 points, `results/mnist1d_cnn_ewc_lambda`), SI (c=1, ξ=0.1), LwF (α=1, T=2), ER and A-GEM (class-balanced buffer, 10 per class).
+- HNET+ENT (adapted): chunked task-conditioned hypernetwork generating all 2,986 CNN weights (task emb 8, chunk emb 8, chunk 500, MLP 50-50, plus a learnable per-chunk offset initialised to a standard CNN init so that the generated network is trainable on every seed), output regulariser on stored targets (β chosen on 5 seeds from {0.3, 1, 3, 10}, see `results/mnist1d_cnn_hnet_beta`), Adam lr 1e-3, 60 epochs per task, gradient clipping 1.0, earlier task embeddings frozen; entropy-based task inference at test time (softmax over each task's 5 output units, lowest entropy wins; 2 classifier passes per test example). Deviations from hypercl: no look-ahead term in the regulariser, chunk offsets, epochs instead of iterations; validated on Split MNIST (blockA_table.md).
 - Weight-space: plain average, probe-chosen interpolation (11 alphas), ORACLE interpolation (21 alphas on the test set), weight imprinting, Weight Aligning (Zhao et al. 2020), probe-calibrated bias correction (K candidates).
 - Search: random search, (1+1)-ES (σ = 0.1 × RMS of W_B − W_A), CMA-ES over 8 per-tensor interpolation coefficients + 10 bias offsets; exactly K fitness evaluations, fitness = task-balanced probe accuracy + 0.01 × mean log p.
 - Random-edit control: same support size and value multiset as the LLM's saved edit, random positions and signs.
@@ -165,7 +165,7 @@ base:
     hidden:
     - 50
     - 50
-    beta: 10.0
+    beta: 0.3
     epochs: 60
     lr: 0.001
     batch_size: 64
@@ -184,5 +184,50 @@ seeds:
   - 13
   - 14
 workers: 2
+```
+
+### `configs/mnist1d_cnn_hnet_beta.yaml`
+
+```yaml
+name: mnist1d_cnn_hnet_beta
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  method: hnet_ent
+  hnet:
+    emb_size: 8
+    chunk_emb_size: 8
+    chunk_size: 500
+    hidden:
+    - 50
+    - 50
+    epochs: 60
+    lr: 0.001
+    batch_size: 64
+    grad_clip: 1.0
+grid:
+  hnet.beta:
+  - 0.3
+  - 1.0
+  - 3.0
+  - 10.0
+seeds:
+  data:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  model:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+workers: 3
 ```
 

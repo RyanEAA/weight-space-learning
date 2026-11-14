@@ -1,0 +1,15 @@
+# HNET+ENT beta grid on the main setting (5 seeds each); the chosen beta goes into mnist1d_cnn_hnet.yaml.
+name: mnist1d_cnn_hnet_beta
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  method: hnet_ent
+  hnet: {emb_size: 8, chunk_emb_size: 8, chunk_size: 500, hidden: [50, 50], epochs: 60, lr: 0.001, batch_size: 64, grad_clip: 1.0}
+grid:
+  hnet.beta: [0.3, 1.0, 3.0, 10.0]
+seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
+workers: 3

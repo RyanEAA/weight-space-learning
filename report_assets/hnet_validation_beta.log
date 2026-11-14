@@ -5,3 +5,14 @@ scenario   ours (mean +- SEM, n)        paper (HNET+ENT, n=20)
 domain      88.55 +-   nan (n=1)      87.01 +- 0.47
 class       58.27 +-   nan (n=1)      69.48 +- 0.80
 class   seed 0: task-avg acc 58.20  (paper 69.48)  62.2s
+domain  seed 0: task-avg acc 83.94  (paper 87.01)  47.1s
+
+scenario   ours (mean +- SEM, n)        paper (HNET+ENT, n=20)
+domain      83.94 +-   nan (n=1)      87.01 +- 0.47
+class       58.20 +-   nan (n=1)      69.48 +- 0.80
+class   seed 0: task-avg acc 48.08  (paper 69.48)  46.0s
+domain  seed 0: task-avg acc 83.34  (paper 87.01)  30.2s
+
+scenario   ours (mean +- SEM, n)        paper (HNET+ENT, n=20)
+domain      83.34 +-   nan (n=1)      87.01 +- 0.47
+class       48.08 +-   nan (n=1)      69.48 +- 0.80

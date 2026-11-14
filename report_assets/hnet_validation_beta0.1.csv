@@ -1,2 +1,3 @@
 il_type,seed,task_avg_acc,acc_all,hnet_params,epochs,beta,wall_s
 class,0,58.196399098029175,58.46,211430,10,0.1,62.2
+domain,0,83.94005120621563,84.0,211422,10,0.1,47.1

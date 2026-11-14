@@ -51,11 +51,15 @@ MNIST-1D is generated procedurally from the data seed (no download). The optiona
 CIFAR-10 feature extraction (`dataset: cifar10_feats`) downloads CIFAR-10 and an
 ImageNet ResNet-18 and takes several minutes on CPU the first time.
 
-For the LLM conditions export an API key; it is read by the Anthropic SDK only and is
-never stored or logged:
+LLM conditions have three backends (`llm.backend` in the YAML): `mock` (no model, for tests
+and dry runs), `api` (Anthropic Messages API; export `ANTHROPIC_API_KEY`, which is read by the
+SDK only and never stored or logged) and `claude-cli` (the backend used for every real run in
+the report: Claude Code in headless mode on a Claude subscription; needs the `claude` CLI
+installed and logged in, see "The claude-cli backend and its isolation" below).
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
+export ANTHROPIC_API_KEY=sk-ant-...      # api backend only
+claude --version                          # claude-cli backend: 2.1.292 was used
 ```
 
 ## Protocol
@@ -123,6 +127,57 @@ permutation to the input features (prior knowledge of digit shapes becomes usele
 the weights are shown, a function-preserving change that should not hurt a model that
 truly reads weights; MNIST-1D is procedurally generated. No tool computes gradients,
 runs an optimiser or executes code.
+
+## Main setting of the report: MNIST-1D, 3k 1-D CNN, two-task Merge
+
+The report's main experiment (`configs/mnist1d_cnn_*.yaml`) uses MNIST-1D (40-point signals,
+procedurally generated per data seed) and a **2,986-parameter strided 1-D CNN**
+(`arch: cnn1d`: three Conv1d layers 1→16→16→16 with kernels 5/5/3 and stride 2, ReLU, linear
+head 80→10; joint-training test accuracy 0.86-0.88). Two tasks, digits 0-4 then 5-9,
+class-incremental (one 10-way head, no task identity at test time). **Merge:** W_A is trained on
+0-4, W_B is W_A fine-tuned on 5-9 only (it has forgotten 0-4); every method receives W_A, W_B and
+a probe set of 10 training examples per class (100 examples) and must return one network that is
+good on all ten digits. **Extend** (W_A only) is optional and not part of the main results. The
+previous 49-32-10 MLP on 7×7 MNIST remains available (`arch: mlp`) and all earlier sweeps still run.
+
+The 1-D CNN was chosen from a sizing sweep (see `report_assets/methods_notes.md`): within the
+3-5k-parameter band the instructor asked for, the strided design reaches 0.86 joint accuracy;
+the conv kernels are shown to the LLM as 2-D matrices (row = output channel, column =
+input channel × tap) so every tool works unchanged.
+
+## The claude-cli backend and its isolation
+
+`llm.backend: claude-cli` runs each editing episode as one `claude -p` process
+(`wsl/llm/cli_backend.py`) that talks to the weight harness through an MCP server
+(`wsl/llm/mcp_server.py`, same tool names and JSON schemas as the API backend). Flags, with
+their meaning from the Claude Code CLI reference (https://code.claude.com/docs/en/cli-reference,
+https://code.claude.com/docs/en/headless, https://code.claude.com/docs/en/mcp; checked 2026-11-13,
+CLI 2.1.292):
+
+| flag | effect |
+|---|---|
+| fresh empty temp dir as cwd | no project files, no CLAUDE.md, no `.mcp.json` to pick up |
+| `--tools ""` | removes every built-in tool (Bash, Read, Write, Edit, Glob, Grep, WebFetch, WebSearch, Agent, …) from the model's tool list |
+| `--strict-mcp-config --mcp-config mcp.json` | load only the MCP servers in the given file and ignore every other configured server |
+| `--allowedTools "mcp__wsl__*"` and `--permission-prompts none` | pre-approve the harness tools; anything else that would prompt is denied |
+| `--setting-sources project` | read settings only from the (empty) project scope: no user-level hooks, MCP servers or memory (`""` is not accepted by the CLI) |
+| `--system-prompt …` | replaces Claude Code's default system prompt with the experiment's |
+| `--no-session-persistence` | nothing is written to `~/.claude/projects` |
+| `--output-format stream-json --verbose` | the full event stream (tool list at init, every assistant message, tool call, tool result and the final usage/cost) is saved to the episode transcript |
+| `--max-turns N`, `--effort`, `--model` | hard turn cap on top of the harness's tool-call cap; effort and model as logged |
+| `ANTHROPIC_API_KEY` removed from the child environment | the run cannot switch to API billing; `--bare` is not used because it disables subscription (OAuth) login |
+
+Harness rules enforced server-side regardless of the model: no gradients, optimisers, fitting
+or code execution; the test set is unreachable; forward passes run on the probe set only and each
+call costs one unit of the budget K; per-episode caps on tool calls (and, for the API backend,
+tokens and dollars); an append-only JSONL transcript per episode. Costs of subscription-billed
+runs are logged as **nominal $** (the API list price of the tokens used, as reported by the CLI).
+
+**Isolation check** (`scripts/isolation_check.py`, output in `report_assets/isolation_check.md`):
+a headless episode was asked to list its tools, read a project file, run a shell command and
+obtain the test set. The CLI's own `init` event listed exactly the ten `mcp__wsl__*` tools and no
+built-in tool, the model reported having no file or shell tool, and its request for probe ids
+outside the probe set was refused by the harness. Verdict: PASS.
 
 ## Pre-registered decision rule (written before any LLM result; 2026-11-13)
 

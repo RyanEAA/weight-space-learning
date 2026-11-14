@@ -59,11 +59,20 @@ class HnetConfig:
 
 
 class ChunkedHypernet(nn.Module):
-    def __init__(self, n_target: int, cfg: HnetConfig, n_tasks: int):
+    """h(e_t, c_k) = MLP([e_t, c_k]) + o_k, where o_k is a learnable per-chunk offset initialised to a
+    standard main-network init (``init_vec``). Without the offset the generated network starts at a
+    scale set by the hypernetwork init, and on some seeds every ReLU unit is dead from the start
+    (see the 2026-11-13 tuning log); hypercl avoids this with its own init scheme."""
+
+    def __init__(self, n_target: int, cfg: HnetConfig, n_tasks: int, init_vec: Optional[np.ndarray] = None):
         super().__init__()
         self.n_target = n_target
         self.cfg = cfg
         self.n_chunks = int(np.ceil(n_target / cfg.chunk_size))
+        off = np.zeros(self.n_chunks * cfg.chunk_size, dtype=np.float32)
+        if init_vec is not None:
+            off[:n_target] = np.asarray(init_vec, dtype=np.float32)
+        self.offset = nn.Parameter(torch.from_numpy(off.reshape(self.n_chunks, cfg.chunk_size)))
         self.task_emb = nn.Parameter(torch.randn(n_tasks, cfg.emb_size) * 0.1)
         self.chunk_emb = nn.Parameter(torch.randn(self.n_chunks, cfg.chunk_emb_size) * 0.1)
         dims = [cfg.emb_size + cfg.chunk_emb_size] + list(cfg.hidden) + [cfg.chunk_size]
@@ -81,7 +90,7 @@ class ChunkedHypernet(nn.Module):
         """Flat main-network parameter vector for task ``t`` (or an explicit embedding)."""
         e = self.task_emb[t] if task_emb is None else task_emb
         inp = torch.cat([e.unsqueeze(0).expand(self.n_chunks, -1), self.chunk_emb], dim=1)
-        out = self.net(inp).reshape(-1)
+        out = (self.net(inp) + self.offset).reshape(-1)
         return out[: self.n_target]
 
 
@@ -124,7 +133,7 @@ class HnetModel:
     def __init__(self, scenario: Scenario, like: Params, cfg: HnetConfig):
         self.sc = scenario
         self.main = _FunctionalMain(like)
-        self.hnet = ChunkedHypernet(n_params(like), cfg, scenario.n_tasks)
+        self.hnet = ChunkedHypernet(n_params(like), cfg, scenario.n_tasks, init_vec=flatten(like))
         self.cfg = cfg
         self.n_trained = 0
 

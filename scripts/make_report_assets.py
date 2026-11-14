@@ -323,10 +323,15 @@ def methods_notes(df, out_dir):
            "Every editing method and the LLM receive W_A ('old'), W_B ('new', the working model's starting point) and the probe set.", "",
            "## Baselines", "",
            "- Gradient methods (same optimiser/epochs): naive, joint (union of all data so far), EWC (diagonal Fisher from 1000 "
-           "samples; λ as in the table), SI (c=1, ξ=0.1), LwF (α=1, T=2), ER and A-GEM (class-balanced buffer, 10 per class).",
+           "samples; λ=100; a sweep over λ ∈ {1e2, 1e3, 1e4, 1e5} on 5 seeds changed all-digit accuracy by < 1.5 points, "
+           "`results/mnist1d_cnn_ewc_lambda`), SI (c=1, ξ=0.1), LwF (α=1, T=2), ER and A-GEM (class-balanced buffer, 10 per class).",
            "- HNET+ENT (adapted): chunked task-conditioned hypernetwork generating all 2,986 CNN weights "
-           "(task emb 8, chunk emb 8, chunk 500, MLP 50-50), output regulariser β=10 on stored targets, Adam lr 1e-3, "
-           "60 epochs per task, gradient clipping 1.0; entropy-based task inference at test time (5-way softmax per task head).",
+           "(task emb 8, chunk emb 8, chunk 500, MLP 50-50, plus a learnable per-chunk offset initialised to a standard CNN "
+           "init so that the generated network is trainable on every seed), output regulariser on stored targets (β chosen on "
+           "5 seeds from {0.3, 1, 3, 10}, see `results/mnist1d_cnn_hnet_beta`), Adam lr 1e-3, 60 epochs per task, gradient "
+           "clipping 1.0, earlier task embeddings frozen; entropy-based task inference at test time (softmax over each task's "
+           "5 output units, lowest entropy wins; 2 classifier passes per test example). Deviations from hypercl: no look-ahead "
+           "term in the regulariser, chunk offsets, epochs instead of iterations; validated on Split MNIST (blockA_table.md).",
            "- Weight-space: plain average, probe-chosen interpolation (11 alphas), ORACLE interpolation (21 alphas on the test "
            "set), weight imprinting, Weight Aligning (Zhao et al. 2020), probe-calibrated bias correction (K candidates).",
            "- Search: random search, (1+1)-ES (σ = 0.1 × RMS of W_B − W_A), CMA-ES over 8 per-tensor interpolation "

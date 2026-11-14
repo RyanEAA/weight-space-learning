@@ -10,3 +10,14 @@
 [9/20] ewc-lam1000_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.404 BWT=-0.857  all=0.393  
 [10/20] ewc-lam1000_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.432 BWT=-0.964  all=0.430  
 [11/20] ewc-lam10000_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.368 BWT=-0.814  all=0.361  
+[12/20] ewc-lam10000_mnist1d-class-T2-cnn1d-w16_ds1-ms11  ACC=0.384 BWT=-0.961  all=0.394  
+[13/20] ewc-lam10000_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.401 BWT=-0.921  all=0.396  
+[14/20] ewc-lam10000_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.414 BWT=-0.852  all=0.403  
+[15/20] ewc-lam10000_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.431 BWT=-0.964  all=0.429  
+[16/20] ewc-lam100000_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.366 BWT=-0.814  all=0.359  
+[17/20] ewc-lam100000_mnist1d-class-T2-cnn1d-w16_ds1-ms11  ACC=0.383 BWT=-0.961  all=0.393  
+[18/20] ewc-lam100000_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.403 BWT=-0.921  all=0.398  
+[19/20] ewc-lam100000_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.416 BWT=-0.854  all=0.405  
+[20/20] ewc-lam100000_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.416 BWT=-0.964  all=0.414  
+
+done in 95.8s; results in results/mnist1d_cnn_ewc_lambda/runs.csv

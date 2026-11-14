@@ -1,0 +1,23 @@
+20 runs in sweep 'mnist1d_cnn_hnet_beta', 0 already done, 20 to run -> results/mnist1d_cnn_hnet_beta/runs.csv
+[1/20] hnet_ent-beta0.3_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.676 BWT=-0.283  all=0.676  
+[2/20] hnet_ent-beta0.3_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.617 BWT=-0.418  all=0.616  
+[3/20] hnet_ent-beta0.3_mnist1d-class-T2-cnn1d-w16_ds1-ms11  ACC=0.684 BWT=-0.296  all=0.684  
+[4/20] hnet_ent-beta0.3_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.690 BWT=-0.310  all=0.690  
+[5/20] hnet_ent-beta1.0_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.652 BWT=-0.265  all=0.653  
+[6/20] hnet_ent-beta0.3_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.607 BWT=-0.292  all=0.608  
+[7/20] hnet_ent-beta1.0_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.584 BWT=-0.324  all=0.585  
+[8/20] hnet_ent-beta1.0_mnist1d-class-T2-cnn1d-w16_ds1-ms11  ACC=0.661 BWT=-0.308  all=0.661  
+[9/20] hnet_ent-beta1.0_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.580 BWT=-0.261  all=0.583  
+[10/20] hnet_ent-beta1.0_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.702 BWT=-0.237  all=0.702  
+[11/20] hnet_ent-beta3.0_mnist1d-class-T2-cnn1d-w16_ds1-ms11  ACC=0.621 BWT=-0.271  all=0.618  
+[12/20] hnet_ent-beta3.0_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.670 BWT=-0.149  all=0.672  
+[13/20] hnet_ent-beta3.0_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.603 BWT=-0.160  all=0.606  
+[14/20] hnet_ent-beta3.0_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.669 BWT=-0.202  all=0.669  
+[15/20] hnet_ent-beta3.0_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.603 BWT=-0.157  all=0.608  
+[16/20] hnet_ent-beta10.0_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.621 BWT=-0.127  all=0.625  
+[17/20] hnet_ent-beta10.0_mnist1d-class-T2-cnn1d-w16_ds1-ms11  ACC=0.661 BWT=-0.108  all=0.656  
+[18/20] hnet_ent-beta10.0_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.559 BWT=-0.066  all=0.563  
+[19/20] hnet_ent-beta10.0_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.596 BWT=-0.203  all=0.599  
+[20/20] hnet_ent-beta10.0_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.704 BWT=-0.129  all=0.705  
+
+done in 73.5s; results in results/mnist1d_cnn_hnet_beta/runs.csv

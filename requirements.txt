@@ -10,3 +10,4 @@ matplotlib>=3.8
 anthropic>=0.40
 tqdm>=4.66
 pytest>=8.0
+mcp>=1.20            # the weight-harness MCP server for the claude-cli backend
