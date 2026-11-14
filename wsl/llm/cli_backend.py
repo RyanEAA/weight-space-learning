@@ -62,7 +62,7 @@ class ClaudeCliClient(BaseClient):
     def __init__(self, model: str = "claude-opus-5-5", effort: str = "medium", ledger: Optional[Ledger] = None,
                  claude_bin: str = "claude", max_turns: int = 80, max_budget_usd: Optional[float] = None,
                  timeout_s: float = 3600.0, python: Optional[str] = None, keep_tmp: bool = False,
-                 extra_args: Optional[List[str]] = None, idle_timeout_s: float = 900.0):
+                 extra_args: Optional[List[str]] = None, idle_timeout_s: float = 1800.0):
         self.model = model
         self.effort = effort
         self.ledger = ledger
