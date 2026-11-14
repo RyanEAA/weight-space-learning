@@ -1,0 +1,15 @@
+# Random-edit control: same sparsity/magnitude as the pilot's C2 K=10 edits.
+# Requires results/llm_pilot/deltas/ from the pilot (same out_dir -> same name).
+name: llm_pilot
+base:
+  dataset: split_mnist
+  il_type: class
+  n_tasks: 5
+  width: 32
+  method: random_edit
+  ws_mode: merge
+  k_examples: 5
+  probe_old_per_class: 10
+  forward_budget: 10
+  reference: {llm: {condition: C2, model: claude-opus-5-5, effort: medium}}
+seeds: {data: [0], model: [10]}

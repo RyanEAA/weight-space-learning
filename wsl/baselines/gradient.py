@@ -1,0 +1,251 @@
+"""Gradient-based continual-learning baselines (PyTorch).
+
+All methods share one training loop (``_train``) parameterised by hooks:
+
+  naive  : sequential fine-tuning, no protection (lower bound)
+  joint  : at every task, train on the union of all tasks seen so far (upper bound)
+  ewc    : Elastic Weight Consolidation (Kirkpatrick et al. 2017), one diagonal Fisher per task
+  si     : Synaptic Intelligence (Zenke et al. 2017)
+  lwf    : Learning without Forgetting (Li & Hoiem 2017), distillation on old outputs
+  er     : experience replay with a small class-balanced buffer
+  agem   : Averaged GEM (Chaudhry et al. 2019), gradient projection with the same buffer
+
+The loss respects the scenario: task-IL uses only the active output units of each
+example's task; domain-IL and class-IL use the full head. Hyper-parameters live in
+``GradConfig`` and are set from YAML (see configs/).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict, List, Optional
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from ..data import Scenario, Task
+from ..model import Params, from_torch, to_torch
+
+torch.set_num_threads(1)
+
+
+@dataclass
+class GradConfig:
+    epochs: int = 5
+    lr: float = 1e-3
+    batch_size: int = 128
+    ewc_lambda: float = 100.0
+    ewc_fisher_samples: int = 1000
+    si_c: float = 1.0
+    si_xi: float = 0.1
+    lwf_alpha: float = 1.0
+    lwf_T: float = 2.0
+    buffer_per_class: int = 10
+
+
+def _masked_ce(logits: torch.Tensor, y: torch.Tensor, task_ids: torch.Tensor,
+               scenario: Scenario) -> torch.Tensor:
+    """Cross-entropy under the scenario's rule (task-IL masks to each task's outputs)."""
+    if scenario.il_type != "task":
+        return F.cross_entropy(logits, y)
+    loss = 0.0
+    n = 0
+    for t in task_ids.unique().tolist():
+        m = task_ids == t
+        active = scenario.tasks[t].active_outputs
+        sub = logits[m][:, active]
+        remap = torch.full((logits.shape[1],), -1, dtype=torch.long)
+        remap[active] = torch.arange(len(active))
+        loss = loss + F.cross_entropy(sub, remap[y[m]], reduction="sum")
+        n += int(m.sum())
+    return loss / n
+
+
+class _Buffer:
+    """Class-balanced memory: ``per_class`` examples of every class of every task."""
+
+    def __init__(self, per_class: int):
+        self.per_class = per_class
+        self.x: List[np.ndarray] = []
+        self.y: List[np.ndarray] = []
+        self.t: List[np.ndarray] = []
+
+    def add_task(self, task: Task, rng: np.random.Generator):
+        for c in np.unique(task.y_train):
+            pool = np.flatnonzero(task.y_train == c)
+            idx = rng.choice(pool, min(self.per_class, len(pool)), replace=False)
+            self.x.append(task.x_train[idx]); self.y.append(task.y_train[idx])
+            self.t.append(np.full(len(idx), task.id))
+
+    def __len__(self):
+        return sum(len(a) for a in self.x)
+
+    def sample(self, n: int, rng: np.random.Generator):
+        x = np.concatenate(self.x); y = np.concatenate(self.y); t = np.concatenate(self.t)
+        idx = rng.choice(len(x), min(n, len(x)), replace=False)
+        return (torch.from_numpy(x[idx]), torch.from_numpy(y[idx]), torch.from_numpy(t[idx]))
+
+
+def _flat_grad(model) -> torch.Tensor:
+    return torch.cat([p.grad.reshape(-1) for p in model.parameters()])
+
+
+def _set_flat_grad(model, g: torch.Tensor):
+    i = 0
+    for p in model.parameters():
+        n = p.numel()
+        p.grad.copy_(g[i:i + n].view_as(p))
+        i += n
+
+
+def _diag_fisher(model, task: Task, scenario: Scenario, n_samples: int, rng: np.random.Generator):
+    """Empirical diagonal Fisher of the (masked) log-likelihood on task data."""
+    idx = rng.choice(len(task.x_train), min(n_samples, len(task.x_train)), replace=False)
+    x = torch.from_numpy(task.x_train[idx]); y = torch.from_numpy(task.y_train[idx])
+    fisher = [torch.zeros_like(p) for p in model.parameters()]
+    model.eval()
+    for i in range(len(x)):
+        model.zero_grad()
+        logits = model(x[i:i + 1])
+        loss = _masked_ce(logits, y[i:i + 1], torch.tensor([task.id]), scenario)
+        loss.backward()
+        for f, p in zip(fisher, model.parameters()):
+            f += p.grad.detach() ** 2
+    return [f / len(x) for f in fisher]
+
+
+def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradConfig,
+                   model_seed: int, callback=None) -> Dict:
+    """Train ``method`` through the whole task sequence.
+
+    Returns {"R": accuracy matrix (T x T), "params_after": list of param dicts}.
+    ``callback(t, params)`` is called after each task (used by the runner).
+    """
+    from ..model import eval_all
+
+    torch.manual_seed(int(model_seed))
+    rng = np.random.default_rng([int(model_seed), 7])
+    model = to_torch(params0)
+    T = scenario.n_tasks
+    R = np.zeros((T, T))
+    params_after = []
+
+    # method state
+    fishers, anchors = [], []           # EWC
+    si_omega = [torch.zeros_like(p) for p in model.parameters()]  # SI
+    old_model = None                    # LwF
+    buffer = _Buffer(cfg.buffer_per_class) if method in ("er", "agem") else None
+
+    for t, task in enumerate(scenario.tasks):
+        # ---- data for this task -------------------------------------------------
+        if method == "joint":
+            xs = np.concatenate([tk.x_train for tk in scenario.tasks[: t + 1]])
+            ys = np.concatenate([tk.y_train for tk in scenario.tasks[: t + 1]])
+            ts = np.concatenate([np.full(len(tk.x_train), tk.id) for tk in scenario.tasks[: t + 1]])
+        else:
+            xs, ys, ts = task.x_train, task.y_train, np.full(len(task.x_train), t)
+        X = torch.from_numpy(xs); Y = torch.from_numpy(ys); TI = torch.from_numpy(ts)
+
+        old_outputs: List[int] = []
+        if method == "lwf" and t > 0:
+            old_model = to_torch(from_torch(model)); old_model.eval()
+            seen = set()
+            for tk in scenario.tasks[:t]:
+                seen.update(tk.active_outputs)
+            old_outputs = sorted(seen)
+
+        opt = torch.optim.Adam(model.parameters(), lr=cfg.lr)
+        start_params = [p.detach().clone() for p in model.parameters()]
+        si_w = [torch.zeros_like(p) for p in model.parameters()]
+
+        model.train()
+        n = len(X)
+        for epoch in range(cfg.epochs):
+            order = torch.from_numpy(rng.permutation(n))
+            for s in range(0, n, cfg.batch_size):
+                bi = order[s:s + cfg.batch_size]
+                xb, yb, tb = X[bi], Y[bi], TI[bi]
+                if method in ("er",) and len(buffer) > 0:
+                    rx, ry, rt = buffer.sample(len(bi), rng)
+                    xb = torch.cat([xb, rx]); yb = torch.cat([yb, ry]); tb = torch.cat([tb, rt])
+
+                prev = [p.detach().clone() for p in model.parameters()] if method == "si" else None
+                opt.zero_grad()
+                logits = model(xb)
+                loss = _masked_ce(logits, yb, tb, scenario)
+                task_loss_grads = None
+                if method == "si":
+                    task_loss_grads = torch.autograd.grad(loss, list(model.parameters()), retain_graph=True)
+                if method == "ewc":
+                    for fisher, anchor in zip(fishers, anchors):
+                        for f, a, p in zip(fisher, anchor, model.parameters()):
+                            loss = loss + (cfg.ewc_lambda / 2) * (f * (p - a) ** 2).sum()
+                elif method == "si" and t > 0:
+                    for om, a, p in zip(si_omega, start_params, model.parameters()):
+                        loss = loss + cfg.si_c * (om * (p - a) ** 2).sum()
+                elif method == "lwf" and old_model is not None and old_outputs:
+                    with torch.no_grad():
+                        old_logits = old_model(xb)[:, old_outputs]
+                    new_logits = logits[:, old_outputs]
+                    Tm = cfg.lwf_T
+                    kd = F.kl_div(F.log_softmax(new_logits / Tm, 1), F.softmax(old_logits / Tm, 1),
+                                  reduction="batchmean") * Tm * Tm
+                    loss = loss + cfg.lwf_alpha * kd
+                loss.backward()
+
+                if method == "agem" and len(buffer) > 0:
+                    g = _flat_grad(model).clone()
+                    rx, ry, rt = buffer.sample(cfg.batch_size, rng)
+                    opt.zero_grad()
+                    _masked_ce(model(rx), ry, rt, scenario).backward()
+                    g_ref = _flat_grad(model).clone()
+                    dot = torch.dot(g, g_ref)
+                    if dot < 0:
+                        g = g - (dot / (torch.dot(g_ref, g_ref) + 1e-12)) * g_ref
+                    _set_flat_grad(model, g)
+                opt.step()
+
+                if method == "si":
+                    with torch.no_grad():
+                        for w, g, p, pp in zip(si_w, task_loss_grads, model.parameters(), prev):
+                            w -= g * (p - pp)
+
+        # ---- end-of-task bookkeeping --------------------------------------------
+        model.eval()
+        if method == "ewc":
+            fishers.append(_diag_fisher(model, task, scenario, cfg.ewc_fisher_samples, rng))
+            anchors.append([p.detach().clone() for p in model.parameters()])
+        elif method == "si":
+            with torch.no_grad():
+                for om, w, p, a in zip(si_omega, si_w, model.parameters(), start_params):
+                    om += w / ((p - a) ** 2 + cfg.si_xi)
+        if buffer is not None:
+            buffer.add_task(task, rng)
+
+        params = from_torch(model)
+        params_after.append(params)
+        R[t] = eval_all(params, scenario)
+        if callback is not None:
+            callback(t, params)
+    return {"R": R, "params_after": params_after}
+
+
+def finetune(params: Params, task: Task, scenario: Scenario, cfg: GradConfig, model_seed: int) -> Params:
+    """Plain fine-tuning of ``params`` on one task (used to produce the 'after' model
+    that the weight-space methods and the LLM merge)."""
+    torch.manual_seed(int(model_seed) * 1000 + task.id)
+    rng = np.random.default_rng([int(model_seed), 7, task.id])
+    model = to_torch(params)
+    opt = torch.optim.Adam(model.parameters(), lr=cfg.lr)
+    X = torch.from_numpy(task.x_train); Y = torch.from_numpy(task.y_train)
+    TI = torch.full((len(X),), task.id)
+    model.train()
+    for _ in range(cfg.epochs):
+        order = torch.from_numpy(rng.permutation(len(X)))
+        for s in range(0, len(X), cfg.batch_size):
+            bi = order[s:s + cfg.batch_size]
+            opt.zero_grad()
+            _masked_ce(model(X[bi]), Y[bi], TI[bi], scenario).backward()
+            opt.step()
+    model.eval()
+    return from_torch(model)

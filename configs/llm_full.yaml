@@ -1,0 +1,22 @@
+# Full LLM sweep: conditions x budgets x examples x controls x 5 seeds. Check the
+# --dry-run estimate before running; the global cap below stops the sweep early.
+name: llm_full
+base:
+  dataset: split_mnist
+  il_type: class
+  n_tasks: 5
+  width: 32
+  method: llm
+  ws_mode: merge
+  probe_old_per_class: 10
+  llm: {model: claude-opus-5-5, effort: medium, max_tokens: 32000,
+        caps: {max_input_tokens: 1500000, max_output_tokens: 60000, max_tool_calls: 60, max_dollars: 4.0}}
+grid:
+  llm.condition: [C0, C1, C2]
+  forward_budget: [0, 10, 25, 50]
+  k_examples: [0, 5, 20]
+  hidden_shuffle: [false, true]
+  input_perm_control: [false, true]
+seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
+budget: {max_dollars: 300}
+estimate: {turns_C1: 20, turns_C2: 30, output_tokens_per_turn: 800, tool_result_tokens_per_turn: 1200}

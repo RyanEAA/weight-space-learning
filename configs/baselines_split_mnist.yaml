@@ -1,0 +1,20 @@
+# Step 1 of the protocol: every non-LLM method on Split MNIST, all three scenario
+# types, 5 paired seeds. ~1 minute with 4 workers.
+name: baselines_split_mnist
+base:
+  dataset: split_mnist
+  n_tasks: 5
+  width: 32
+  grad: {epochs: 5, lr: 0.001, batch_size: 128, ewc_lambda: 100.0, si_c: 1.0, lwf_alpha: 1.0, buffer_per_class: 10}
+  ws_mode: merge
+  k_examples: 5
+  probe_old_per_class: 10
+  forward_budget: 25
+grid:
+  il_type: [class, domain, task]
+  method: [naive, joint, ewc, si, lwf, er, agem,
+           naive_ws, average, interp_probe, interp_oracle,
+           random_search, es_1p1, cma_es]
+seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
+seed_mode: paired
+workers: 4

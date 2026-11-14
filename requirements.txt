@@ -1,0 +1,12 @@
+numpy>=1.26
+torch>=2.2
+torchvision>=0.17
+mnist1d>=0.0.3
+scipy>=1.11
+cma>=3.3
+pyyaml>=6.0
+pandas>=2.0
+matplotlib>=3.8
+anthropic>=0.40
+tqdm>=4.66
+pytest>=8.0

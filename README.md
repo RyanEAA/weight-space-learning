@@ -1,0 +1,223 @@
+# Weight-space programming vs. catastrophic forgetting
+
+Can a frontier LLM reduce catastrophic forgetting by **reading and editing a neural
+network's weights directly**, with no gradient descent? This repository is a
+standard-protocol continual-learning benchmark (van de Ven, Tuytelaars & Tolias 2022;
+Wang et al. 2024 review) in which the "learner" at every task boundary is either a
+classical method (EWC, replay, ...), a weight-space baseline given the same information
+as the LLM, a budget-matched gradient-free search, or an LLM acting through a strictly
+read/write tool API.
+
+Everything is small on purpose: the model is a 49 → 32 → 10 MLP on 7×7 MNIST (1,930
+parameters), so the entire network fits in one prompt and every edit is inspectable.
+
+## Contents
+
+```
+wsl/                      the package
+  data.py                 datasets (Split/Permuted MNIST 7x7, MNIST-1D, optional CIFAR-10 features),
+                          task-/domain-/class-IL scenarios, probe sets, contamination controls
+  model.py                the MLP as a dict of numpy arrays (+ torch mirror), hidden-unit shuffle
+  metrics.py              accuracy matrix R, ACC, BWT, FWT, forgetting measure, edit statistics, CIs
+  baselines/gradient.py   naive, joint, EWC, SI, LwF, experience replay, A-GEM (PyTorch)
+  baselines/weightspace.py naive_ws, weight averaging, interpolation (probe / ORACLE), imprinting, random-edit control
+  baselines/search.py     random search, (1+1)-ES, CMA-ES with an exact forward-pass budget
+  llm/tools.py            the tool API the LLM uses (describe, get/set weights, stats, low-rank, blend,
+                          forward_pass with budget, checkpoint/revert, submit)
+  llm/prompts.py          system / user prompts, weight serialisation, one-shot reply parser
+  llm/client.py           Anthropic client (reply cache, hard caps, global ledger) and the mock client
+  llm/conditions.py       episode runners for C0 (one-shot), C1 (agentic, no forward passes), C2 (agentic + K passes)
+  llm/estimate.py         analytic token/cost model used by --dry-run
+  runner.py               one (method, scenario, seeds) run -> one CSV row
+  sweep.py                YAML sweeps, resume, dry-run, cost report
+  plots.py                heatmaps, ACC/BWT bars with CIs, accuracy-vs-budget curves
+configs/                  the sweeps used in the report (see "Reproducing the figures")
+scripts/                  make_figures.py, estimate_cost.py
+tests/                    fast unit tests (no network, no data download)
+results/<sweep>/          runs.csv (one row per run), episodes/*.jsonl (full LLM transcripts), deltas/, ledger.json
+figures/                  generated figures and summary tables
+```
+
+## Setup
+
+```bash
+python3.13 -m venv .venv && source .venv/bin/activate   # 3.11+ works
+pip install -r requirements.txt
+python -m pytest -q tests                                 # 8 tests, < 1 s
+```
+
+MNIST is downloaded once (through torchvision) and cached as `data/mnist_7x7.npz`.
+MNIST-1D is generated procedurally from the data seed (no download). The optional
+CIFAR-10 feature extraction (`dataset: cifar10_feats`) downloads CIFAR-10 and an
+ImageNet ResNet-18 and takes several minutes on CPU the first time.
+
+For the LLM conditions export an API key; it is read by the Anthropic SDK only and is
+never stored or logged:
+
+```bash
+export ANTHROPIC_API_KEY=sk-ant-...
+```
+
+## Protocol
+
+**Benchmarks.** Split MNIST (5 tasks × 2 classes; task-, domain- and class-IL),
+Permuted MNIST (5 tasks, domain-IL), MNIST-1D (5 tasks, 40 inputs, procedurally
+generated = low contamination), optional Split CIFAR-10 on frozen ResNet-18 features
+with only the MLP head editable. Inputs are standardised to zero mean / unit variance
+(one global scalar each); with raw `[0,1]` pixels a 49-32-10 ReLU net loses about two
+thirds of its hidden units under sequential fine-tuning, which would confound every
+weight-space comparison. Width is configurable (`width: 16 | 32 | 64`).
+
+**Metrics** (all in `wsl/metrics.py`): the full accuracy matrix `R[i, j]` (test
+accuracy on task *j* after task *i*), average accuracy ACC, backward transfer BWT
+(Lopez-Paz & Ranzato 2017), forward transfer FWT (relative to a random-init model), and
+the forgetting measure FM (Chaudhry et al. 2018). For every edit: fraction of weights
+changed, relative weight change, tokens (uncached / cache write / cache read / output),
+tool calls, forward passes, wall-clock time and cost. Five paired seeds per setting
+(data seed and model seed are separate streams); tables report mean ± 95 % t-interval.
+
+**Task boundary for the weight-space family.** After task *t−1* the learner has `old`.
+In **merge** mode the harness fine-tunes `old` on task *t* with plain SGD to get `new`
+(accurate on task *t*, forgot the rest) and the method must combine them; the LLM's
+working model starts as a copy of `new`. In **extend** mode there is no fine-tuning: the
+method receives `old` plus *k* labelled examples per new class and must add the new
+classes itself (the setting of weight imprinting). Both modes share the same probe set.
+
+**Probe set.** `k_examples` per class of the new task (the "examples shown") plus
+`probe_old_per_class` (default 10) retained examples per old class, i.e. exactly the
+buffer an experience-replay baseline keeps. All probes come from the training split;
+the test set is never reachable by any tool. Probe fitness is *task-balanced*
+accuracy (mean over tasks), because the final metric weights tasks equally and the
+probe set does not.
+
+**Baselines.**
+
+| family | methods | information used |
+|---|---|---|
+| gradient (lower/upper bounds) | `naive`, `joint` | full task data |
+| regularisation / distillation | `ewc`, `si`, `lwf` | full task data |
+| replay | `er`, `agem` (10 examples per class) | full task data + buffer |
+| weight-space, information-matched | `average`, `interp_probe`, `imprint`, `naive_ws` | `old`, `new`, probe set |
+| oracle | `interp_oracle` | **test sets** (upper bound for interpolation; marked as oracle) |
+| budget-matched search | `random_search`, `es_1p1`, `cma_es` | probe set, exactly *K* forward passes |
+| control | `random_edit` | a random edit with the LLM edit's sparsity and magnitude |
+
+**LLM conditions** (`method: llm`, `llm.condition`):
+
+* **C0** one-shot: all weights (working + references) as text in one prompt, one reply,
+  no tools; the reply's last ```` ```json ```` block is applied (sparse `edits` or full layers).
+* **C1** agentic, read/write only: tool loop with `describe_model`, `get_weights`,
+  `weight_stats`, `set_weights`, `add_low_rank`, `blend_weights`, `checkpoint`/`revert`,
+  `submit`; no way to run the network.
+* **C2** agentic + forward passes: C1 plus `forward_pass` on the probe set with a budget
+  *K* ∈ {10, 25, 50}; a call costs one unit regardless of how many probes it covers (the same
+  accounting as one fitness evaluation of the search baselines) and is refused when exhausted.
+
+Every condition is crossed with `k_examples` ∈ {0, 5, 20} and the controls below.
+`blend_weights` (interpolate a slice towards a reference) is a convenience added to the
+specified API; it is pure read/write and can be disabled with `llm.allow_blend: false`.
+
+**Contamination / validity controls.** `input_perm_control: true` applies a fixed secret
+permutation to the input features (prior knowledge of digit shapes becomes useless);
+`hidden_shuffle: true` permutes the hidden units (and the matching rows of `W2`) before
+the weights are shown, a function-preserving change that should not hurt a model that
+truly reads weights; MNIST-1D is procedurally generated. No tool computes gradients,
+runs an optimiser or executes code.
+
+## Running
+
+```bash
+# 1. classical + weight-space + search baselines, Split MNIST, 3 scenarios, 5 seeds (~1 min)
+python -m wsl.sweep configs/baselines_split_mnist.yaml
+python -m wsl.sweep configs/baselines_other_datasets.yaml       # Permuted MNIST, MNIST-1D
+python -m wsl.sweep configs/budget_curves.yaml                  # search methods vs K
+
+# 2. mock LLM end to end (no API calls) + cost estimate for the grid
+python -m wsl.sweep configs/mock_e2e.yaml --dry-run
+
+# 3. cost estimate for any sweep without running it (optionally exact counts via the free count_tokens endpoint)
+python scripts/estimate_cost.py configs/llm_full.yaml [--count-tokens-api]
+
+# 4. real pilot (1 seed, C0 and C2 with K=10)  -- spends money; needs ANTHROPIC_API_KEY
+python -m wsl.sweep configs/llm_pilot.yaml
+python -m wsl.sweep configs/random_edit_control.yaml            # control matched to the pilot's edits
+
+# figures + summary table from one or more runs.csv
+python scripts/make_figures.py results/baselines_split_mnist/runs.csv results/llm_pilot/runs.csv figures/pilot
+```
+
+Useful flags: `--list` (print the run ids), `--max-runs N`, `--workers N`. Sweeps resume:
+runs whose id is already in `results/<name>/runs.csv` are skipped. Every LLM reply is
+cached under `cache/llm/` by a hash of the full request, so re-running an identical
+sweep costs nothing; `results/<name>/ledger.json` records actual vs. nominal spend.
+
+### Budget safety
+
+* per-episode caps (`llm.caps`): `max_input_tokens`, `max_output_tokens`, `max_tool_calls`,
+  `max_dollars`; the episode ends (keeping the edits made so far) when any is hit;
+* a global `budget.max_dollars` per sweep, enforced before every request and persisted;
+* `--dry-run` runs the whole grid with the mock client and prints the estimate.
+
+### Expected cost
+
+Prices: Claude Opus 5.5 at $4 / $20 per million input / output tokens, cache reads $0.20.
+The dry-run model assumes 20 (C1) / 30 (C2) tool-call turns, 800 output tokens per
+turn (including thinking) and that the model reads all weights once; see
+`wsl/llm/estimate.py`. Per run (4 task boundaries), Split MNIST class-IL, width 32:
+
+| condition | est. tokens in / out per episode | est. $ per episode | est. $ per run |
+|---|---|---|---|
+| C0 one-shot, k=5 | 17 k / 8 k | 0.23 | 0.92 |
+| C2, K=10, k=5 | 1,220 k (almost all cache reads) / 24 k | 1.09 | 4.38 |
+
+(`python scripts/estimate_cost.py configs/llm_pilot.yaml`; the token heuristic is
+characters / 2.5, deliberately conservative; `--count-tokens-api` gives exact counts.)
+The pilot (`configs/llm_pilot.yaml`: C0 and C2 K=10, one seed) is about $5. The
+one-seed grid of `configs/mock_e2e.yaml` (72 runs) is about $260 and the full five-seed
+grid in `configs/llm_full.yaml` (360 runs) about $1,290; prune the grid before running it.
+
+## Reproducing each figure
+
+| figure | command |
+|---|---|
+| `figures/baselines/heatmaps_split_mnist_<il>.png` accuracy matrices | `python -m wsl.sweep configs/baselines_split_mnist.yaml && python scripts/make_figures.py results/baselines_split_mnist/runs.csv figures/baselines` |
+| `figures/baselines/bars_split_mnist_<il>.png` ACC / BWT with 95 % CIs | same |
+| `figures/budget/budget_split_mnist_class.png` accuracy vs forward-pass budget (LLM C2 vs ES) | `python -m wsl.sweep configs/budget_curves.yaml && python scripts/make_figures.py results/budget_curves/runs.csv results/llm_full/runs.csv figures/budget` |
+| `figures/*/summary.md` table of every method | written by every `make_figures.py` call |
+
+## Baseline sanity check (Split MNIST, 5 seeds)
+
+The gradient baselines reproduce the known qualitative pattern (see
+`figures/baselines/summary.md` for the full table with CIs): in class-IL naive fine-tuning
+collapses to ≈ 0.19 accuracy with BWT ≈ −0.98, EWC / SI / LwF barely help (0.20–0.26),
+replay helps most (ER 0.71, A-GEM 0.80) and joint training reaches 0.94; task-IL is easy
+for every method (0.95–0.99); domain-IL sits in between. Among the information-matched
+weight-space baselines, plain averaging of `old` and `new` already recovers ≈ 0.50 in
+class-IL, the probe-chosen interpolation ≈ 0.52–0.55 and the oracle interpolation ≈ 0.59;
+CMA-ES over per-layer interpolation coefficients with 25 forward passes reaches ≈ 0.54,
+while (1+1)-ES in the full weight space over-fits the probe set and ends below its
+starting point. These are the numbers the LLM conditions have to beat.
+
+## Design notes
+
+* `wsl/llm/client.py` uses the Messages API directly with an append-only history
+  (thinking blocks are returned verbatim), adaptive thinking, `output_config.effort`,
+  and prompt caching on the system prompt and the latest user turn.
+* The mock client (`MockClient`) exercises every tool and returns the plain weight
+  average; it exists to test the pipeline and to measure prompt sizes, not to perform well.
+* `random_edit` needs the deltas saved by the reference LLM run
+  (`results/<sweep>/deltas/<run_id>.npz`); the sweep name in
+  `configs/random_edit_control.yaml` therefore matches the pilot's.
+* Seeds: `data_seed` drives permutations, MNIST-1D generation, probe / example / buffer
+  sampling and the secret input permutation; `model_seed` drives initialisation and
+  minibatch order. `seed_mode: paired` pairs them by index; `cross` takes the product.
+
+## References
+
+* van de Ven, Tuytelaars & Tolias (2022). Three types of incremental learning. *Nature Machine Intelligence*.
+* Wang, Zhang, Su & Zhu (2024). A comprehensive survey of continual learning. arXiv:2403.05175.
+* Lopez-Paz & Ranzato (2017). Gradient episodic memory for continual learning. *NeurIPS*.
+* Chaudhry, Dokania, Ajanthan & Torr (2018). Riemannian walk for incremental learning. *ECCV*.
+* Kirkpatrick et al. (2017) EWC; Zenke, Poole & Ganguli (2017) SI; Li & Hoiem (2017) LwF; Chaudhry et al. (2019) A-GEM; Qi, Brown & Lowe (2018) weight imprinting; Hansen (2016) CMA-ES.
+* Greydanus & Kobak (2020). Scaling down deep learning with MNIST-1D.
+* Weight-space programming: https://rikiyat.github.io/blog/weight-space-programming/

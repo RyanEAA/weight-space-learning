@@ -1,0 +1,20 @@
+# Step 4: small real pilot. 1 seed, C0 and C2 with K=10, Split MNIST class-IL, merge mode.
+# Run `--dry-run` first; the real run needs ANTHROPIC_API_KEY in the environment.
+name: llm_pilot
+base:
+  dataset: split_mnist
+  il_type: class
+  n_tasks: 5
+  width: 32
+  method: llm
+  ws_mode: merge
+  k_examples: 5
+  probe_old_per_class: 10
+  llm: {model: claude-opus-5-5, effort: medium, max_tokens: 32000,
+        caps: {max_input_tokens: 1500000, max_output_tokens: 60000, max_tool_calls: 60, max_dollars: 4.0}}
+grid:
+  llm.condition: [C0, C2]
+  forward_budget: [10]
+seeds: {data: [0], model: [10]}
+budget: {max_dollars: 15}
+estimate: {turns_C1: 20, turns_C2: 30, output_tokens_per_turn: 800, tool_result_tokens_per_turn: 1200}

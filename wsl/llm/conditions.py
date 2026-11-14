@@ -1,0 +1,172 @@
+"""Episode runners for the three LLM conditions.
+
+  C0  one-shot : all weights as text in one prompt, no tools, one reply
+  C1  agentic  : tool loop with read/write tools only (no forward_pass tool)
+  C2  agentic  : tool loop with read/write tools plus forward_pass with budget K
+
+An episode is one task boundary. Every request, reply, tool call and tool result is
+appended to a JSONL transcript. The function returns the edited parameters and a
+flat dict of statistics (tokens, cost, tool calls, forward passes, wall-clock, ...).
+"""
+from __future__ import annotations
+
+import json
+import os
+import time
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
+
+from ..data import ProbeSet, Scenario
+from ..metrics import edit_stats
+from ..model import Params, copy_params
+from . import prompts
+from .client import BaseClient, BudgetExceeded, Caps, MockClient, Usage, estimate_tokens
+from .tools import EditSession, tool_specs
+
+CONDITIONS = ("C0", "C1", "C2")
+
+
+@dataclass
+class EpisodeResult:
+    params: Params
+    stats: Dict[str, Any] = field(default_factory=dict)
+
+
+class Transcript:
+    def __init__(self, path: Optional[str]):
+        self.path = path
+        if path:
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            self.f = open(path, "w")
+        else:
+            self.f = None
+
+    def write(self, kind: str, **payload):
+        if self.f is None:
+            return
+        self.f.write(json.dumps({"t": time.time(), "kind": kind, **payload}, default=str) + "\n")
+        self.f.flush()
+
+    def close(self):
+        if self.f:
+            self.f.close()
+
+
+def _text_of(content: List[Dict[str, Any]]) -> str:
+    return "\n".join(b.get("text", "") for b in content if b.get("type") == "text")
+
+
+def _usage_and_check(resp, usage: Usage, caps: Caps, model: str, tool_calls: int):
+    usage.add(resp.get("usage", {}), replay=bool(resp.get("_cached")))
+    caps.check(usage, model, tool_calls)
+
+
+def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
+                references: Dict[str, Params], probe: ProbeSet, mode: str, client: BaseClient,
+                caps: Caps, forward_budget: int = 0, transcript_path: Optional[str] = None,
+                max_tokens: int = 32000, allow_blend: bool = True) -> EpisodeResult:
+    assert condition in CONDITIONS, condition
+    t0 = time.time()
+    usage = Usage()
+    tr = Transcript(transcript_path)
+    unit_names = prompts.output_unit_names(scenario, t)
+    with_forward = condition == "C2" and forward_budget > 0
+    session = EditSession(scenario, t, working, references, probe,
+                          forward_budget=forward_budget if with_forward else 0,
+                          max_tool_calls=caps.max_tool_calls, output_unit_names=unit_names)
+    if isinstance(client, MockClient):
+        client.session_ref = session
+    stats: Dict[str, Any] = {"condition": condition, "error": "", "submitted": False, "parse_ok": None,
+                             "n_turns": 0, "tool_calls": 0, "tool_errors": 0, "forward_passes": 0}
+    tr.write("episode_start", condition=condition, task=t, mode=mode, forward_budget=session.forward_budget,
+             model=client.model, probe_n=len(probe))
+    result_params = copy_params(working)
+
+    try:
+        if condition == "C0":
+            system, messages = prompts.oneshot_messages(scenario, t, working, references, probe, mode, unit_names)
+            stats.update(system_tokens_est=estimate_tokens(system), user_tokens_est=estimate_tokens(messages),
+                         tools_tokens_est=0, weights_tokens_est=estimate_tokens(prompts.weights_to_text(working)))
+            tr.write("request", system=system, messages=messages)
+            resp = client.create(system, messages, None, max_tokens)
+            _usage_and_check(resp, usage, caps, client.model, 0)
+            stats["n_turns"] = 1
+            tr.write("response", content=resp["content"], stop_reason=resp["stop_reason"],
+                     usage=resp.get("usage"), cached=resp.get("_cached"))
+            if resp["stop_reason"] == "refusal":
+                stats["error"] = "refusal"
+            else:
+                parsed = prompts.parse_oneshot_reply(_text_of(resp["content"]), working)
+                stats["parse_ok"] = parsed is not None
+                if parsed is not None:
+                    result_params = parsed
+                    stats["submitted"] = True
+        else:
+            tools = tool_specs(with_forward=with_forward, with_blend=allow_blend)
+            system = prompts.system_prompt(scenario, mode, with_forward)
+            user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
+                                                        caps.max_tool_calls)
+            messages: List[Dict[str, Any]] = [{"role": "user", "content": [{"type": "text", "text": user}]}]
+            stats.update(system_tokens_est=estimate_tokens(system), user_tokens_est=estimate_tokens(user),
+                         tools_tokens_est=estimate_tokens(tools),
+                         weights_tokens_est=estimate_tokens(prompts.weights_to_text(working)))
+            tr.write("request", system=system, messages=messages, tools=[x["name"] for x in tools])
+            nudged = False
+            while not session.done:
+                resp = client.create(system, messages, tools, max_tokens)
+                stats["n_turns"] += 1
+                _usage_and_check(resp, usage, caps, client.model, session.tool_calls)
+                tr.write("response", content=resp["content"], stop_reason=resp["stop_reason"],
+                         usage=resp.get("usage"), cached=resp.get("_cached"))
+                # append-only history: the full content (incl. thinking blocks) goes back verbatim
+                messages.append({"role": "assistant", "content": resp["content"]})
+                stop = resp["stop_reason"]
+                if stop == "tool_use":
+                    results = []
+                    for block in resp["content"]:
+                        if block.get("type") != "tool_use":
+                            continue
+                        text, err = session.dispatch(block["name"], block.get("input") or {})
+                        stats["tool_errors"] += int(err)
+                        tr.write("tool_call", name=block["name"], input=block.get("input"), error=err,
+                                 result=text if len(text) < 20000 else text[:20000] + "...[truncated in log]")
+                        results.append({"type": "tool_result", "tool_use_id": block["id"], "content": text,
+                                        **({"is_error": True} if err else {})})
+                    messages.append({"role": "user", "content": results})
+                    caps.check(usage, client.model, session.tool_calls)
+                    if session.done:
+                        break
+                    continue
+                if stop in ("end_turn", "pause_turn") and not nudged:
+                    nudged = True
+                    messages.append({"role": "user", "content": [{"type": "text", "text":
+                                     "You have not called submit. Call submit now (with a reason) if you are "
+                                     "done, or continue editing with the tools."}]})
+                    continue
+                if stop == "refusal":
+                    stats["error"] = "refusal"
+                elif stop == "max_tokens":
+                    stats["error"] = "max_tokens"
+                break
+            stats["submitted"] = bool(session.done)
+            stats["tool_calls"] = session.tool_calls
+            stats["forward_passes"] = session.forward_used
+            stats["submit_reason"] = session.submit_reason or ""
+            result_params = copy_params(session.working)
+    except BudgetExceeded as e:
+        stats["error"] = f"budget: {e}"
+        stats["tool_calls"] = session.tool_calls
+        stats["forward_passes"] = session.forward_used
+        result_params = copy_params(session.working)   # keep whatever was edited so far
+    except RuntimeError as e:  # API errors surfaced by the client
+        stats["error"] = f"api: {e}"
+        stats["tool_calls"] = session.tool_calls
+        stats["forward_passes"] = session.forward_used
+        result_params = copy_params(session.working)
+
+    stats.update(usage.as_dict(client.model))
+    stats["wall_time_s"] = round(time.time() - t0, 2)
+    stats.update(edit_stats(working, result_params))
+    tr.write("episode_end", stats=stats)
+    tr.close()
+    return EpisodeResult(result_params, stats)

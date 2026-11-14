@@ -1,0 +1,15 @@
+# Search baselines vs forward-pass budget (the K axis of the LLM-vs-ES figure).
+name: budget_curves
+base:
+  dataset: split_mnist
+  il_type: class
+  n_tasks: 5
+  width: 32
+  ws_mode: merge
+  k_examples: 5
+  probe_old_per_class: 10
+grid:
+  method: [random_search, es_1p1, cma_es]
+  forward_budget: [0, 10, 25, 50]
+seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
+workers: 4
