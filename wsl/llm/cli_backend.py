@@ -31,10 +31,12 @@ from __future__ import annotations
 import json
 import os
 import pickle
+import queue
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from typing import Any, Dict, List, Optional
 
@@ -60,7 +62,7 @@ class ClaudeCliClient(BaseClient):
     def __init__(self, model: str = "claude-opus-5-5", effort: str = "medium", ledger: Optional[Ledger] = None,
                  claude_bin: str = "claude", max_turns: int = 80, max_budget_usd: Optional[float] = None,
                  timeout_s: float = 3600.0, python: Optional[str] = None, keep_tmp: bool = False,
-                 extra_args: Optional[List[str]] = None):
+                 extra_args: Optional[List[str]] = None, idle_timeout_s: float = 900.0):
         self.model = model
         self.effort = effort
         self.ledger = ledger
@@ -71,6 +73,7 @@ class ClaudeCliClient(BaseClient):
         self.python = python or sys.executable
         self.keep_tmp = keep_tmp
         self.extra_args = list(extra_args or [])
+        self.idle_timeout_s = float(idle_timeout_s)   # kill the CLI if no event arrives for this long
 
     def create(self, system, messages, tools, max_tokens):
         raise RuntimeError("ClaudeCliClient runs whole episodes; use run_episode")
@@ -118,11 +121,32 @@ class ClaudeCliClient(BaseClient):
             cmd = self.command(mcp_cfg, system)
             if transcript is not None:
                 transcript.write("cli_command", cwd=tmp, argv=[a if len(a) < 200 else a[:200] + "..." for a in cmd])
-            proc = subprocess.run(cmd, input=user, capture_output=True, text=True, cwd=tmp, env=_strip_env(),
-                                  timeout=self.timeout_s)
-            stats["returncode"] = proc.returncode
-            stats["stderr_tail"] = proc.stderr[-2000:]
-            for line in proc.stdout.splitlines():
+            # stream stdout line by line: the transcript is written live and the run is killed
+            # after ``idle_timeout_s`` without any event (a hung API stream) or ``timeout_s`` in total
+            stderr_path = os.path.join(tmp, "stderr.txt")
+            with open(stderr_path, "w") as err_f:
+                proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err_f, text=True,
+                                        cwd=tmp, env=_strip_env(), bufsize=1)
+            proc.stdin.write(user); proc.stdin.close()
+            q: "queue.Queue[Optional[str]]" = queue.Queue()
+
+            def reader():
+                for line in proc.stdout:
+                    q.put(line)
+                q.put(None)
+            threading.Thread(target=reader, daemon=True).start()
+            killed = ""
+            while True:
+                try:
+                    line = q.get(timeout=self.idle_timeout_s)
+                except queue.Empty:
+                    killed = f"idle for {self.idle_timeout_s:.0f}s (no event from the CLI)"
+                    break
+                if line is None:
+                    break
+                if time.time() - t0 > self.timeout_s:
+                    killed = f"total time > {self.timeout_s:.0f}s"
+                    break
                 line = line.strip()
                 if not line:
                     continue
@@ -133,9 +157,16 @@ class ClaudeCliClient(BaseClient):
                 events.append(ev)
                 if transcript is not None:
                     transcript.write("cli_event", event=ev)
+            if killed:
+                proc.kill()
+            proc.wait(timeout=60)
+            stats["returncode"] = proc.returncode
+            stats["stderr_tail"] = open(stderr_path).read()[-2000:]
             stats.update(self._summarise(events))
-            if proc.returncode != 0 and not stats["error"]:
-                stats["error"] = f"cli exit {proc.returncode}: {proc.stderr.strip()[-300:]}"
+            if killed:
+                stats["error"] = f"cli killed: {killed}; edits made so far are kept"
+            elif proc.returncode != 0 and not stats["error"]:
+                stats["error"] = f"cli exit {proc.returncode}: {stats['stderr_tail'].strip()[-300:]}"
             if session is not None and os.path.exists(state):
                 with open(state, "rb") as f:
                     session = pickle.load(f)
@@ -143,11 +174,6 @@ class ClaudeCliClient(BaseClient):
                     with open(log) as f:
                         for line in f:
                             transcript.write("server_tool_log", entry=json.loads(line))
-        except subprocess.TimeoutExpired:
-            stats["error"] = f"cli timeout after {self.timeout_s}s"
-            if session is not None and os.path.exists(state):
-                with open(state, "rb") as f:
-                    session = pickle.load(f)
         finally:
             if not self.keep_tmp:
                 shutil.rmtree(tmp, ignore_errors=True)
