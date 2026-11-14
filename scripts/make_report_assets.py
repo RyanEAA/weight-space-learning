@@ -1,0 +1,377 @@
+#!/usr/bin/env python
+"""Every table and figure of the report from the tidy CSVs, into report_assets/.
+
+    .venv/bin/python scripts/make_report_assets.py                # default inputs (see INPUTS)
+    .venv/bin/python scripts/make_report_assets.py --results results/a/runs.csv results/b/runs.csv
+
+Outputs (missing inputs are skipped with a note, so the script always runs):
+  1. blockA_table.md        Block A (HNET+ENT, Split MNIST) vs. paper Table 1, with seed counts
+  2. merge_table.md / .csv  Merge on MNIST-1D: old / new / all-digit accuracy and forgetting,
+                            mean +- 95 % CI per method, n seeds, forward passes
+  3. fig_budget.png         all-digit accuracy vs. forward passes on the classifier (log x)
+  4. cost_table.md          cost and memory per method (wall-clock, tokens, tool calls, $, memory)
+  5. fig_controls.png       controls: normal vs. input-permuted, LLM and nearest baselines
+  6. llm_examples.md        representative LLM episodes, auto-extracted from the transcripts
+  7. methods_notes.md       exact settings (architectures, hyper-parameters, budgets, seeds, models,
+                            harness rules) for the Methods section
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import sys
+import textwrap
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import matplotlib  # noqa: E402
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import yaml  # noqa: E402
+
+from wsl.metrics import mean_ci  # noqa: E402
+from wsl.plots import CAT, INK, INK2  # noqa: E402
+
+OUT = "report_assets"
+INPUTS = ["results/mnist1d_cnn_baselines/runs.csv", "results/mnist1d_cnn_ewc_lambda/runs.csv",
+          "results/mnist1d_cnn_hnet/runs.csv", "results/pilot_opus/runs.csv", "results/main_llm/runs.csv",
+          "results/controls_perm/runs.csv", "results/random_edit/runs.csv"]
+PAPER_T1 = {"task": ("CL1", 99.79, 0.01), "domain": ("CL2", 87.01, 0.47), "class": ("CL3", 69.48, 0.80)}
+# the 1-D CNN sizing table (scratch run of 2026-11-13, one data seed, Adam, joint training on 0-9)
+SIZING = [("conv5x8, conv5x8, maxpool, linear", 1186, 0.79, 30), ("conv5x8, conv5x8, maxpool, fc32", 3298, 0.81, 30),
+          ("3 strided convs c=16, linear head  (chosen)", 2986, 0.86, 60), ("conv5x12, conv5x12, maxpool, fc32", 5006, 0.87, 30),
+          ("conv5x16, conv5x16, maxpool, fc32", 6874, 0.90, 30), ("conv5x16, conv5x16, maxpool, fc64", 12346, 0.91, 30),
+          ("49-32-10 MLP (previous setting)", 1930, 0.33, 5)]
+
+
+def fmt(m, h, d=3):
+    if m != m:
+        return "--"
+    return f"{m:.{d}f}" if h != h else f"{m:.{d}f} ± {h:.{d}f}"
+
+
+def label(row: pd.Series) -> str:
+    m = row["method"]
+    if m == "llm":
+        lab = f"LLM {row['llm.condition']} {row['llm.model']}"
+        lab += f" K={int(row['forward_budget'])}" if row["llm.condition"] == "C2" else " one-shot"
+        return lab
+    if m in ("random_search", "es_1p1", "cma_es", "bias_calib"):
+        return f"{m} K={int(row['forward_budget'])}"
+    if m == "ewc" and "grad.ewc_lambda" in row and row["grad.ewc_lambda"] == row["grad.ewc_lambda"]:
+        return f"ewc λ={row['grad.ewc_lambda']:g}"
+    if m == "random_edit":
+        return "random edit (control)"
+    return {"interp_oracle": "interp (ORACLE, test set)", "naive_ws": "naive W_B", "hnet_ent": "HNET+ENT (adapted)"}.get(m, m)
+
+
+def load(paths):
+    dfs = []
+    for p in paths:
+        if os.path.exists(p):
+            d = pd.read_csv(p)
+            d["source"] = p
+            dfs.append(d)
+        else:
+            print(f"  (no {p})")
+    if not dfs:
+        return pd.DataFrame()
+    df = pd.concat(dfs, ignore_index=True, sort=False)
+    df = df[df.get("errors", pd.Series([""] * len(df))).fillna("") == ""] if "errors" in df else df
+    df["label"] = df.apply(label, axis=1)
+    df["perm"] = df["input_perm_control"].fillna(False).astype(bool) if "input_perm_control" in df else False
+    return df
+
+
+# ---------------------------------------------------------------------------
+def block_a_table(out_dir):
+    lines = ["# Block A: HNET+ENT on Split MNIST vs. von Oswald et al. (2020), Table 1", "",
+             "Task-averaged final test accuracy (%), mean ± SEM. Paper: n = 20 seeds.", "",
+             "| scenario | paper (n=20) | hypercl code, our run | compact re-implementation (ours) |", "|---|---|---|---|"]
+    orig = pd.read_csv("report_assets/blockA_results.csv") if os.path.exists("report_assets/blockA_results.csv") else None
+    ours = pd.read_csv("report_assets/hnet_validation.csv") if os.path.exists("report_assets/hnet_validation.csv") else None
+    for il, (name, m, s) in PAPER_T1.items():
+        def cell(df, col, key):
+            if df is None:
+                return "not run"
+            g = df[df[key] == (il if key == "il_type" else name)][col] if key in df else pd.Series(dtype=float)
+            if len(g) == 0:
+                return "not run"
+            sem = g.std(ddof=1) / np.sqrt(len(g)) if len(g) > 1 else float("nan")
+            return f"{g.mean():.2f} ± {sem:.2f} (n={len(g)})"
+        lines.append(f"| {name} ({il}-IL) | {m:.2f} ± {s:.2f} | {cell(orig, 'acc', 'scenario')} | {cell(ours, 'task_avg_acc', 'il_type')} |")
+    lines += ["", "Sources: `report_assets/blockA_results.csv` (hypercl via `notebooks/blockA_colab.ipynb` or the local port, "
+              "see `third_party/hypercl/CHANGES.md`), `report_assets/hnet_validation.csv` "
+              "(`scripts/validate_hnet_split_mnist.py`). Gaps are discussed in the report."]
+    open(os.path.join(out_dir, "blockA_table.md"), "w").write("\n".join(lines) + "\n")
+
+
+def merge_table(df, out_dir):
+    d = df[(df.get("dataset") == "mnist1d") & (~df["perm"]) & (df.get("hidden_shuffle", False) != True)]
+    if d.empty:
+        print("  merge_table: no MNIST-1D rows"); return
+    rows = []
+    for lab, g in d.groupby("label"):
+        r = {"method": lab, "n": len(g)}
+        for col, name in (("acc_old", "old (0-4)"), ("acc_new", "new (5-9)"), ("acc_all", "all digits"), ("forgetting", "forgetting")):
+            r[name] = fmt(*mean_ci(g[col]))
+            r[name + "_mean"] = float(np.nanmean(g[col]))
+        r["fwd passes"] = "training" if g["family"].iloc[0] == "gradient" else f"{np.nanmean(g['forward_passes']):.0f}"
+        r["fwd examples"] = f"{np.nanmean(g['forward_examples']):.0f}"
+        rows.append(r)
+    t = pd.DataFrame(rows).sort_values("all digits_mean", ascending=False)
+    t.to_csv(os.path.join(out_dir, "merge_table.csv"), index=False)
+    cols = ["method", "n", "old (0-4)", "new (5-9)", "all digits", "forgetting", "fwd passes", "fwd examples"]
+    md = ["# Merge on MNIST-1D (3k 1-D CNN, digits 0-4 then 5-9, class-incremental)", "",
+          "Test accuracy of the final model, mean ± 95 % t-interval over seeds. 'fwd passes' = calls on the probe set "
+          "(one call = one evaluation of the whole probe set, the unit shared by the LLM and the search baselines); "
+          "'fwd examples' = raw examples pushed through the classifier (training: 3 per example per gradient step).", "",
+          "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    for _, r in t.iterrows():
+        md.append("| " + " | ".join(str(r[c]) for c in cols) + " |")
+    open(os.path.join(out_dir, "merge_table.md"), "w").write("\n".join(md) + "\n")
+
+
+def fig_budget(df, out_dir):
+    """All-digit accuracy vs. classifier compute spent AT THE TASK BOUNDARY (after W_A is given):
+    trained methods = their task-1 training passes (curve over epochs); editing methods = probe-set
+    passes only (W_B's fine-tuning cost, shared by all of them and equal to naive's, is the dashed line)."""
+    d = df[(df.get("dataset") == "mnist1d") & (~df["perm"])]
+    if d.empty:
+        return
+    fig, ax = plt.subplots(figsize=(7.2, 4.6))
+    curve_files = {}
+    for src in d["source"].unique():
+        for f in glob.glob(os.path.join(os.path.dirname(src), "curves", "*.json")):
+            curve_files[os.path.basename(f)[:-5]] = f
+    trained = d[d["family"] == "gradient"]
+    palette = plt.cm.viridis(np.linspace(0.05, 0.9, max(1, trained["label"].nunique())))
+    wb_cost = None
+    for i, (lab, g) in enumerate(trained.groupby("label")):
+        curves = [json.load(open(curve_files[rid])) for rid in g["run_id"] if rid in curve_files]
+        if not curves:
+            continue
+        segs = []
+        for c in curves:
+            pts = [pt for pt in c["curve"] if pt["task"] == 1]
+            base = max([pt["forward_examples"] for pt in c["curve"] if pt["task"] == 0] or [0])
+            segs.append(([pt["forward_examples"] - base for pt in pts], [pt["acc_all"] for pt in pts]))
+        n = min(len(x) for x, _ in segs)
+        xs = np.array([x[:n] for x, _ in segs]).mean(0); ys = np.array([y[:n] for _, y in segs]).mean(0)
+        ax.plot(xs, ys, color=palette[i], linewidth=1.4, label=lab)
+        ax.annotate(lab, (xs[-1], ys[-1]), xytext=(4, 0), textcoords="offset points", fontsize=6.5, color=palette[i], va="center")
+        if lab == "naive":
+            wb_cost = xs[-1]
+    if wb_cost:
+        ax.axvline(wb_cost, color=INK2, linestyle="--", linewidth=0.8)
+        ax.text(wb_cost, 0.02, " cost of producing W_B\n (shared by all editing methods)", fontsize=6.5, color=INK2, va="bottom")
+    markers = {"ws": "s", "search": "^", "llm": "o"}
+    colors = {"ws": CAT[2], "search": CAT[3], "llm": CAT[1]}
+    seen = set()
+    placed = []                      # (log10 x, y) of annotations already drawn, to stagger overlaps
+
+    def annotate(lab, x, y, col):
+        dy = 0.0
+        while any(abs(np.log10(x) - px) < 0.35 and abs(y + dy - py) < 0.03 for px, py in placed):
+            dy -= 0.032
+        placed.append((np.log10(x), y + dy))
+        ax.annotate(lab, (x, y), xytext=(5, dy * 300), textcoords="offset points", fontsize=6.5, color=col, va="center")
+    for fam, g in d[d["family"] != "gradient"].groupby("family"):
+        for m, gg in g.groupby(["method", "llm.condition"] if "llm.condition" in g else ["method"]):
+            pts = gg.groupby("forward_budget").agg(x=("forward_examples", "mean"), y=("acc_all", "mean")).reset_index()
+            x = np.maximum(pts["x"].values, 1.0)
+            lab = label(gg.iloc[0]).split(" K=")[0]
+            col = CAT[4] if gg.iloc[0]["method"] == "interp_oracle" else colors.get(fam, INK)
+            ax.plot(x, pts["y"].values, marker=markers.get(fam, "o"), linestyle="-" if len(pts) > 1 else "none",
+                    color=col, markersize=7 if fam == "llm" else 5, linewidth=1,
+                    markerfacecolor=col if fam == "llm" else "white",
+                    label={"ws": "weight-space baselines", "search": "budget-matched search", "llm": "LLM"}.get(fam, fam)
+                    if fam not in seen else None)
+            seen.add(fam)
+            annotate(lab, x[-1], pts["y"].values[-1], col)
+    ax.set_xscale("log")
+    ax.set_xlabel("forward passes on the classifier at the task boundary (examples, log scale; 1 = none)")
+    ax.set_ylabel("all-digit test accuracy (0-9)")
+    ax.set_ylim(0, 1)
+    ax.legend(fontsize=7, loc="upper left")
+    ax.set_title("Merge on MNIST-1D: accuracy vs. classifier compute", color=INK, fontsize=10)
+    fig.tight_layout()
+    fig.savefig(os.path.join(out_dir, "fig_budget.png"))
+    plt.close(fig)
+
+
+def cost_table(df, out_dir):
+    d = df[(df.get("dataset") == "mnist1d") & (~df["perm"])]
+    if d.empty:
+        return
+    cols = ["method", "n", "wall-clock s", "train examples", "fwd examples", "memory (floats)",
+            "tokens in (k)", "tokens out (k)", "tool calls", "nominal $"]
+    md = ["# Cost and memory per method (MNIST-1D Merge)", "",
+          "Means over seeds. Wall-clock is the whole run (for editing methods it includes producing W_A and W_B by "
+          "fine-tuning, about 6 s). 'memory' = numbers stored besides the model: replay buffers, Fisher + anchors, "
+          "the hypernetwork, or the two reference models plus the probe set for editing methods. LLM dollar figures are "
+          "nominal (API list price for the tokens used; runs were billed to a subscription).", "",
+          "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    rows = []
+    for lab, g in d.groupby("label"):
+        def mean(c, scale=1.0, nd=0):
+            return f"{np.nanmean(g[c]) / scale:.{nd}f}" if c in g and g[c].notna().any() else "--"
+        rows.append((np.nanmean(g["acc_all"]), f"| {lab} | {len(g)} | {mean('wall_time_total_s', 1, 1)} | {mean('examples_seen')} | "
+                     f"{mean('forward_examples')} | {mean('memory_floats')} | {mean('sum_total_input_tokens', 1000, 1)} | "
+                     f"{mean('sum_output_tokens', 1000, 1)} | {mean('sum_tool_calls', 1, 1)} | {mean('sum_cost_usd', 1, 3)} |"))
+    md += [r for _, r in sorted(rows, key=lambda x: -x[0])]
+    open(os.path.join(out_dir, "cost_table.md"), "w").write("\n".join(md) + "\n")
+
+
+def fig_controls(df, out_dir):
+    d = df[df.get("dataset") == "mnist1d"]
+    if d.empty or not d["perm"].any():
+        print("  fig_controls: no permuted runs yet"); return
+    both = d.groupby("label").filter(lambda g: g["perm"].nunique() == 2)
+    if both.empty:
+        print("  fig_controls: no method has both normal and permuted runs"); return
+    labs = sorted(both["label"].unique())
+    fig, ax = plt.subplots(figsize=(max(4, 0.9 * len(labs) + 2), 3.8))
+    w = 0.38
+    for i, (perm, col, name) in enumerate(((False, CAT[0], "normal inputs"), (True, CAT[1], "secret input permutation"))):
+        means, his = [], []
+        for lab in labs:
+            m, h = mean_ci(both[(both["label"] == lab) & (both["perm"] == perm)]["acc_all"])
+            means.append(m); his.append(0 if h != h else h)
+        ax.bar(np.arange(len(labs)) + (i - 0.5) * w, means, w, yerr=his, color=col, label=name, capsize=2,
+               error_kw={"elinewidth": 0.8, "ecolor": INK2})
+    ax.set_xticks(np.arange(len(labs))); ax.set_xticklabels(labs, rotation=20, ha="right", fontsize=7.5)
+    ax.set_ylabel("all-digit test accuracy"); ax.set_ylim(0, 1)
+    ax.legend(fontsize=7.5)
+    ax.set_title("Input-permutation control (prior knowledge of the signals removed)", color=INK, fontsize=9.5)
+    fig.tight_layout(); fig.savefig(os.path.join(out_dir, "fig_controls.png")); plt.close(fig)
+
+
+def llm_examples(df, out_dir, max_examples=5):
+    d = df[df.get("method") == "llm"] if "method" in df else pd.DataFrame()
+    md = ["# Representative LLM episodes (auto-extracted from the transcripts)", ""]
+    if d.empty:
+        md.append("No LLM runs yet."); open(os.path.join(out_dir, "llm_examples.md"), "w").write("\n".join(md) + "\n"); return
+    d = d.sort_values("acc_all", ascending=False)
+    pick = pd.concat([d.head(2), d.tail(2), d.iloc[[len(d) // 2]]]).drop_duplicates("run_id").head(max_examples)
+    for _, r in pick.iterrows():
+        src_dir = os.path.dirname(r["source"])
+        files = sorted(glob.glob(os.path.join(src_dir, "episodes", r["run_id"] + "_task*.jsonl")))
+        md += [f"## {r['label']}  (seed ds{r['data_seed']}, repeat {int(r.get('repeat', 0) or 0)})", "",
+               f"Result: old {r['acc_old']:.3f}, new {r['acc_new']:.3f}, all {r['acc_all']:.3f} "
+               f"(W_B: old {r['R_1_0']:.3f} / new {r['R_1_1']:.3f} before editing; W_A old {r['R_0_0']:.3f}). "
+               f"Tool calls {r.get('sum_tool_calls', 0):.0f}, forward passes {r.get('sum_forward_passes', 0):.0f}, "
+               f"changed {100 * r.get('mean_frac_changed', 0):.1f} % of the weights (relative change "
+               f"{r.get('mean_rel_change', 0):.3f}), nominal ${r.get('sum_cost_usd', 0):.2f}, {r.get('sum_wall_time_s', 0):.0f} s.", ""]
+        for f in files:
+            calls, texts, reason = [], [], ""
+            for line in open(f):
+                e = json.loads(line)
+                if e["kind"] == "server_tool_log":
+                    en = e["entry"]; calls.append(f"{en['name']}({json.dumps(en['input'])[:80]}){' ERROR' if en['error'] else ''}")
+                elif e["kind"] == "tool_call":
+                    calls.append(f"{e['name']}({json.dumps(e.get('input'))[:80]}){' ERROR' if e.get('error') else ''}")
+                elif e["kind"] == "cli_event" and e["event"].get("type") == "assistant":
+                    for b in e["event"]["message"]["content"]:
+                        if b.get("type") == "text" and b["text"].strip():
+                            texts.append(b["text"].strip())
+                elif e["kind"] == "response":
+                    for b in e.get("content", []):
+                        if b.get("type") == "text" and b["text"].strip():
+                            texts.append(b["text"].strip())
+                elif e["kind"] == "episode_end":
+                    reason = e["stats"].get("submit_reason", "")
+            md.append("Tool calls: " + "; ".join(calls[:40]) + (" ..." if len(calls) > 40 else ""))
+            md.append("")
+            quotes = [t for t in texts if len(t) > 60][:3]
+            for q in quotes:
+                md.append("> " + textwrap.shorten(q.replace("\n", " "), 600))
+                md.append("")
+            if reason:
+                md.append(f"Submit reason: {textwrap.shorten(reason, 700)}")
+                md.append("")
+    open(os.path.join(out_dir, "llm_examples.md"), "w").write("\n".join(md) + "\n")
+
+
+def methods_notes(df, out_dir):
+    cfgs = {}
+    for f in sorted(glob.glob("configs/mnist1d_*.yaml") + glob.glob("configs/pilot*.yaml") + glob.glob("configs/main*.yaml")
+                    + glob.glob("configs/controls*.yaml")):
+        cfgs[f] = yaml.safe_load(open(f))
+    md = ["# Methods notes (exact settings)", "",
+          "## Data", "",
+          "MNIST-1D (Greydanus & Kobak 2020), procedurally generated with `data_seed` (`mnist1d` package, 6000 samples, "
+          "80/20 train/test split, 40 inputs). Inputs standardised with the global training mean and std (one scalar each). "
+          "Tasks: digits 0-4 then 5-9; class-incremental (single 10-way head, no task id at test time). "
+          "Probe set: 10 training examples per class of both tasks (100 examples), drawn per data seed; the test set is "
+          "never reachable by any editing method. The input-permutation control applies a fixed secret permutation of the "
+          "40 positions (seeded by `data_seed`) to all data before training.", "",
+          "## Classifier (3k strided 1-D CNN)", "",
+          "conv1 1→16, k5 s2 p2 (40→20); conv2 16→16, k5 s2 p2 (20→10); conv3 16→16, k3 s2 p1 (10→5); ReLU after each conv; "
+          "head: linear 80→10. Parameters per layer: conv1.W 80, conv1.b 16, conv2.W 1280, conv2.b 16, conv3.W 768, conv3.b 16, "
+          "head.W 800, head.b 10; total 2,986. Init: uniform ±1/sqrt(fan_in) (torch default scheme), seeded by `model_seed`.", "",
+          "Sizing table (one data seed, Adam lr 2e-3, batch 64, joint training on all ten digits):", "",
+          "| architecture | params | joint test acc | epochs |", "|---|---|---|---|"]
+    md += [f"| {a} | {p} | {acc:.2f} | {ep} |" for a, p, acc, ep in SIZING]
+    md += ["", "## Training of W_A and W_B", "",
+           "W_A: random init trained on digits 0-4 (Adam, lr 2e-3, batch 64, 60 epochs, 2,400 examples). "
+           "W_B: W_A further trained on digits 5-9 only with the same settings (no replay, no regularisation). "
+           "Every editing method and the LLM receive W_A ('old'), W_B ('new', the working model's starting point) and the probe set.", "",
+           "## Baselines", "",
+           "- Gradient methods (same optimiser/epochs): naive, joint (union of all data so far), EWC (diagonal Fisher from 1000 "
+           "samples; λ as in the table), SI (c=1, ξ=0.1), LwF (α=1, T=2), ER and A-GEM (class-balanced buffer, 10 per class).",
+           "- HNET+ENT (adapted): chunked task-conditioned hypernetwork generating all 2,986 CNN weights "
+           "(task emb 8, chunk emb 8, chunk 500, MLP 50-50), output regulariser β=10 on stored targets, Adam lr 1e-3, "
+           "60 epochs per task, gradient clipping 1.0; entropy-based task inference at test time (5-way softmax per task head).",
+           "- Weight-space: plain average, probe-chosen interpolation (11 alphas), ORACLE interpolation (21 alphas on the test "
+           "set), weight imprinting, Weight Aligning (Zhao et al. 2020), probe-calibrated bias correction (K candidates).",
+           "- Search: random search, (1+1)-ES (σ = 0.1 × RMS of W_B − W_A), CMA-ES over 8 per-tensor interpolation "
+           "coefficients + 10 bias offsets; exactly K fitness evaluations, fitness = task-balanced probe accuracy + 0.01 × mean log p.",
+           "- Random-edit control: same support size and value multiset as the LLM's saved edit, random positions and signs.", "",
+           "## LLM conditions", "",
+           "One-shot (K=0) and with feedback (K=10, 25). Harness tools: describe_model, get_weights (≤2500 numbers per call), "
+           "weight_stats, set_weights, add_low_rank, forward_pass (probe set only, 1 budget unit per call), checkpoint, revert, "
+           "submit; blend_weights disabled in main runs. Caps per episode: 60 tool calls, 80 CLI turns. Backend `claude-cli`: "
+           "fresh empty temp dir, `--tools \"\"`, `--strict-mcp-config --mcp-config`, `--allowedTools mcp__wsl__*`, "
+           "`--setting-sources project`, `--no-session-persistence`, our own `--system-prompt`, ANTHROPIC_API_KEY removed "
+           "(see README, isolation check). Cost logged as nominal $ (API list price of the tokens used).", "",
+           "## Seeds", "",
+           "Paired (data_seed, model_seed): (0,10) … (4,14). 5 seeds for cheap baselines, 3 for LLM conditions (cost), "
+           "repeats r=0..2 on identical inputs in the pilot for attempt-to-attempt variance; Block A: see blockA_table.md "
+           "(paper: 20 seeds).", "",
+           "## Budget accounting", "",
+           "Axis 1 (forward passes on the classifier): training = 3 forward-equivalents per example per gradient step "
+           "(forward + backward), plus teacher passes (LwF), reference batches (A-GEM) and Fisher samples (EWC); editing "
+           "methods = probe-set evaluations × probe size (also logged as calls). Axis 2: training examples seen. Axis 3: "
+           "wall-clock, tokens in/out, tool calls, nominal $.", "",
+           "## Configs used", ""]
+    for f, c in cfgs.items():
+        md.append(f"### `{f}`\n\n```yaml\n{yaml.safe_dump(c, sort_keys=False).strip()}\n```\n")
+    open(os.path.join(out_dir, "methods_notes.md"), "w").write("\n".join(md) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", nargs="*", default=INPUTS)
+    ap.add_argument("--out", default=OUT)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    df = load(a.results)
+    print(f"{len(df)} rows loaded")
+    block_a_table(a.out)
+    if not df.empty:
+        merge_table(df, a.out)
+        fig_budget(df, a.out)
+        cost_table(df, a.out)
+        fig_controls(df, a.out)
+        llm_examples(df, a.out)
+    methods_notes(df, a.out)
+    print("written to", a.out, ":", sorted(os.listdir(a.out)))
+
+
+if __name__ == "__main__":
+    main()

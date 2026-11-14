@@ -1,0 +1,8 @@
+5 runs in sweep 'mnist1d_cnn_hnet', 0 already done, 5 to run -> results/mnist1d_cnn_hnet/runs.csv
+[1/5] hnet_ent-beta10.0_mnist1d-class-T2-cnn1d-w16_ds1-ms11  ACC=0.633 BWT=-0.091  all=0.627  
+[2/5] hnet_ent-beta10.0_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.609 BWT=-0.059  all=0.615  
+[3/5] hnet_ent-beta10.0_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.087 BWT=-0.179  all=0.086  
+[4/5] hnet_ent-beta10.0_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.603 BWT=-0.062  all=0.611  
+[5/5] hnet_ent-beta10.0_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.676 BWT=-0.244  all=0.677  
+
+done in 39.6s; results in results/mnist1d_cnn_hnet/runs.csv

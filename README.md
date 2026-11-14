@@ -124,6 +124,41 @@ the weights are shown, a function-preserving change that should not hurt a model
 truly reads weights; MNIST-1D is procedurally generated. No tool computes gradients,
 runs an optimiser or executes code.
 
+## Pre-registered decision rule (written before any LLM result; 2026-11-13)
+
+The pilot is Opus 5.5 on the MNIST-1D Merge setting (one data/model seed, one-shot K = 0 and
+with feedback K = 10 and K = 25, two to three repeats each, `claude-cli` backend). Its
+all-digit accuracy is compared with the non-LLM baselines run on the same seed.
+
+**Original rule (plan v2, superseded before the pilot).** Run the Sonnet 5.5 grid (3 seeds,
+plus Opus on 3 seeds) only if Opus beats *both* CMA-ES at the matched forward-pass budget *and*
+probe-chosen interpolation on all-digit accuracy; otherwise no Sonnet grid, Opus on 3 seeds to
+confirm, the input-permutation control and a failure analysis from the transcripts.
+
+**Why it changed.** With two tasks in class-incremental mode, plain and probe-chosen
+interpolation between W_A and W_B are useless (no interpolation point exceeds the better of
+the two endpoints, about 0.47 all-digit accuracy on one seed), so "beats interpolation" would
+be met trivially. Catastrophic forgetting in this setting was expected to be largely an
+output-layer effect (the new-class logits dominate), which gradient-free head corrections can
+fix cheaply. Two such baselines were therefore added before the pilot:
+(a) **Weight Aligning** (Zhao et al., CVPR 2020): rescale the new-class columns of the output
+layer of W_B to the mean norm of the old-class columns; uses no data;
+(b) **probe-calibrated bias correction**: one scale and one offset for the new-class logits,
+chosen on the probe set with exactly the matched number of forward passes.
+
+**Rule in force.** Run the Sonnet 5.5 grid (3 seeds, plus Opus on 3 seeds for the same
+conditions) only if Opus beats **both** CMA-ES at the matched forward-pass budget **and** the
+better of (a) and (b) by **at least 5 points of all-digit accuracy** (mean over the pilot's
+repeats). Otherwise: no Sonnet grid; Opus on 3 seeds to confirm, the input-permutation control,
+and a failure analysis from the transcripts (what it changed, what it assumed, where its
+reasoning went wrong). A clean negative result is an acceptable outcome.
+
+*Note recorded before the pilot:* on the 5-seed baseline sweep the two added baselines turned
+out not to help in the chosen fine-tuning regime (Weight Aligning is a no-op because the head
+column norms of W_B are already balanced, and the oracle head calibration recovers under 3
+points), i.e. the forgetting lives in the shared feature layers, not only in the head. The rule
+is kept as written; the bar it sets is therefore "CMA-ES or naive W_B plus 5 points".
+
 ## Running
 
 ```bash

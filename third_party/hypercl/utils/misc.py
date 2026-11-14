@@ -24,6 +24,7 @@ A collection of helper functions.
 """
 
 import matplotlib
+import shutil
 import matplotlib.pyplot as plt
 import math
 from torch import nn
@@ -128,9 +129,11 @@ def configure_matplotlib_params(fig_size = [6.4, 4.8], two_axes=True,
         'axes.labelsize': font_size,
         'font.size': font_size,
         'font.sans-serif': ['Arial'],
-        'text.usetex': True,
-        'text.latex.preamble': [r'\usepackage[scaled]{helvet}',
-                                r'\usepackage{sfmath}'],
+        # PORT NOTE (see CHANGES.md): matplotlib>=3.3 requires the preamble to
+        # be a single string, and usetex needs a LaTeX binary on PATH.
+        'text.usetex': shutil.which('latex') is not None,
+        'text.latex.preamble': '\n'.join([r'\usepackage[scaled]{helvet}',
+                                          r'\usepackage{sfmath}']),
         'font.family': 'sans-serif',
         'legend.fontsize': font_size,
         'xtick.labelsize': font_size,

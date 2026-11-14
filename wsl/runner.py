@@ -103,6 +103,17 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
     if cfg["method"] == "random_edit":
         ref = cfg["reference"]
         parts[0] = f"random_edit-of-{ref.get('method', 'llm')}-{ref.get('llm', {}).get('condition', cfg['llm']['condition'])}"
+    # method-specific hyper-parameters that differ from the defaults (keeps earlier ids stable)
+    hp = {"ewc": ("ewc_lambda", "lam"), "si": ("si_c", "c"), "lwf": ("lwf_alpha", "alpha"),
+          "er": ("buffer_per_class", "buf"), "agem": ("buffer_per_class", "buf")}.get(cfg["method"])
+    if hp is not None and hp[0] in cfg["grad"] and cfg["grad"][hp[0]] != getattr(gradient.GradConfig(), hp[0]):
+        parts[0] += f"-{hp[1]}{cfg['grad'][hp[0]]:g}"
+    if cfg["method"] == "hnet_ent":
+        from .baselines.hypernet import HnetConfig
+        diffs = {k: v for k, v in cfg["hnet"].items() if v != getattr(HnetConfig(), k, None)}
+        if diffs:
+            parts[0] += "-" + "-".join(f"{k}{v}" if not isinstance(v, list) else f"{k}{'x'.join(map(str, v))}"
+                                       for k, v in sorted(diffs.items()) if k not in ("epochs", "lr", "batch_size", "chunk_size"))
     arch = "" if cfg["arch"] == "mlp" else f"{cfg['arch']}-"
     parts.append(f"{cfg['dataset']}-{cfg['il_type']}-T{cfg['n_tasks']}-{arch}w{cfg['width']}")
     if fam != "gradient":
@@ -169,11 +180,12 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
     deltas: Dict[str, np.ndarray] = {}
     curves: List[Dict[str, Any]] = []        # per-epoch test accuracies of trained methods
 
-    def epoch_cb(t, epoch, params, seen, fwd):
-        accs = eval_all(params, sc)
+    def epoch_cb(t, epoch, params, seen, fwd, accs=None, acc_all=None):
+        accs = eval_all(params, sc) if accs is None else np.asarray(accs)
+        acc_all = eval_union(params, sc, t) if acc_all is None else acc_all
         curves.append({"task": int(t), "epoch": int(epoch), "examples_seen": int(seen),
                        "forward_examples": int(fwd), "acc_tasks": np.round(accs, 4).tolist(),
-                       "acc_all": round(eval_union(params, sc, t), 4)})
+                       "acc_all": round(float(acc_all), 4)})
 
     if fam == "gradient":
         if cfg["method"] == "hnet_ent":
@@ -187,8 +199,7 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
         params = out["params_after"][-1]
         row.update(examples_seen=out["examples_seen"], forward_examples=out["forward_examples"],
                    forward_passes=float("nan"), memory_floats=out["memory_floats"])
-        for k, v in out.get("extra", {}).items():
-            row[k] = v
+        extra = dict(out.get("extra", {}))      # hnet_ent: acc_all comes from entropy inference
     else:
         R = np.zeros((T, T))
         params = gradient.finetune(p0, sc.tasks[0], sc, gcfg, cfg["model_seed"])
@@ -263,12 +274,14 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
         row["examples_seen"] = 0           # the editing methods never train
         # memory: the two reference models (old, new) plus the probe set
         row["memory_floats"] = int(2 * n_params(p0) + (len(probe) * sc.n_inputs if T > 1 else 0))
+        extra = {}
 
     row.update(cl_metrics(R, b))
     # old / new / all-digit accuracy of the final model (the Merge table of the report)
     row["acc_old"] = float(np.mean(R[T - 1, : T - 1])) if T > 1 else float("nan")
     row["acc_new"] = float(R[T - 1, T - 1])
     row["acc_all"] = eval_union(params, sc)
+    row.update(extra)
     row["forgetting"] = float(np.mean([R[j, j] - R[T - 1, j] for j in range(T - 1)])) if T > 1 else float("nan")
     for i in range(T):
         for j in range(T):

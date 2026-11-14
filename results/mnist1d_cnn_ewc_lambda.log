@@ -1,0 +1,12 @@
+20 runs in sweep 'mnist1d_cnn_ewc_lambda', 0 already done, 20 to run -> results/mnist1d_cnn_ewc_lambda/runs.csv
+[1/20] ewc_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.379 BWT=-0.815  all=0.372  
+[2/20] ewc_mnist1d-class-T2-cnn1d-w16_ds1-ms11  ACC=0.428 BWT=-0.932  all=0.438  
+[3/20] ewc_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.400 BWT=-0.923  all=0.395  
+[4/20] ewc_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.418 BWT=-0.830  all=0.408  
+[5/20] ewc_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.418 BWT=-0.964  all=0.416  
+[6/20] ewc-lam1000_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.366 BWT=-0.815  all=0.359  
+[7/20] ewc-lam1000_mnist1d-class-T2-cnn1d-w16_ds1-ms11  ACC=0.390 BWT=-0.961  all=0.400  
+[8/20] ewc-lam1000_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.395 BWT=-0.924  all=0.390  
+[9/20] ewc-lam1000_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.404 BWT=-0.857  all=0.393  
+[10/20] ewc-lam1000_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.432 BWT=-0.964  all=0.430  
+[11/20] ewc-lam10000_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.368 BWT=-0.814  all=0.361  

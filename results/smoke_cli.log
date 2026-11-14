@@ -1,0 +1,4 @@
+1 runs in sweep 'smoke_cli', 0 already done, 1 to run -> results/smoke_cli/runs.csv
+[LLM 1/1] llm-C2-claude-sonnet-5-5-low_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ds0-ms10  ACC=0.478 BWT=-0.817  all=0.468 cost=$0.170 (sweep spent $0.17)  
+
+done in 28.1s; results in results/smoke_cli/runs.csv

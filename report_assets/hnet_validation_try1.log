@@ -1,0 +1,8 @@
+task    seed 0: task-avg acc 99.08  (paper 99.79)  9.8s
+domain  seed 0: task-avg acc 83.46  (paper 87.01)  9.5s
+class   seed 0: task-avg acc 49.21  (paper 69.48)  10.2s
+
+scenario   ours (mean +- SEM, n)        paper (HNET+ENT, n=20)
+task        99.08 +-   nan (n=1)      99.79 +- 0.01
+domain      83.46 +-   nan (n=1)      87.01 +- 0.47
+class       49.21 +-   nan (n=1)      69.48 +- 0.80

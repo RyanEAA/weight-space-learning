@@ -1,0 +1,15 @@
+# EWC lambda check on the main setting (free): lambda in {100, 1000, 10000, 100000}, 5 seeds.
+name: mnist1d_cnn_ewc_lambda
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  method: ewc
+  grad: {epochs: 60, lr: 0.002, batch_size: 64}
+grid:
+  grad.ewc_lambda: [100.0, 1000.0, 10000.0, 100000.0]
+seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
+workers: 2

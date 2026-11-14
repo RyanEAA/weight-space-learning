@@ -1,0 +1,30 @@
+# Cost and memory per method (MNIST-1D Merge)
+
+Means over seeds. Wall-clock is the whole run (for editing methods it includes producing W_A and W_B by fine-tuning, about 6 s). 'memory' = numbers stored besides the model: replay buffers, Fisher + anchors, the hypernetwork, or the two reference models plus the probe set for editing methods. LLM dollar figures are nominal (API list price for the tokens used; runs were billed to a subscription).
+
+| method | n | wall-clock s | train examples | fwd examples | memory (floats) | tokens in (k) | tokens out (k) | tool calls | nominal $ |
+|---|---|---|---|---|---|---|---|---|---|
+| joint | 5 | 9.8 | 431724 | 1295172 | 95816 | -- | -- | -- | -- |
+| er | 5 | 9.0 | 401196 | 1203588 | 4000 | -- | -- | -- | -- |
+| agem | 5 | 9.4 | 402000 | 1206000 | 4000 | -- | -- | -- | -- |
+| HNET+ENT (adapted) | 5 | 12.7 | 288000 | 864000 | 28964 | -- | -- | -- | -- |
+| bias_calib K=25 | 5 | 6.2 | 0 | 2500 | 9972 | -- | -- | -- | -- |
+| bias_calib K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |
+| interp (ORACLE, test set) | 5 | 6.4 | 0 | 0 | 9972 | -- | -- | -- | -- |
+| naive W_B | 5 | 6.3 | 0 | 0 | 9972 | -- | -- | -- | -- |
+| weight_align | 5 | 6.2 | 0 | 0 | 9972 | -- | -- | -- | -- |
+| naive | 5 | 7.7 | 288000 | 864000 | 0 | -- | -- | -- | -- |
+| interp_probe | 5 | 6.3 | 0 | 1100 | 9972 | -- | -- | -- | -- |
+| lwf | 5 | 8.0 | 288000 | 1008276 | 2986 | -- | -- | -- | -- |
+| si | 5 | 11.5 | 288000 | 864000 | 5972 | -- | -- | -- | -- |
+| cma_es K=25 | 5 | 6.4 | 0 | 2500 | 9972 | -- | -- | -- | -- |
+| random_search K=25 | 5 | 6.4 | 0 | 2500 | 9972 | -- | -- | -- | -- |
+| cma_es K=10 | 5 | 6.4 | 0 | 1000 | 9972 | -- | -- | -- | -- |
+| random_search K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |
+| ewc λ=100 | 10 | 9.4 | 290000 | 870000 | 5972 | -- | -- | -- | -- |
+| average | 5 | 6.3 | 0 | 0 | 9972 | -- | -- | -- | -- |
+| es_1p1 K=25 | 5 | 6.3 | 0 | 2500 | 9972 | -- | -- | -- | -- |
+| ewc λ=1000 | 5 | 9.4 | 290000 | 870000 | 5972 | -- | -- | -- | -- |
+| es_1p1 K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |
+| ewc λ=10000 | 1 | 8.2 | 290000 | 870000 | 5972 | -- | -- | -- | -- |
+| imprint | 5 | 6.4 | 0 | 0 | 9972 | -- | -- | -- | -- |
