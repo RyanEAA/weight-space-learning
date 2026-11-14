@@ -214,6 +214,17 @@ column norms of W_B are already balanced, and the oracle head calibration recove
 points), i.e. the forgetting lives in the shared feature layers, not only in the head. The rule
 is kept as written; the bar it sets is therefore "CMA-ES or naive W_B plus 5 points".
 
+### Pilot outcome and rule applied (2026-11-14)
+
+Opus 5.5 (effort high, claude-cli), seed ds0/ms10, three repeats per condition, all-digit test
+accuracy (mean ± 95 % CI over repeats): one-shot K=0 **0.351 ± 0.097**; K=10 **0.428 ± 0.055**;
+K=25 **0.425 ± 0.111**. On the same seed: naive W_B 0.468, Weight Aligning 0.468, bias
+calibration 0.467 (K=10) / 0.469 (K=25), CMA-ES 0.378 (K=10) / 0.388 (K=25), HNET+ENT 0.685,
+joint 0.847. The rule requires Opus ≥ max(CMA-ES, best of WA/bias-calib) + 0.05 = 0.518 at every
+K: **not met at any K** (every LLM condition is below naive W_B). Decision: **no Sonnet grid**;
+next are Opus on 3 seeds, the input-permutation control and the failure analysis
+(`report_assets/failure_analysis.md`). Nine episodes took 3.1 h and $45.32 nominal.
+
 ## Running
 
 One command per experiment. Every sweep resumes (runs whose id is already in

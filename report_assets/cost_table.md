@@ -18,6 +18,8 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 | lwf | 5 | 8.0 | 288000 | 1008276 | 2986 | -- | -- | -- | -- |
 | si | 5 | 11.5 | 288000 | 864000 | 5972 | -- | -- | -- | -- |
 | cma_es K=25 | 5 | 6.4 | 0 | 2500 | 9972 | -- | -- | -- | -- |
+| LLM C2 claude-opus-5-5 K=10 | 3 | 1854.0 | 0 | 733 | 9972 | 2346.0 | 124.2 | 48.0 | 6.074 |
+| LLM C2 claude-opus-5-5 K=25 | 3 | 1362.2 | 0 | 856 | 9972 | 3234.5 | 174.6 | 53.3 | 6.837 |
 | random_search K=25 | 5 | 6.4 | 0 | 2500 | 9972 | -- | -- | -- | -- |
 | cma_es K=10 | 5 | 6.4 | 0 | 1000 | 9972 | -- | -- | -- | -- |
 | random_search K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |
@@ -29,4 +31,5 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 | ewc λ=100000 | 5 | 8.3 | 290000 | 870000 | 5972 | -- | -- | -- | -- |
 | es_1p1 K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |
 | LLM C1 claude-opus-5-5 one-shot | 3 | 517.6 | 0 | 0 | 9972 | 1221.6 | 67.0 | 44.0 | 2.196 |
+| random edit (control) | 9 | 10.0 | 0 | 0 | 9972 | -- | -- | -- | -- |
 | imprint | 5 | 6.4 | 0 | 0 | 9972 | -- | -- | -- | -- |
