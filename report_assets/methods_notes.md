@@ -27,7 +27,7 @@ W_A: random init trained on digits 0-4 (Adam, lr 2e-3, batch 64, 60 epochs, 2,40
 ## Baselines
 
 - Gradient methods (same optimiser/epochs): naive, joint (union of all data so far), EWC (diagonal Fisher from 1000 samples; λ=100; a sweep over λ ∈ {1e2, 1e3, 1e4, 1e5} on 5 seeds changed all-digit accuracy by < 1.5 points, `results/mnist1d_cnn_ewc_lambda`), SI (c=1, ξ=0.1), LwF (α=1, T=2), ER and A-GEM (class-balanced buffer, 10 per class).
-- HNET+ENT (adapted): chunked task-conditioned hypernetwork generating all 2,986 CNN weights (task emb 8, chunk emb 8, chunk 500, MLP 50-50, plus a learnable per-chunk offset initialised to a standard CNN init so that the generated network is trainable on every seed), output regulariser on stored targets (β chosen on 5 seeds from {0.3, 1, 3, 10}, see `results/mnist1d_cnn_hnet_beta`), Adam lr 1e-3, 60 epochs per task, gradient clipping 1.0, earlier task embeddings frozen; entropy-based task inference at test time (softmax over each task's 5 output units, lowest entropy wins; 2 classifier passes per test example). Deviations from hypercl: no look-ahead term in the regulariser, chunk offsets, epochs instead of iterations; validated on Split MNIST (blockA_table.md).
+- HNET+ENT (approximate re-implementation, wsl/baselines/hypernet.py): chunked task-conditioned hypernetwork generating all 2,986 CNN weights (task emb 8, chunk emb 8, chunk 500, MLP 50-50, plus a learnable per-chunk offset initialised to a standard CNN init so that the generated network is trainable on every seed), output regulariser on stored targets (β chosen on 5 seeds from {0.3, 1, 3, 10}, see `results/mnist1d_cnn_hnet_beta`), Adam lr 1e-3, 60 epochs per task, gradient clipping 1.0, earlier task embeddings frozen; entropy-based task inference at test time (softmax over each task's 5 output units, lowest entropy wins; 2 classifier passes per test example). Implements hypercl's look-ahead regulariser (Adam-step emulation). Remaining deviations: per-chunk offset init, epochs instead of iterations, no separate chunk-embedding handling. On Split MNIST with hypercl's hyper-parameters it stays about 4-6 points below the authors' code in CL2/CL3 (blockA_table.md), so **HNET+ENT on MNIST-1D is likely a slight underestimate** of what the original implementation would reach.
 - Weight-space: plain average, probe-chosen interpolation (11 alphas), ORACLE interpolation (21 alphas on the test set), weight imprinting, Weight Aligning (Zhao et al. 2020), probe-calibrated bias correction (K candidates).
 - Search: random search, (1+1)-ES (σ = 0.1 × RMS of W_B − W_A), CMA-ES over 8 per-tensor interpolation coefficients + 10 bias offsets; exactly K fitness evaluations, fitness = task-balanced probe accuracy + 0.01 × mean log p.
 - Random-edit control: same support size and value multiset as the LLM's saved edit, random positions and signs.
@@ -45,6 +45,127 @@ Paired (data_seed, model_seed): (0,10) … (4,14). 5 seeds for cheap baselines, 
 Axis 1 (forward passes on the classifier): training = 3 forward-equivalents per example per gradient step (forward + backward), plus teacher passes (LwF), reference batches (A-GEM) and Fisher samples (EWC); editing methods = probe-set evaluations × probe size (also logged as calls). Axis 2: training examples seen. Axis 3: wall-clock, tokens in/out, tool calls, nominal $.
 
 ## Configs used
+
+### `configs/controls_perm.yaml`
+
+```yaml
+name: controls_perm
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad:
+    epochs: 60
+    lr: 0.002
+    batch_size: 64
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+  input_perm_control: true
+  llm:
+    backend: claude-cli
+    model: claude-opus-5-5
+    effort: high
+    allow_blend: false
+    caps:
+      max_tool_calls: 60
+    cli:
+      max_turns: 80
+      timeout_s: 3600
+grids:
+- method:
+  - naive_ws
+  - average
+  - interp_probe
+  - weight_align
+  - joint
+- method:
+  - bias_calib
+  - cma_es
+  forward_budget:
+  - 10
+  - 25
+- method:
+  - llm
+  llm.condition:
+  - C1
+  forward_budget:
+  - 0
+- method:
+  - llm
+  llm.condition:
+  - C2
+  forward_budget:
+  - 10
+  - 25
+seeds:
+  data:
+  - 0
+  - 1
+  - 2
+  model:
+  - 10
+  - 11
+  - 12
+budget:
+  max_dollars: 80
+workers: 2
+```
+
+### `configs/main_llm.yaml`
+
+```yaml
+name: main_llm
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad:
+    epochs: 60
+    lr: 0.002
+    batch_size: 64
+  method: llm
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+  llm:
+    backend: claude-cli
+    model: claude-opus-5-5
+    effort: high
+    allow_blend: false
+    caps:
+      max_tool_calls: 60
+    cli:
+      max_turns: 80
+      timeout_s: 3600
+grids:
+- llm.condition:
+  - C1
+  forward_budget:
+  - 0
+- llm.condition:
+  - C2
+  forward_budget:
+  - 10
+  - 25
+seeds:
+  data:
+  - 0
+  - 1
+  - 2
+  model:
+  - 10
+  - 11
+  - 12
+budget:
+  max_dollars: 80
+```
 
 ### `configs/mnist1d_cnn_baselines.yaml`
 

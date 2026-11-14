@@ -4,8 +4,8 @@ Task-averaged final test accuracy (%), mean ± SEM over seeds. Paper: n = 20 see
 
 | scenario | paper (n=20) | hypercl, local torch 2.15 | hypercl, Colab torch 1.4 | compact re-implementation (ours) |
 |---|---|---|---|---|
-| CL1 (task-IL) | 99.79 ± 0.01 | 99.72 ± 0.03 (n=10) | not run | 99.70 ± 0.02 (n=3) |
-| CL2 (domain-IL) | 87.01 ± 0.47 | 85.53 ± 0.62 (n=10) | not run | 81.49 ± 1.90 (n=3) |
-| CL3 (class-IL) | 69.48 ± 0.80 | 62.33 ± 1.22 (n=10) | not run | 56.07 ± 2.31 (n=3) |
+| CL1 (task-IL) | 99.79 ± 0.01 | 99.72 ± 0.03 (n=10) | not run | 99.65 ± 0.03 (n=3) |
+| CL2 (domain-IL) | 87.01 ± 0.47 | 85.53 ± 0.62 (n=10) | not run | 79.24 ± 0.62 (n=3) |
+| CL3 (class-IL) | 69.48 ± 0.80 | 62.33 ± 1.22 (n=10) | not run | 57.56 ± 0.79 (n=3) |
 
 The CL3 gap of the local run (62.3 vs 69.5, about 5 standard errors) is systematic, not seed noise; the Colab column tests whether the torch version explains it. Sources: `report_assets/blockA_results.csv`, `report_assets/blockA_results_colab.csv`, `report_assets/hnet_validation.csv`.

@@ -5,7 +5,7 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 | method | n | wall-clock s | train examples | fwd examples | memory (floats) | tokens in (k) | tokens out (k) | tool calls | nominal $ |
 |---|---|---|---|---|---|---|---|---|---|
 | joint | 5 | 9.8 | 431724 | 1295172 | 95816 | -- | -- | -- | -- |
-| HNET+ENT (adapted) | 5 | 9.4 | 288000 | 864000 | 31964 | -- | -- | -- | -- |
+| HNET+ENT (approx. reimpl.) | 5 | 10.1 | 288000 | 864000 | 31964 | -- | -- | -- | -- |
 | er | 5 | 9.0 | 401196 | 1203588 | 4000 | -- | -- | -- | -- |
 | agem | 5 | 9.4 | 402000 | 1206000 | 4000 | -- | -- | -- | -- |
 | bias_calib K=25 | 5 | 6.2 | 0 | 2500 | 9972 | -- | -- | -- | -- |
@@ -28,4 +28,5 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 | ewc λ=1000 | 5 | 9.4 | 290000 | 870000 | 5972 | -- | -- | -- | -- |
 | ewc λ=100000 | 5 | 8.3 | 290000 | 870000 | 5972 | -- | -- | -- | -- |
 | es_1p1 K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |
+| LLM C1 claude-opus-5-5 one-shot | 1 | 471.8 | 0 | 0 | 9972 | 1096.5 | 59.3 | 34.0 | 1.986 |
 | imprint | 5 | 6.4 | 0 | 0 | 9972 | -- | -- | -- | -- |
