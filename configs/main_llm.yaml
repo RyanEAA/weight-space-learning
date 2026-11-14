@@ -1,0 +1,24 @@
+# Main LLM runs after the pilot: Opus 5.5, 3 seeds, one-shot (K=0) and with feedback (K=10, 25).
+# (If the decision rule says so, copy this file with llm.model: claude-sonnet-5-5.)
+name: main_llm
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad: {epochs: 60, lr: 0.002, batch_size: 64}
+  method: llm
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+  llm: {backend: claude-cli, model: claude-opus-5-5, effort: high, allow_blend: false,
+        caps: {max_tool_calls: 60}, cli: {max_turns: 80, timeout_s: 3600}}
+grids:
+  - llm.condition: [C1]
+    forward_budget: [0]
+  - llm.condition: [C2]
+    forward_budget: [10, 25]
+seeds: {data: [0, 1, 2], model: [10, 11, 12]}
+budget: {max_dollars: 80}

@@ -1,0 +1,4 @@
+class   seed 0: task-avg acc 56.32  (paper 69.48)  95.4s
+class   seed 1: task-avg acc 59.02  (paper 69.48)  79.9s
+class   seed 2: task-avg acc 57.34  (paper 69.48)  75.2s
+domain  seed 0: task-avg acc 78.23  (paper 87.01)  79.9s

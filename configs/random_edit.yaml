@@ -1,0 +1,25 @@
+# Random-edit control: a random edit with the same support size and value multiset as each pilot
+# episode's saved edit (results/pilot_opus/deltas). `name` must match the pilot so the deltas are found.
+name: pilot_opus
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad: {epochs: 60, lr: 0.002, batch_size: 64}
+  method: random_edit
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+grids:
+  - forward_budget: [0]
+    reference: [{llm: {condition: C1, model: claude-opus-5-5, effort: high}, repeat: 0},
+                {llm: {condition: C1, model: claude-opus-5-5, effort: high}, repeat: 1},
+                {llm: {condition: C1, model: claude-opus-5-5, effort: high}, repeat: 2}]
+  - forward_budget: [10, 25]
+    reference: [{llm: {condition: C2, model: claude-opus-5-5, effort: high}, repeat: 0},
+                {llm: {condition: C2, model: claude-opus-5-5, effort: high}, repeat: 1},
+                {llm: {condition: C2, model: claude-opus-5-5, effort: high}, repeat: 2}]
+seeds: {data: [0], model: [10]}
