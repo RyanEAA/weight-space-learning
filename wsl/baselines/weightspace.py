@@ -19,6 +19,12 @@ and returns edited parameters. Nothing here computes a gradient.
                   examples: output column = scaled mean hidden activation
   random_edit   : a random perturbation with the same sparsity and magnitude as a
                   reference LLM edit (control; needs the LLM run's saved delta)
+  weight_align  : Weight Aligning (Zhao et al., CVPR 2020): rescale the new-class columns
+                  of the output layer of ``new`` so their mean norm matches the old-class
+                  columns. Uses no data at all.
+  bias_calib    : probe-calibrated correction of the new-class logits, logit' = a*logit + c,
+                  folded into the output layer; (a, c) chosen on the probe set with exactly
+                  ``budget`` forward passes (one per candidate pair). budget 0 -> unchanged.
 """
 from __future__ import annotations
 
@@ -28,7 +34,7 @@ from typing import Dict, Optional
 import numpy as np
 
 from ..data import ProbeSet, Scenario
-from ..model import LAYER_ORDER, Params, accuracy, copy_params, eval_task, forward
+from ..model import Params, accuracy, copy_params, eval_task, forward, head_names, layer_names
 
 
 @dataclass
@@ -103,7 +109,7 @@ def probe_accuracy(p: Params, ctx: EditContext) -> float:
 
 
 def _lerp(a: Params, b: Params, alpha: float) -> Params:
-    return {k: ((1 - alpha) * a[k] + alpha * b[k]).astype(np.float32) for k in LAYER_ORDER}
+    return {k: ((1 - alpha) * a[k] + alpha * b[k]).astype(np.float32) for k in layer_names(a)}
 
 
 def naive_ws(ctx: EditContext) -> Params:
@@ -124,6 +130,7 @@ def interp_probe(ctx: EditContext, n_alphas: int = 11) -> Params:
     fit = FitnessCounter(ctx)
     scores = [fit(_lerp(ctx.old, ctx.new, a)) for a in alphas]
     ctx.extra["forward_passes_used"] = fit.calls
+    ctx.extra["forward_examples_used"] = fit.calls * len(ctx.probe)
     ctx.extra["chosen_alpha"] = float(alphas[int(np.argmax(scores))])
     return _lerp(ctx.old, ctx.new, alphas[int(np.argmax(scores))])
 
@@ -155,20 +162,21 @@ def imprint(ctx: EditContext, blend: float = 0.5) -> Params:
     if len(pr) == 0:
         return p
     _, h = forward(p, pr.x, return_hidden=True)
+    Wk, bk = head_names(p)
     task = ctx.scenario.tasks[ctx.t]
     old_outputs = sorted({u for tk in ctx.scenario.tasks[: ctx.t] for u in tk.active_outputs})
-    ref_norm = np.linalg.norm(p["W2"][:, old_outputs], axis=0).mean() if old_outputs else 1.0
-    ref_bias = p["b2"][old_outputs].mean() if old_outputs else 0.0
+    ref_norm = np.linalg.norm(p[Wk][:, old_outputs], axis=0).mean() if old_outputs else 1.0
+    ref_bias = p[bk][old_outputs].mean() if old_outputs else 0.0
     shared = ctx.scenario.il_type == "domain"
     for c in np.unique(pr.y):
         v = h[pr.y == c].mean(0)
         v = v / (np.linalg.norm(v) + 1e-8) * ref_norm
         col = int(c)
         if shared:
-            p["W2"][:, col] = (1 - blend) * p["W2"][:, col] + blend * v
+            p[Wk][:, col] = (1 - blend) * p[Wk][:, col] + blend * v
         else:
-            p["W2"][:, col] = v
-            p["b2"][col] = ref_bias
+            p[Wk][:, col] = v
+            p[bk][col] = ref_bias
     return p
 
 
@@ -189,6 +197,71 @@ def random_edit(ctx: EditContext) -> Params:
     return unflatten(start + out, ctx.start)
 
 
+def weight_align(ctx: EditContext) -> Params:
+    """Weight Aligning (Zhao et al. 2020, 'Maintaining discrimination and fairness in class
+    incremental learning'). After fine-tuning on the new classes, the output-layer weight
+    vectors of the new classes are much larger than those of the old classes, which biases
+    every prediction towards the new classes. WA rescales the new-class columns by
+    gamma = mean ||w_old|| / mean ||w_new||. Only the weights are touched (as in the paper);
+    biases are left alone. Needs no data and no forward pass."""
+    p = copy_params(ctx.start)
+    Wk, _ = head_names(p)
+    new_units = list(ctx.scenario.tasks[ctx.t].active_outputs)
+    old_units = sorted({u for tk in ctx.scenario.tasks[: ctx.t] for u in tk.active_outputs} - set(new_units))
+    if not old_units or not new_units:
+        return p
+    norms = np.linalg.norm(p[Wk], axis=0)
+    gamma = float(norms[old_units].mean() / (norms[new_units].mean() + 1e-12))
+    p[Wk][:, new_units] *= gamma
+    ctx.extra["wa_gamma"] = gamma
+    return p
+
+
+def bias_calib(ctx: EditContext) -> Params:
+    """Probe-calibrated new-class logit correction, logit_new' = a * logit_new + c.
+
+    The correction is folded into the output layer (W[:, new] *= a; b[new] = a*b[new] + c),
+    so the result is an ordinary weight edit. (a, c) are chosen by grid search on the probe
+    set with the task-balanced fitness used by every search baseline; each candidate costs
+    one forward pass and exactly ``ctx.budget`` candidates are evaluated, so the method is
+    budget-matched to the LLM condition it is compared with. Grid: budget <= 12 -> a = 1 and
+    ``budget`` offsets c; otherwise a (sqrt(budget)) x (budget // sqrt) grid over
+    a in [0.25, 1] and c in [-c_max, 0], c_max = 2 * std of the start model's probe logits."""
+    p = copy_params(ctx.start)
+    if ctx.budget <= 0 or len(ctx.probe) == 0:
+        return p
+    Wk, bk = head_names(p)
+    new_units = list(ctx.scenario.tasks[ctx.t].active_outputs)
+    old_units = sorted({u for tk in ctx.scenario.tasks[: ctx.t] for u in tk.active_outputs} - set(new_units))
+    if not old_units:
+        return p
+    fit = FitnessCounter(ctx)
+    c_max = 2.0 * float(np.std(forward(p, ctx.probe.x)))     # scale only; not charged (no labels used)
+    K = int(ctx.budget)
+    if K <= 12:
+        grid = [(1.0, c) for c in np.linspace(-c_max, 0.0, K)]
+    else:
+        na = int(np.sqrt(K)); nc = K // na
+        grid = [(a, c) for a in np.linspace(0.25, 1.0, na) for c in np.linspace(-c_max, 0.0, nc)]
+
+    def apply(a: float, c: float) -> Params:
+        q = copy_params(p)
+        q[Wk][:, new_units] *= a
+        q[bk][new_units] = a * q[bk][new_units] + c
+        return q
+
+    best, best_f = (1.0, 0.0), -np.inf
+    for a, c in grid:
+        f = fit(apply(a, c))
+        if f > best_f:
+            best, best_f = (a, c), f
+    ctx.extra["forward_passes_used"] = fit.calls
+    ctx.extra["forward_examples_used"] = fit.calls * len(ctx.probe)
+    ctx.extra["best_probe_fitness"] = best_f
+    ctx.extra["calib_a"], ctx.extra["calib_c"] = float(best[0]), float(best[1])
+    return apply(*best)
+
+
 METHODS = {
     "naive_ws": naive_ws,
     "average": average,
@@ -196,4 +269,6 @@ METHODS = {
     "interp_oracle": interp_oracle,
     "imprint": imprint,
     "random_edit": random_edit,
+    "weight_align": weight_align,
+    "bias_calib": bias_calib,
 }

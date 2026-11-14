@@ -11,7 +11,7 @@ from typing import Dict, List, Optional
 import numpy as np
 
 from ..data import ProbeSet, Scenario
-from ..model import LAYER_ORDER, Params
+from ..model import Params, describe_arch, layer_names, view2d
 
 SYSTEM_AGENTIC = """You are an expert in neural-network weight-space programming: reading and editing the
 parameters of a small network directly, without gradient descent.
@@ -110,8 +110,8 @@ def initial_user_message_agentic(scenario: Scenario, t: int, probe: ProbeSet, mo
 
 def weights_to_text(p: Params, decimals: int = 3) -> str:
     parts = []
-    for k in LAYER_ORDER:
-        a = p[k]
+    for k in layer_names(p):
+        a = view2d(p[k])
         if a.ndim == 1:
             parts.append(f"{k} (shape {list(a.shape)}):\n" + " ".join(f"{v:.{decimals}f}" for v in a))
         else:
@@ -129,9 +129,9 @@ parameters of a small network directly, without gradient descent.
 Your goal: output edited parameters that are as accurate as possible on held-out test data of ALL
 tasks seen so far (old and new, weighted equally). You cannot run the network; reason from the
 numbers. Reply with your reasoning followed by ONE fenced ```json block of the form
-{{"edits": [{{"layer": "W2", "row": 3, "col": 7, "value": 0.12}}, ...]}}
+{{"edits": [{{"layer": "<layer name>", "row": 3, "col": 7, "value": 0.12}}, ...]}}
 listing every entry you want to change (bias entries use "col": null), OR
-{{"W1": [[...]], "b1": [...], "W2": [[...]], "b2": [...]}} with full layers (any subset of layers).
+{{"<layer name>": [[...]], ...}} with full layers (any subset of layers, in the shape shown).
 Entries not mentioned stay as in the working model. The last json block in your reply is used."""
 
 
@@ -140,8 +140,8 @@ def oneshot_messages(scenario: Scenario, t: int, working: Params, references: Di
     task = scenario.tasks[t]
     mode_text = MODE_TEXT[mode].replace("you may read", "shown below").replace("given below", "given below")
     system = SYSTEM_ONESHOT.format(scenario=scenario.description(), mode_text=mode_text)
-    arch = (f"MLP {working['W1'].shape[0]} inputs -> {working['W1'].shape[1]} hidden (ReLU) -> "
-            f"{working['W2'].shape[1]} outputs; logits = relu(x @ W1 + b1) @ W2 + b2")
+    d = describe_arch(working)
+    arch = f"{d['summary']}; {d['forward']}"
     hist = "\n".join(f"- task {tk.id} = {tk.name}: output units {tk.active_outputs}"
                      f"{'  <- NEW' if tk.id == t else ''}" for tk in scenario.tasks[: t + 1])
     units = "\n".join(f"- unit {u}: {n}" for u, n in unit_names.items())
@@ -177,14 +177,17 @@ def parse_oneshot_reply(text: str, working: Params) -> Optional[Params]:
                     layer = e["layer"]; val = float(e["value"])
                     if not np.isfinite(val):
                         continue
-                    if p[layer].ndim == 1:
-                        p[layer][int(e["row"])] = val
+                    v2 = view2d(p[layer])
+                    if v2.ndim == 1:
+                        v2[int(e["row"])] = val
                     else:
-                        p[layer][int(e["row"]), int(e["col"])] = val
+                        v2[int(e["row"]), int(e["col"])] = val
             else:
-                for k in LAYER_ORDER:
+                for k in layer_names(p):
                     if k in obj:
                         arr = np.asarray(obj[k], dtype=np.float32)
+                        if arr.shape == view2d(p[k]).shape:       # 2-D view of a conv kernel
+                            arr = arr.reshape(p[k].shape)
                         if arr.shape != p[k].shape or not np.all(np.isfinite(arr)):
                             raise ValueError(f"bad shape for {k}")
                         p[k] = arr

@@ -169,24 +169,21 @@ def main(argv=None):
                 rows[row["run_id"]] = row
                 append_row(csv_path, row)
                 print(f"[{i}/{len(other)}] {row['run_id']}  ACC={row.get('ACC', float('nan')):.3f} "
-                      f"BWT={row.get('BWT', float('nan')):+.3f}  {row.get('errors', '') or ''}")
+                      f"BWT={row.get('BWT', float('nan')):+.3f}  all={row.get('acc_all', float('nan')):.3f}  "
+                      f"{row.get('errors', '') or ''}")
 
     if llm_runs:
-        from .llm.client import AnthropicClient, Ledger, MockClient
+        from .llm.client import Ledger
+        from .runner import make_client
         budget = sweep.get("budget", {})
         ledger = Ledger(os.path.join(out_dir, "ledger.json"), budget.get("max_dollars", 10.0))
-        if args.dry_run:
-            client = MockClient(ledger=None)
-        else:
-            llm_cfg = merge_cfg(llm_runs[0])["llm"]
-            client = AnthropicClient(model=llm_cfg["model"], effort=llm_cfg["effort"],
-                                     cache_dir=sweep.get("cache_dir", "cache/llm"), ledger=ledger)
+        clients: Dict[str, Any] = {}          # one client per (backend, model, effort)
         for i, c in enumerate(llm_runs, 1):
-            if not args.dry_run:
-                lc = merge_cfg(c)["llm"]
-                if lc["model"] != client.model or lc["effort"] != client.effort:
-                    client = AnthropicClient(model=lc["model"], effort=lc["effort"],
-                                             cache_dir=sweep.get("cache_dir", "cache/llm"), ledger=ledger)
+            lc = merge_cfg(c)["llm"]
+            key = "mock" if args.dry_run else f"{lc.get('backend', 'api')}|{lc['model']}|{lc['effort']}"
+            if key not in clients:
+                clients[key] = make_client(merge_cfg(c), ledger=ledger, dry_run=args.dry_run)
+            client = clients[key]
             try:
                 row = run_one(c, client=client, ledger=ledger, dry_run=args.dry_run)
             except Exception as e:
@@ -195,8 +192,8 @@ def main(argv=None):
             rows[row["run_id"]] = row
             append_row(csv_path, row)
             print(f"[LLM {i}/{len(llm_runs)}] {row['run_id']}  ACC={row.get('ACC', float('nan')):.3f} "
-                  f"BWT={row.get('BWT', float('nan')):+.3f}  cost=${row.get('sum_cost_usd', 0):.3f} "
-                  f"(sweep spent ${ledger.spent:.2f})  {row.get('errors', '') or ''}")
+                  f"BWT={row.get('BWT', float('nan')):+.3f}  all={row.get('acc_all', float('nan')):.3f} "
+                  f"cost=${row.get('sum_cost_usd', 0):.3f} (sweep spent ${ledger.spent:.2f})  {row.get('errors', '') or ''}")
             if "budget:" in str(row.get("errors", "")) and "sweep spend" in str(row.get("errors", "")):
                 print("global budget exhausted; stopping the sweep")
                 break

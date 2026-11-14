@@ -1,0 +1,20 @@
+# One smoke episode of the claude-cli backend (plan-billed): MNIST-1D CNN, Merge, C2 K=10,
+# Sonnet 5.5 at low effort. Exercises the MCP server end to end.
+name: smoke_cli
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad: {epochs: 60, lr: 0.002, batch_size: 64}
+  method: llm
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+  forward_budget: 10
+  llm: {backend: claude-cli, condition: C2, model: claude-sonnet-5-5, effort: low, allow_blend: false,
+        caps: {max_tool_calls: 40}, cli: {max_turns: 60, timeout_s: 1800}}
+seeds: {data: [0], model: [10]}
+budget: {max_dollars: 5}

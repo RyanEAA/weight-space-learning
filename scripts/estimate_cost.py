@@ -31,7 +31,7 @@ def sizes_for(cfg, counter):
     sc = make_scenario(cfg["dataset"], cfg["il_type"], cfg["data_seed"], cfg["n_tasks"], cfg["classes_per_task"],
                        cfg["train_per_task"], cfg["input_perm_control"])
     t = sc.n_tasks - 1
-    p = init_params(sc.n_inputs, cfg["width"], sc.n_outputs, cfg["model_seed"])
+    p = init_params(sc.n_inputs, cfg["width"], sc.n_outputs, cfg["model_seed"], cfg["arch"])
     probe = make_probe_set(sc, t, cfg["k_examples"], cfg["probe_old_per_class"], cfg["data_seed"])
     cond = cfg["llm"]["condition"]
     refs = {"old": p, "new": p} if cfg["ws_mode"] == "merge" else {"old": p}
@@ -44,7 +44,7 @@ def sizes_for(cfg, counter):
         with_forward = cond == "C2" and cfg["forward_budget"] > 0
         system = prompts.system_prompt(sc, cfg["ws_mode"], with_forward)
         user = prompts.initial_user_message_agentic(sc, t, probe, cfg["ws_mode"], cfg["forward_budget"], 60)
-        tools = tool_specs(with_forward)
+        tools = tool_specs(with_forward, layers=list(p))
     return {"system_tokens": counter(system), "user_tokens": counter(user),
             "tools_tokens": counter(tools) if tools else 0,
             "weights_tokens_per_model": counter(prompts.weights_to_text(p)), "n_models": 1 + len(refs)}

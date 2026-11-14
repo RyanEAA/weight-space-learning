@@ -1,0 +1,28 @@
+# Main setting of the report: MNIST-1D, 3k-parameter strided 1-D CNN, two tasks
+# (digits 0-4 then 5-9), class-incremental (one 10-way head, no task id at test time),
+# Merge mode. Every non-LLM method, 5 paired seeds. ~15 min with 4 workers.
+#
+# Probe set: 10 training examples per class of BOTH tasks (k_examples = new classes,
+# probe_old_per_class = old classes) = 100 examples, fixed per data seed and logged
+# (probe_n column). Search methods and bias_calib get exactly forward_budget passes on it;
+# interp_probe always uses 11 (one per alpha on a 0..1 grid).
+name: mnist1d_cnn_baselines
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16                       # channels -> 2,986 parameters
+  grad: {epochs: 60, lr: 0.002, batch_size: 64, ewc_lambda: 100.0, si_c: 1.0, lwf_alpha: 1.0, buffer_per_class: 10}
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+grids:
+  - method: [naive, joint, ewc, si, lwf, er, agem,
+             naive_ws, average, interp_probe, interp_oracle, imprint, weight_align]
+  - method: [bias_calib, random_search, es_1p1, cma_es]
+    forward_budget: [10, 25]
+seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
+seed_mode: paired
+workers: 4

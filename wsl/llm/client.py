@@ -245,15 +245,16 @@ class MockClient(BaseClient):
             return self._resp([{"type": "text", "text": text}], "end_turn", system, messages, tools)
         n_tool_turns = sum(1 for m in messages if m["role"] == "assistant")
         names = {t["name"] for t in tools}
-        plan = [("describe_model", {}), ("weight_stats", {"model": "working", "layer": "W2"}),
-                ("get_weights", {"model": "old", "layer": "W2"})]
+        Wk, bk = self._head()
+        plan = [("describe_model", {}), ("weight_stats", {"model": "working", "layer": Wk}),
+                ("get_weights", {"model": "old", "layer": Wk})]
         if "forward_pass" in names:
             plan.append(("forward_pass", {"model": "working", "return": "predictions"}))
         if "blend_weights" in names and "new" in self._models():
-            for layer in ("W1", "b1", "W2", "b2"):
+            for layer in self._layers():
                 plan.append(("blend_weights", {"source": "old", "layer": layer, "alpha": 0.5}))
         else:
-            plan.append(("add_low_rank", {"layer": "b2", "u": [0.0] * self._n_out(), "scale": 1.0}))
+            plan.append(("add_low_rank", {"layer": bk, "u": [0.0] * self._n_out(), "scale": 1.0}))
         if "forward_pass" in names:
             plan.append(("forward_pass", {"model": "working", "return": "predictions"}))
         plan += [("checkpoint", {}), ("submit", {"reason": "mock policy: averaged towards the old model"})]
@@ -268,19 +269,26 @@ class MockClient(BaseClient):
         return self.session_ref.models if self.session_ref is not None else {}
 
     def _n_out(self):
-        return int(self.session_ref.working["b2"].shape[0]) if self.session_ref is not None else 10
+        return int(self.session_ref.working[self._head()[1]].shape[0]) if self.session_ref is not None else 10
+
+    def _head(self):
+        from ..model import head_names
+        return head_names(self.session_ref.working) if self.session_ref is not None else ("W2", "b2")
+
+    def _layers(self):
+        return self.session_ref.layers if self.session_ref is not None else ["W1", "b1", "W2", "b2"]
 
     def _oneshot_text(self) -> str:
         import numpy as np
 
-        from ..model import LAYER_ORDER
+        from ..model import layer_names, view2d
 
         s = self.session_ref
         if s is None:
             return "No session. ```json\n{\"edits\": []}\n```"
         if "new" in s.models:
-            avg = {k: np.round((0.5 * s.models["old"][k] + 0.5 * s.models["new"][k]).astype(float), 3).tolist() for k in LAYER_ORDER}
+            avg = {k: np.round(view2d(0.5 * s.models["old"][k] + 0.5 * s.models["new"][k]).astype(float), 3).tolist() for k in layer_names(s.working)}
         else:
-            avg = {k: np.round(s.working[k].astype(float), 3).tolist() for k in LAYER_ORDER}
+            avg = {k: np.round(view2d(s.working[k]).astype(float), 3).tolist() for k in layer_names(s.working)}
         return ("Mock reasoning: averaging the two reference models.\n```json\n" +
                 json.dumps(avg, separators=(",", ":")) + "\n```")

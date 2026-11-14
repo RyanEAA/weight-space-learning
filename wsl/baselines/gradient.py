@@ -115,13 +115,19 @@ def _diag_fisher(model, task: Task, scenario: Scenario, n_samples: int, rng: np.
 
 
 def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradConfig,
-                   model_seed: int, callback=None) -> Dict:
+                   model_seed: int, callback=None, epoch_callback=None) -> Dict:
     """Train ``method`` through the whole task sequence.
 
-    Returns {"R": accuracy matrix (T x T), "params_after": list of param dicts}.
-    ``callback(t, params)`` is called after each task (used by the runner).
+    Returns {"R": accuracy matrix (T x T), "params_after": list of param dicts,
+             "examples_seen": training examples processed (incl. replayed ones),
+             "forward_examples": forward-pass equivalents on the classifier (3 per example
+             per gradient step: forward + backward ~ 3 forward passes; A-GEM reference
+             batches and EWC Fisher samples are counted the same way),
+             "memory_floats": extra numbers the method stores besides the model}.
+    ``callback(t, params)`` is called after each task and ``epoch_callback(t, epoch, params,
+    examples_seen, forward_examples)`` after every epoch (used for the accuracy curves).
     """
-    from ..model import eval_all
+    from ..model import eval_all, n_params
 
     torch.manual_seed(int(model_seed))
     rng = np.random.default_rng([int(model_seed), 7])
@@ -129,6 +135,8 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
     T = scenario.n_tasks
     R = np.zeros((T, T))
     params_after = []
+    examples_seen = 0          # training examples processed (replay examples included)
+    forward_examples = 0       # forward-pass equivalents (3 per example per gradient step)
 
     # method state
     fishers, anchors = [], []           # EWC
@@ -170,6 +178,8 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
                     xb = torch.cat([xb, rx]); yb = torch.cat([yb, ry]); tb = torch.cat([tb, rt])
 
                 prev = [p.detach().clone() for p in model.parameters()] if method == "si" else None
+                examples_seen += int(len(xb))
+                forward_examples += 3 * int(len(xb))
                 opt.zero_grad()
                 logits = model(xb)
                 loss = _masked_ce(logits, yb, tb, scenario)
@@ -186,6 +196,7 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
                 elif method == "lwf" and old_model is not None and old_outputs:
                     with torch.no_grad():
                         old_logits = old_model(xb)[:, old_outputs]
+                    forward_examples += int(len(xb))          # the frozen teacher's forward pass
                     new_logits = logits[:, old_outputs]
                     Tm = cfg.lwf_T
                     kd = F.kl_div(F.log_softmax(new_logits / Tm, 1), F.softmax(old_logits / Tm, 1),
@@ -196,6 +207,7 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
                 if method == "agem" and len(buffer) > 0:
                     g = _flat_grad(model).clone()
                     rx, ry, rt = buffer.sample(cfg.batch_size, rng)
+                    examples_seen += int(len(rx)); forward_examples += 3 * int(len(rx))
                     opt.zero_grad()
                     _masked_ce(model(rx), ry, rt, scenario).backward()
                     g_ref = _flat_grad(model).clone()
@@ -209,12 +221,18 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
                     with torch.no_grad():
                         for w, g, p, pp in zip(si_w, task_loss_grads, model.parameters(), prev):
                             w -= g * (p - pp)
+            if epoch_callback is not None:
+                model.eval()
+                epoch_callback(t, epoch, from_torch(model), examples_seen, forward_examples)
+                model.train()
 
         # ---- end-of-task bookkeeping --------------------------------------------
         model.eval()
         if method == "ewc":
             fishers.append(_diag_fisher(model, task, scenario, cfg.ewc_fisher_samples, rng))
             anchors.append([p.detach().clone() for p in model.parameters()])
+            n_f = min(cfg.ewc_fisher_samples, len(task.x_train))
+            examples_seen += n_f; forward_examples += 3 * n_f
         elif method == "si":
             with torch.no_grad():
                 for om, w, p, a in zip(si_omega, si_w, model.parameters(), start_params):
@@ -227,7 +245,20 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
         R[t] = eval_all(params, scenario)
         if callback is not None:
             callback(t, params)
-    return {"R": R, "params_after": params_after}
+    npar = n_params(params0)
+    memory = {"ewc": 2 * npar * (T - 1), "si": 2 * npar, "lwf": npar,
+              "er": len(buffer) * scenario.n_inputs if buffer is not None else 0,
+              "agem": len(buffer) * scenario.n_inputs if buffer is not None else 0}.get(method, 0)
+    if method == "joint":
+        memory = sum(len(tk.x_train) for tk in scenario.tasks[:-1]) * scenario.n_inputs   # keeps all old data
+    return {"R": R, "params_after": params_after, "examples_seen": examples_seen,
+            "forward_examples": forward_examples, "memory_floats": int(memory)}
+
+
+def finetune_cost(task: Task, cfg: GradConfig) -> Dict[str, int]:
+    """Examples seen and forward-pass equivalents of ``finetune`` (3 per example per step)."""
+    n = len(task.x_train) * cfg.epochs
+    return {"examples_seen": n, "forward_examples": 3 * n}
 
 
 def finetune(params: Params, task: Task, scenario: Scenario, cfg: GradConfig, model_seed: int) -> Params:

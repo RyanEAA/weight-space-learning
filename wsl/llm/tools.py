@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from ..data import ProbeSet, Scenario
-from ..model import LAYER_ORDER, Params, copy_params, forward
+from ..model import Params, copy_params, describe_arch, forward, layer_layout_note, layer_names, view2d
 
 MAX_NUMBERS_PER_CALL = 2500
 TOP_K = 10
@@ -63,6 +63,8 @@ class EditSession:
         self.log: List[Dict[str, Any]] = []
         self.output_unit_names = output_unit_names
         self.notes = notes
+        self.layers = layer_names(working)
+        self.forward_examples = 0          # raw number of probe examples pushed through the network
 
     # ---- helpers -------------------------------------------------------------
     @property
@@ -75,9 +77,10 @@ class EditSession:
         return self.models[name]
 
     def _layer(self, p: Params, layer: str) -> np.ndarray:
-        if layer not in LAYER_ORDER:
-            raise ToolError(f"unknown layer '{layer}'; layers are {LAYER_ORDER}")
-        return p[layer]
+        """The 2-D (or 1-D) view of a layer; writes through to the parameter."""
+        if layer not in self.layers:
+            raise ToolError(f"unknown layer '{layer}'; layers are {self.layers}")
+        return view2d(p[layer])
 
     @staticmethod
     def _slice(n: int, start: Optional[int], end: Optional[int], what: str) -> slice:
@@ -109,12 +112,14 @@ class EditSession:
             })
         probe = [{"id": int(i), "label_output_unit": int(y), "task_id": int(tid), "is_new_task": bool(nw)}
                  for i, y, tid, nw in zip(self.probe.ids, self.probe.y, self.probe.task_ids, self.probe.is_new)]
+        d = describe_arch(p)
         return {
-            "architecture": f"MLP {p['W1'].shape[0]} inputs -> {p['W1'].shape[1]} hidden (ReLU) -> {p['W2'].shape[1]} outputs",
-            "forward": "logits = relu(x @ W1 + b1) @ W2 + b2 ; prediction = argmax(logits)" +
+            "architecture": d["summary"],
+            "forward": d["forward"] + " ; prediction = argmax(logits)" +
                        (" restricted to the task's output units (task identity is given)" if sc.il_type == "task" else " over ALL output units"),
-            "layers": {k: list(p[k].shape) for k in LAYER_ORDER},
-            "n_parameters": int(sum(p[k].size for k in LAYER_ORDER)),
+            "layers": {k: {"shape": list(p[k].shape), "shown_as": list(view2d(p[k]).shape),
+                           "n_parameters": int(p[k].size), "layout": layer_layout_note(p, k)} for k in self.layers},
+            "n_parameters": d["n_parameters"],
             "output_units": {int(k): v for k, v in self.output_unit_names.items()},
             "scenario": sc.description(),
             "task_history": tasks,
@@ -234,6 +239,7 @@ class EditSession:
         p = self._model(model)
         idx = self._probe_subset(probe_ids)
         self.forward_used += 1
+        self.forward_examples += int(len(idx))
         x, y, tid = self.probe.x[idx], self.probe.y[idx], self.probe.task_ids[idx]
         logits, hidden = forward(p, x, return_hidden=True)
         if self.scenario.il_type == "task":
@@ -319,69 +325,72 @@ _SLICE_PROPS = {
     "col_end": _int_or_null("last column (exclusive); null = all. Ignored for bias vectors"),
 }
 
-TOOL_SPECS: List[Dict[str, Any]] = [
-    {"name": "describe_model",
-     "description": "Architecture, layer shapes, meaning of the output units, task history, the probe set listing, and remaining budgets. Call this first.",
-     "input_schema": {"type": "object", "properties": {}, "additionalProperties": False}},
-    {"name": "get_weights",
-     "description": f"Return a rectangular slice of one layer of a model as nested lists (at most {MAX_NUMBERS_PER_CALL} numbers per call). Layers: W1 (inputs x hidden), b1 (hidden), W2 (hidden x outputs), b2 (outputs).",
-     "input_schema": {"type": "object", "properties": {
-         "model": {"type": "string", "description": "'working', 'old' or 'new'"},
-         "layer": {"type": "string", "enum": LAYER_ORDER},
-         **_SLICE_PROPS,
-         "decimals": {"type": "integer", "description": "rounding, default 3"}},
-         "required": ["model", "layer"], "additionalProperties": False}},
-    {"name": "weight_stats",
-     "description": "Summary statistics of one layer: mean/std/min/max, sparsity, row and column norms, column means and the top-10 entries by magnitude.",
-     "input_schema": {"type": "object", "properties": {
-         "model": {"type": "string"}, "layer": {"type": "string", "enum": LAYER_ORDER}},
-         "required": ["model", "layer"], "additionalProperties": False}},
-    {"name": "set_weights",
-     "description": "Overwrite a slice of a layer of the WORKING model. 'values' must be a nested list with exactly the shape of the slice (a flat list for bias vectors).",
-     "input_schema": {"type": "object", "properties": {
-         "layer": {"type": "string", "enum": LAYER_ORDER},
-         "values": {"description": "nested list of numbers with the slice's shape"},
-         **_SLICE_PROPS},
-         "required": ["layer", "values"], "additionalProperties": False}},
-    {"name": "add_low_rank",
-     "description": "Add a rank-1 update to a layer of the WORKING model: W += scale * outer(u, v). For a bias vector pass only u: b += scale * u.",
-     "input_schema": {"type": "object", "properties": {
-         "layer": {"type": "string", "enum": LAYER_ORDER},
-         "u": {"type": "array", "items": {"type": "number"}, "description": "length = number of rows (inputs for W1, hidden for W2)"},
-         "v": {"type": ["array", "null"], "items": {"type": "number"}, "description": "length = number of columns; null for a bias"},
-         "scale": {"type": "number"}},
-         "required": ["layer", "u"], "additionalProperties": False}},
-    {"name": "blend_weights",
-     "description": "Interpolate a slice of the WORKING model towards a reference model: working = (1-alpha)*working + alpha*source. alpha=1 copies the source slice.",
-     "input_schema": {"type": "object", "properties": {
-         "source": {"type": "string", "description": "'old' or 'new'"},
-         "layer": {"type": "string", "enum": LAYER_ORDER},
-         "alpha": {"type": "number"},
-         **_SLICE_PROPS},
-         "required": ["source", "layer", "alpha"], "additionalProperties": False}},
-    {"name": "forward_pass",
-     "description": "Run a model on probe examples and return predictions (optionally logits or hidden activations) plus accuracy. EACH CALL COSTS ONE FORWARD PASS from the budget regardless of how many probe ids it covers; it is refused when the budget is exhausted.",
-     "input_schema": {"type": "object", "properties": {
-         "model": {"type": "string", "description": "'working' (default), 'old' or 'new'"},
-         "probe_ids": {"type": ["array", "null"], "items": {"type": "integer"}, "description": "null = the whole probe set"},
-         "return": {"type": "string", "enum": ["predictions", "logits", "hidden"]}},
-         "required": [], "additionalProperties": False}},
-    {"name": "checkpoint",
-     "description": "Snapshot the working model; returns a checkpoint_id. Checkpoint 0 is the initial working model.",
-     "input_schema": {"type": "object", "properties": {}, "additionalProperties": False}},
-    {"name": "revert",
-     "description": "Restore the working model from a checkpoint.",
-     "input_schema": {"type": "object", "properties": {"checkpoint_id": {"type": "integer"}},
-                      "required": ["checkpoint_id"], "additionalProperties": False}},
-    {"name": "submit",
-     "description": "End the episode. The current working model is then evaluated. Give a one-paragraph reason describing what you changed and why.",
-     "input_schema": {"type": "object", "properties": {"reason": {"type": "string"}},
-                      "required": ["reason"], "additionalProperties": False}},
-]
+def build_tool_specs(layers: List[str]) -> List[Dict[str, Any]]:
+  """Tool schemas with the layer enum of the network being edited."""
+  LAYER_ORDER = list(layers)
+  return [
+      {"name": "describe_model",
+       "description": "Architecture, layer shapes, meaning of the output units, task history, the probe set listing, and remaining budgets. Call this first.",
+       "input_schema": {"type": "object", "properties": {}, "additionalProperties": False}},
+      {"name": "get_weights",
+       "description": f"Return a rectangular slice of one layer of a model as nested lists (at most {MAX_NUMBERS_PER_CALL} numbers per call). Conv kernels are shown as 2-D matrices (row = output channel, column = in_channel*kernel + tap); see describe_model for every layer's layout. Layers: {', '.join(LAYER_ORDER)}.",
+       "input_schema": {"type": "object", "properties": {
+           "model": {"type": "string", "description": "'working', 'old' or 'new'"},
+           "layer": {"type": "string", "enum": LAYER_ORDER},
+           **_SLICE_PROPS,
+           "decimals": {"type": "integer", "description": "rounding, default 3"}},
+           "required": ["model", "layer"], "additionalProperties": False}},
+      {"name": "weight_stats",
+       "description": "Summary statistics of one layer: mean/std/min/max, sparsity, row and column norms, column means and the top-10 entries by magnitude.",
+       "input_schema": {"type": "object", "properties": {
+           "model": {"type": "string"}, "layer": {"type": "string", "enum": LAYER_ORDER}},
+           "required": ["model", "layer"], "additionalProperties": False}},
+      {"name": "set_weights",
+       "description": "Overwrite a slice of a layer of the WORKING model. 'values' must be a nested list with exactly the shape of the slice (a flat list for bias vectors).",
+       "input_schema": {"type": "object", "properties": {
+           "layer": {"type": "string", "enum": LAYER_ORDER},
+           "values": {"description": "nested list of numbers with the slice's shape"},
+           **_SLICE_PROPS},
+           "required": ["layer", "values"], "additionalProperties": False}},
+      {"name": "add_low_rank",
+       "description": "Add a rank-1 update to a layer of the WORKING model: W += scale * outer(u, v). For a bias vector pass only u: b += scale * u.",
+       "input_schema": {"type": "object", "properties": {
+           "layer": {"type": "string", "enum": LAYER_ORDER},
+           "u": {"type": "array", "items": {"type": "number"}, "description": "length = number of rows (inputs for W1, hidden for W2)"},
+           "v": {"type": ["array", "null"], "items": {"type": "number"}, "description": "length = number of columns; null for a bias"},
+           "scale": {"type": "number"}},
+           "required": ["layer", "u"], "additionalProperties": False}},
+      {"name": "blend_weights",
+       "description": "Interpolate a slice of the WORKING model towards a reference model: working = (1-alpha)*working + alpha*source. alpha=1 copies the source slice.",
+       "input_schema": {"type": "object", "properties": {
+           "source": {"type": "string", "description": "'old' or 'new'"},
+           "layer": {"type": "string", "enum": LAYER_ORDER},
+           "alpha": {"type": "number"},
+           **_SLICE_PROPS},
+           "required": ["source", "layer", "alpha"], "additionalProperties": False}},
+      {"name": "forward_pass",
+       "description": "Run a model on probe examples and return predictions (optionally logits or hidden activations) plus accuracy. EACH CALL COSTS ONE FORWARD PASS from the budget regardless of how many probe ids it covers; it is refused when the budget is exhausted.",
+       "input_schema": {"type": "object", "properties": {
+           "model": {"type": "string", "description": "'working' (default), 'old' or 'new'"},
+           "probe_ids": {"type": ["array", "null"], "items": {"type": "integer"}, "description": "null = the whole probe set"},
+           "return": {"type": "string", "enum": ["predictions", "logits", "hidden"]}},
+           "required": [], "additionalProperties": False}},
+      {"name": "checkpoint",
+       "description": "Snapshot the working model; returns a checkpoint_id. Checkpoint 0 is the initial working model.",
+       "input_schema": {"type": "object", "properties": {}, "additionalProperties": False}},
+      {"name": "revert",
+       "description": "Restore the working model from a checkpoint.",
+       "input_schema": {"type": "object", "properties": {"checkpoint_id": {"type": "integer"}},
+                        "required": ["checkpoint_id"], "additionalProperties": False}},
+      {"name": "submit",
+       "description": "End the episode. The current working model is then evaluated. Give a one-paragraph reason describing what you changed and why.",
+       "input_schema": {"type": "object", "properties": {"reason": {"type": "string"}},
+                        "required": ["reason"], "additionalProperties": False}},
+  ]
 
 
-def tool_specs(with_forward: bool, with_blend: bool = True) -> List[Dict[str, Any]]:
-    specs = [dict(s) for s in TOOL_SPECS]
+def tool_specs(with_forward: bool, with_blend: bool = True, layers: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+    specs = [dict(s) for s in build_tool_specs(layers or ["W1", "b1", "W2", "b2"])]
     if not with_forward:
         specs = [s for s in specs if s["name"] != "forward_pass"]
     if not with_blend:

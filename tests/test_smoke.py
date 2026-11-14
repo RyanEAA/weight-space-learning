@@ -130,3 +130,87 @@ def test_caps_stop_episode():
     ep = run_episode("C2", sc, 1, p, {"old": p, "new": p}, probe, "merge", MockClient(), Caps(max_tool_calls=2),
                      forward_budget=5)
     assert ep.stats["error"].startswith("budget")
+
+
+# ---------------------------------------------------------------------------
+# 1-D CNN (the 3k network of the report)
+# ---------------------------------------------------------------------------
+
+def test_cnn_forward_matches_torch_and_counts():
+    import torch
+    from wsl.model import (describe_arch, eval_union, flatten, from_torch, head_names, layer_names, n_params,
+                           to_torch, unflatten, view2d)
+
+    p = init_params(40, 16, 10, 3, arch="cnn1d")
+    assert n_params(p) == 2986                      # sizing table of methods_notes.md
+    assert layer_names(p) == ["conv1.W", "conv1.b", "conv2.W", "conv2.b", "conv3.W", "conv3.b", "head.W", "head.b"]
+    assert head_names(p) == ("head.W", "head.b") and p["head.W"].shape == (80, 10)
+    x = np.random.default_rng(0).normal(size=(17, 40)).astype(np.float32)
+    ref = to_torch(p)(torch.from_numpy(x)).detach().numpy()
+    assert np.allclose(forward(p, x), ref, atol=1e-4)
+    q = from_torch(to_torch(p))
+    assert all(np.array_equal(p[k], q[k]) for k in p)
+    assert np.allclose(flatten(unflatten(flatten(p), p)), flatten(p))
+    v = view2d(p["conv2.W"]); v[0, 0] = 123.0            # the 2-D view writes through
+    assert p["conv2.W"][0, 0, 0] == 123.0
+    assert "cnn1d" == describe_arch(p)["family"]
+
+
+def test_cnn_hidden_shuffle_preserves_function():
+    p = init_params(40, 16, 10, 1, arch="cnn1d")
+    q = shuffle_hidden(p, 9)
+    x = np.random.default_rng(2).normal(size=(8, 40)).astype(np.float32)
+    assert np.allclose(forward(p, x), forward(q, x), atol=1e-5)
+    assert not np.array_equal(p["conv3.W"], q["conv3.W"])
+
+
+def test_tools_on_cnn_layers():
+    from wsl.llm.tools import tool_specs
+
+    sc = toy_scenario(n_in=40)
+    p = init_params(40, 16, 6, 0, arch="cnn1d")
+    probe = ProbeSet(sc.tasks[1].x_train[:6], sc.tasks[1].y_train[:6], np.ones(6, int), np.ones(6, bool), np.arange(6))
+    s = EditSession(sc, 1, p, {"old": p, "new": p}, probe, forward_budget=1, max_tool_calls=50,
+                    output_unit_names={i: str(i) for i in range(6)})
+    d = json.loads(s.dispatch("describe_model", {})[0])
+    assert d["layers"]["conv2.W"]["shown_as"] == [16, 80] and d["n_parameters"] == 2662
+    text, err = s.dispatch("get_weights", {"model": "old", "layer": "conv1.W"})
+    assert not err and np.asarray(json.loads(text)["values"]).shape == (16, 5)
+    text, err = s.dispatch("set_weights", {"layer": "conv1.W", "values": [[0, 0, 0, 0, 0]], "row_start": 0, "row_end": 1})
+    assert not err and np.all(s.working["conv1.W"][0] == 0)
+    text, err = s.dispatch("set_weights", {"layer": "W1", "values": [0]})
+    assert err and "unknown layer" in text
+    text, err = s.dispatch("forward_pass", {})
+    assert not err and s.forward_examples == 6
+    assert "conv3.W" in tool_specs(True, True, layers=s.layers)[1]["input_schema"]["properties"]["layer"]["enum"]
+
+
+def test_weight_align_and_bias_calib():
+    from wsl.baselines.weightspace import EditContext, bias_calib, weight_align
+
+    sc = toy_scenario(n_in=8, n_tasks=2)
+    old = init_params(8, 16, 4, 0); new = init_params(8, 16, 4, 1)
+    new["W2"][:, 2:] *= 5.0                      # new-class columns blown up (what fine-tuning does)
+    probe = ProbeSet(np.concatenate([sc.tasks[0].x_train[:5], sc.tasks[1].x_train[:5]]),
+                     np.concatenate([sc.tasks[0].y_train[:5], sc.tasks[1].y_train[:5]]),
+                     np.array([0] * 5 + [1] * 5), np.array([False] * 5 + [True] * 5), np.arange(10))
+    ctx = EditContext(sc, 1, old, new, probe, budget=0)
+    q = weight_align(ctx)
+    n = np.linalg.norm(q["W2"], axis=0)
+    assert abs(n[:2].mean() - n[2:].mean()) < 1e-5 and np.allclose(q["b2"], new["b2"])
+    ctx = EditContext(sc, 1, old, new, probe, budget=10)
+    q = bias_calib(ctx)
+    assert ctx.extra["forward_passes_used"] == 10 and ctx.extra["forward_examples_used"] == 100
+    assert np.allclose(q["W1"], new["W1"])        # only the output layer is touched
+    ctx0 = EditContext(sc, 1, old, new, probe, budget=0)
+    assert np.allclose(bias_calib(ctx0)["b2"], new["b2"])
+
+
+def test_parse_oneshot_cnn_view():
+    p = init_params(40, 16, 10, 0, arch="cnn1d")
+    txt = '```json\n{"edits": [{"layer": "conv1.W", "row": 2, "col": 4, "value": 7.0}]}\n```'
+    q = parse_oneshot_reply(txt, p)
+    assert q["conv1.W"][2, 0, 4] == 7.0
+    full = {"conv1.W": np.zeros((16, 5)).tolist()}
+    q = parse_oneshot_reply("```json\n" + json.dumps(full) + "\n```", p)
+    assert np.all(q["conv1.W"] == 0) and q["conv1.W"].shape == (16, 1, 5)

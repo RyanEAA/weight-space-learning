@@ -8,8 +8,9 @@ edits beat blind search with identical information and identical compute.
   random_search : best of K Gaussian perturbations around the start point
   es_1p1        : (1+1)-ES with the 1/5 success rule, K generations
   cma_es        : CMA-ES (Hansen) in a low-dimensional 'merge' space: per-layer
-                  interpolation coefficients between old and new plus per-output bias
-                  offsets (full-space CMA-ES is meaningless with K <= 50 evaluations)
+                  interpolation coefficients between old and new (one per parameter
+                  tensor: 4 for the MLP, 8 for the 1-D CNN) plus per-output bias offsets
+                  (full-space CMA-ES is meaningless with K <= 50 evaluations)
 
 With budget 0 every method returns the start point unchanged. In merge mode the start
 point is the plain weight average of old and new (the same starting point the LLM is
@@ -19,7 +20,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..model import LAYER_ORDER, Params, flatten, unflatten
+from ..model import Params, flatten, head_names, layer_names, unflatten
 from .weightspace import EditContext, FitnessCounter, average, imprint
 
 
@@ -49,6 +50,7 @@ def random_search(ctx: EditContext) -> Params:
         if f > best_f:
             best_x, best_f = cand, f
     ctx.extra["forward_passes_used"] = fit.calls
+    ctx.extra["forward_examples_used"] = fit.calls * len(ctx.probe)
     ctx.extra["best_probe_fitness"] = best_f
     return unflatten(best_x, start)
 
@@ -72,6 +74,7 @@ def es_1p1(ctx: EditContext) -> Params:
         else:
             sigma *= 1.5 ** (-0.25)
     ctx.extra["forward_passes_used"] = fit.calls
+    ctx.extra["forward_examples_used"] = fit.calls * len(ctx.probe)
     ctx.extra["best_probe_fitness"] = f_x
     return unflatten(x, start)
 
@@ -90,27 +93,30 @@ def cma_es(ctx: EditContext) -> Params:
     if ctx.budget <= 0:
         return start
     fit = FitnessCounter(ctx)
-    n_out = start["b2"].shape[0]
+    names = layer_names(start)
+    Wk, bk = head_names(start)
+    n_layers = len(names)
+    n_out = start[bk].shape[0]
     merge = ctx.new is not None
 
     def decode(z: np.ndarray) -> Params:
         p = {}
         if merge:
-            for i, k in enumerate(LAYER_ORDER):
+            for i, k in enumerate(names):
                 a = float(np.clip(z[i], -0.5, 1.5))
                 p[k] = ((1 - a) * ctx.old[k] + a * ctx.new[k]).astype(np.float32)
-            off = z[4:]
+            off = z[n_layers:]
         else:
-            p = {k: start[k].copy() for k in LAYER_ORDER}
+            p = {k: start[k].copy() for k in names}
             off = z
-        p["b2"] = (p["b2"] + off.astype(np.float32)).astype(np.float32)
+        p[bk] = (p[bk] + off.astype(np.float32)).astype(np.float32)
         return p
 
-    z0 = np.concatenate([[0.5] * 4, np.zeros(n_out)]) if merge else np.zeros(n_out)
-    bscale = float(np.std(start["b2"]) + 0.1)
+    z0 = np.concatenate([[0.5] * n_layers, np.zeros(n_out)]) if merge else np.zeros(n_out)
+    bscale = float(np.std(start[bk]) + 0.1)
     opts = {"seed": int(ctx.rng.integers(1, 2**31 - 1)), "verbose": -9, "maxfevals": ctx.budget,
             "popsize": max(4, min(8, ctx.budget // 2)),
-            "CMA_stds": ([0.25] * 4 if merge else []) + [bscale] * n_out}
+            "CMA_stds": ([0.25] * n_layers if merge else []) + [bscale] * n_out}
     es = cma.CMAEvolutionStrategy(z0, 1.0, opts)
     best_z, best_f = z0, fit(decode(z0))
     while fit.calls < ctx.budget and not es.stop():
@@ -126,6 +132,7 @@ def cma_es(ctx: EditContext) -> Params:
                 best_z, best_f = z, f
         es.tell(zs, fs)
     ctx.extra["forward_passes_used"] = fit.calls
+    ctx.extra["forward_examples_used"] = fit.calls * len(ctx.probe)
     ctx.extra["best_probe_fitness"] = best_f
     return decode(best_z)
 

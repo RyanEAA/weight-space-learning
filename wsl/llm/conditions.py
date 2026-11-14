@@ -20,6 +20,7 @@ from ..data import ProbeSet, Scenario
 from ..metrics import edit_stats
 from ..model import Params, copy_params
 from . import prompts
+from .cli_backend import ClaudeCliClient
 from .client import BaseClient, BudgetExceeded, Caps, MockClient, Usage, estimate_tokens
 from .tools import EditSession, tool_specs
 
@@ -64,7 +65,9 @@ def _usage_and_check(resp, usage: Usage, caps: Caps, model: str, tool_calls: int
 def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                 references: Dict[str, Params], probe: ProbeSet, mode: str, client: BaseClient,
                 caps: Caps, forward_budget: int = 0, transcript_path: Optional[str] = None,
-                max_tokens: int = 32000, allow_blend: bool = True) -> EpisodeResult:
+                max_tokens: int = 32000, allow_blend: bool = True, repeat: int = 0) -> EpisodeResult:
+    """``repeat`` tags a repeated attempt on identical inputs (it is written into the first
+    user message so that the reply cache does not replay the earlier attempt)."""
     assert condition in CONDITIONS, condition
     t0 = time.time()
     usage = Usage()
@@ -79,12 +82,56 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
     stats: Dict[str, Any] = {"condition": condition, "error": "", "submitted": False, "parse_ok": None,
                              "n_turns": 0, "tool_calls": 0, "tool_errors": 0, "forward_passes": 0}
     tr.write("episode_start", condition=condition, task=t, mode=mode, forward_budget=session.forward_budget,
-             model=client.model, probe_n=len(probe))
+             model=client.model, backend=type(client).__name__, probe_n=len(probe), repeat=repeat,
+             layers=session.layers)
     result_params = copy_params(working)
+
+    if isinstance(client, ClaudeCliClient):
+        # whole episode inside one headless `claude -p` run; the harness lives in the MCP server
+        if condition == "C0":
+            system, messages = prompts.oneshot_messages(scenario, t, working, references, probe, mode, unit_names)
+            user = messages[0]["content"] + (f"\n\n(attempt {repeat})" if repeat else "")
+            tr.write("request", system=system, messages=[{"role": "user", "content": user}])
+            out = client.run_episode(system, user, None, False, False, transcript=tr)
+            stats.update(out["stats"]); stats["n_turns"] = max(1, stats.get("n_turns", 0))
+            parsed = prompts.parse_oneshot_reply(out["result_text"], working)
+            stats["parse_ok"] = parsed is not None
+            if parsed is not None:
+                result_params = parsed
+                stats["submitted"] = True
+        else:
+            system = prompts.system_prompt(scenario, mode, with_forward)
+            user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
+                                                        caps.max_tool_calls)
+            if repeat:
+                user += f"\n\n(attempt {repeat})"
+            tools = tool_specs(with_forward=with_forward, with_blend=allow_blend, layers=session.layers)
+            stats.update(system_tokens_est=estimate_tokens(system), user_tokens_est=estimate_tokens(user),
+                         tools_tokens_est=estimate_tokens(tools),
+                         weights_tokens_est=estimate_tokens(prompts.weights_to_text(working)))
+            tr.write("request", system=system, messages=[{"role": "user", "content": user}],
+                     tools=[x["name"] for x in tools])
+            out = client.run_episode(system, user, session, with_forward, allow_blend, transcript=tr)
+            session = out["session"]
+            stats.update(out["stats"])
+            stats["submitted"] = bool(session.done)
+            stats["tool_calls"] = session.tool_calls
+            stats["tool_errors"] = sum(int(e["error"]) for e in session.log)
+            stats["forward_passes"] = session.forward_used
+            stats["forward_examples"] = session.forward_examples
+            stats["submit_reason"] = session.submit_reason or ""
+            result_params = copy_params(session.working)
+        stats["wall_time_s"] = round(time.time() - t0, 2)
+        stats.update(edit_stats(working, result_params))
+        tr.write("episode_end", stats=stats)
+        tr.close()
+        return EpisodeResult(result_params, stats)
 
     try:
         if condition == "C0":
             system, messages = prompts.oneshot_messages(scenario, t, working, references, probe, mode, unit_names)
+            if repeat:
+                messages[0]["content"] += f"\n\n(attempt {repeat})"
             stats.update(system_tokens_est=estimate_tokens(system), user_tokens_est=estimate_tokens(messages),
                          tools_tokens_est=0, weights_tokens_est=estimate_tokens(prompts.weights_to_text(working)))
             tr.write("request", system=system, messages=messages)
@@ -102,10 +149,12 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                     result_params = parsed
                     stats["submitted"] = True
         else:
-            tools = tool_specs(with_forward=with_forward, with_blend=allow_blend)
+            tools = tool_specs(with_forward=with_forward, with_blend=allow_blend, layers=session.layers)
             system = prompts.system_prompt(scenario, mode, with_forward)
             user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
                                                         caps.max_tool_calls)
+            if repeat:
+                user += f"\n\n(attempt {repeat})"
             messages: List[Dict[str, Any]] = [{"role": "user", "content": [{"type": "text", "text": user}]}]
             stats.update(system_tokens_est=estimate_tokens(system), user_tokens_est=estimate_tokens(user),
                          tools_tokens_est=estimate_tokens(tools),
@@ -151,17 +200,20 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
             stats["submitted"] = bool(session.done)
             stats["tool_calls"] = session.tool_calls
             stats["forward_passes"] = session.forward_used
+            stats["forward_examples"] = session.forward_examples
             stats["submit_reason"] = session.submit_reason or ""
             result_params = copy_params(session.working)
     except BudgetExceeded as e:
         stats["error"] = f"budget: {e}"
         stats["tool_calls"] = session.tool_calls
         stats["forward_passes"] = session.forward_used
+        stats["forward_examples"] = session.forward_examples
         result_params = copy_params(session.working)   # keep whatever was edited so far
     except RuntimeError as e:  # API errors surfaced by the client
         stats["error"] = f"api: {e}"
         stats["tool_calls"] = session.tool_calls
         stats["forward_passes"] = session.forward_used
+        stats["forward_examples"] = session.forward_examples
         result_params = copy_params(session.working)
 
     stats.update(usage.as_dict(client.model))
