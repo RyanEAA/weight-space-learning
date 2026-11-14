@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/scripts/run_blockA_local.py", line 61, in <module>
+    main()
+    ~~~~^^
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/scripts/run_blockA_local.py", line 55, in main
+    print(df.groupby("scenario")["acc"].agg(["mean", "sem", "count"]).round(2))
+          ~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/.venv/lib/python3.13/site-packages/pandas/util/_decorators.py", line 335, in wrapper
+    return func(*args, **kwargs)
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/.venv/lib/python3.13/site-packages/pandas/core/frame.py", line 13788, in groupby
+    return DataFrameGroupBy(
+        obj=self,
+    ...<6 lines>...
+        dropna=dropna,
+    )
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/.venv/lib/python3.13/site-packages/pandas/core/groupby/groupby.py", line 849, in __init__
+    grouper, exclusions, obj = get_grouper(
+                               ~~~~~~~~~~~^
+        obj,
+        ^^^^
+    ...<4 lines>...
+        dropna=self.dropna,
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/.venv/lib/python3.13/site-packages/pandas/core/groupby/grouper.py", line 925, in get_grouper
+    raise KeyError(gpr)
+KeyError: 'scenario'

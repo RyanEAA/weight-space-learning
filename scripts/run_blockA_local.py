@@ -34,7 +34,7 @@ def run(scn, seed):
             subprocess.run(cmd, cwd=MNIST_DIR, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, "OMP_NUM_THREADS": "2"})
     if not os.path.exists(perf):
         return None
-    m = re.search(r"acc_after_mean\s*[:=]\s*([0-9.]+)", open(perf).read())
+    m = re.search(r"acc_after_mean[\s:=]+([0-9.]+)", open(perf).read())
     return float(m.group(1)) if m else None
 
 
