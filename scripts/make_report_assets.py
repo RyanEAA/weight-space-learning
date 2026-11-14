@@ -281,9 +281,13 @@ def llm_examples(df, out_dir, max_examples=5):
     for _, r in pick.iterrows():
         src_dir = os.path.dirname(r["source"])
         files = sorted(glob.glob(os.path.join(src_dir, "episodes", r["run_id"] + "_task*.jsonl")))
+        wb = df[(df["method"] == "naive_ws") & (df["data_seed"] == r["data_seed"]) & (df["model_seed"] == r["model_seed"])
+                & (df["perm"] == r["perm"])]
+        wb_txt = (f"W_B before editing: old {wb.iloc[0]['acc_old']:.3f} / new {wb.iloc[0]['acc_new']:.3f} / all {wb.iloc[0]['acc_all']:.3f}; "
+                  if len(wb) else "")
         md += [f"## {r['label']}  (seed ds{r['data_seed']}, repeat {int(r.get('repeat', 0) or 0)})", "",
                f"Result: old {r['acc_old']:.3f}, new {r['acc_new']:.3f}, all {r['acc_all']:.3f} "
-               f"(W_B: old {r['R_1_0']:.3f} / new {r['R_1_1']:.3f} before editing; W_A old {r['R_0_0']:.3f}). "
+               f"({wb_txt}W_A old {r['R_0_0']:.3f}). "
                f"Tool calls {r.get('sum_tool_calls', 0):.0f}, forward passes {r.get('sum_forward_passes', 0):.0f}, "
                f"changed {100 * r.get('mean_frac_changed', 0):.1f} % of the weights (relative change "
                f"{r.get('mean_rel_change', 0):.3f}), nominal ${r.get('sum_cost_usd', 0):.2f}, {r.get('sum_wall_time_s', 0):.0f} s.", ""]

@@ -28,5 +28,5 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 | ewc λ=1000 | 5 | 9.4 | 290000 | 870000 | 5972 | -- | -- | -- | -- |
 | ewc λ=100000 | 5 | 8.3 | 290000 | 870000 | 5972 | -- | -- | -- | -- |
 | es_1p1 K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |
-| LLM C1 claude-opus-5-5 one-shot | 1 | 471.8 | 0 | 0 | 9972 | 1096.5 | 59.3 | 34.0 | 1.986 |
+| LLM C1 claude-opus-5-5 one-shot | 3 | 517.6 | 0 | 0 | 9972 | 1221.6 | 67.0 | 44.0 | 2.196 |
 | imprint | 5 | 6.4 | 0 | 0 | 9972 | -- | -- | -- | -- |
