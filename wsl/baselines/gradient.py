@@ -115,7 +115,8 @@ def _diag_fisher(model, task: Task, scenario: Scenario, n_samples: int, rng: np.
 
 
 def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradConfig,
-                   model_seed: int, callback=None, epoch_callback=None) -> Dict:
+                   model_seed: int, callback=None, epoch_callback=None, batch_callback=None,
+                   batch_every: int = 5) -> Dict:
     """Train ``method`` through the whole task sequence.
 
     Returns {"R": accuracy matrix (T x T), "params_after": list of param dicts,
@@ -125,7 +126,9 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
              batches and EWC Fisher samples are counted the same way),
              "memory_floats": extra numbers the method stores besides the model}.
     ``callback(t, params)`` is called after each task and ``epoch_callback(t, epoch, params,
-    examples_seen, forward_examples)`` after every epoch (used for the accuracy curves).
+    examples_seen, forward_examples)`` after every epoch (used for the accuracy curves);
+    ``batch_callback(t, epoch, step, params, examples_seen, forward_examples)`` every
+    ``batch_every`` gradient steps (fine-grained forgetting curves).
     """
     from ..model import eval_all, n_params
 
@@ -221,6 +224,10 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
                     with torch.no_grad():
                         for w, g, p, pp in zip(si_w, task_loss_grads, model.parameters(), prev):
                             w -= g * (p - pp)
+                if batch_callback is not None and (s // cfg.batch_size) % batch_every == 0:
+                    model.eval()
+                    batch_callback(t, epoch, s // cfg.batch_size, from_torch(model), examples_seen, forward_examples)
+                    model.train()
             if epoch_callback is not None:
                 model.eval()
                 epoch_callback(t, epoch, from_torch(model), examples_seen, forward_examples)

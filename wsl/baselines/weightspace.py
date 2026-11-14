@@ -22,6 +22,11 @@ and returns edited parameters. Nothing here computes a gradient.
   weight_align  : Weight Aligning (Zhao et al., CVPR 2020): rescale the new-class columns
                   of the output layer of ``new`` so their mean norm matches the old-class
                   columns. Uses no data at all.
+  probe_head    : refit the whole output layer by ridge regression on the probe set's
+                  penultimate features of ``new`` (one forward pass on the probe set; the
+                  features are kept). Information-matched to the LLM (probe set + weights) but
+                  it does FIT a head, which the harness forbids the LLM; reported as the
+                  data-driven head-only ceiling, not as a competitor.
   bias_calib    : probe-calibrated correction of the new-class logits, logit' = a*logit + c,
                   folded into the output layer; (a, c) chosen on the probe set with exactly
                   ``budget`` forward passes (one per candidate pair). budget 0 -> unchanged.
@@ -217,6 +222,25 @@ def weight_align(ctx: EditContext) -> Params:
     return p
 
 
+def probe_head(ctx: EditContext, l2: float = 1.0) -> Params:
+    """Ridge-regression head (one-hot targets) on the probe set's penultimate features of the
+    start model. l2 = 1.0 is fixed a priori (100 examples, 80 features). Costs one forward pass."""
+    p = copy_params(ctx.start)
+    pr = ctx.probe
+    if len(pr) == 0:
+        return p
+    Wk, bk = head_names(p)
+    _, h = forward(p, pr.x, return_hidden=True)
+    X = np.hstack([h, np.ones((len(h), 1))]).astype(np.float64)
+    Y = np.eye(p[bk].shape[0])[pr.y]
+    W = np.linalg.solve(X.T @ X + l2 * np.eye(X.shape[1]), X.T @ Y)
+    p[Wk] = W[:-1].astype(np.float32)
+    p[bk] = W[-1].astype(np.float32)
+    ctx.extra["forward_passes_used"] = 1
+    ctx.extra["forward_examples_used"] = len(pr)
+    return p
+
+
 def bias_calib(ctx: EditContext) -> Params:
     """Probe-calibrated new-class logit correction, logit_new' = a * logit_new + c.
 
@@ -271,4 +295,5 @@ METHODS = {
     "random_edit": random_edit,
     "weight_align": weight_align,
     "bias_calib": bias_calib,
+    "probe_head": probe_head,
 }

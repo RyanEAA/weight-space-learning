@@ -66,7 +66,7 @@ def label(row: pd.Series) -> str:
         return f"ewc λ={row['grad.ewc_lambda']:g}"
     if m == "random_edit":
         return "random edit (control)"
-    return {"interp_oracle": "interp (ORACLE, test set)", "naive_ws": "naive W_B", "hnet_ent": "HNET+ENT (approx. reimpl.)"}.get(m, m)
+    return {"interp_oracle": "interp (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (fits; ceiling)", "hnet_ent": "HNET+ENT (approx. reimpl.)"}.get(m, m)
 
 
 def load(paths):

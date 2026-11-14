@@ -204,6 +204,7 @@ grids:
   - interp_oracle
   - imprint
   - weight_align
+  - probe_head
 - method:
   - bias_calib
   - random_search

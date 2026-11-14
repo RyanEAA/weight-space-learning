@@ -20,7 +20,7 @@ base:
   probe_old_per_class: 10
 grids:
   - method: [naive, joint, ewc, si, lwf, er, agem,
-             naive_ws, average, interp_probe, interp_oracle, imprint, weight_align]
+             naive_ws, average, interp_probe, interp_oracle, imprint, weight_align, probe_head]
   - method: [bias_calib, random_search, es_1p1, cma_es]
     forward_budget: [10, 25]
 seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
