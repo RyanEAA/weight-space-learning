@@ -7,3 +7,27 @@
 [6/27] average_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds2-ms12  ACC=0.329 BWT=-0.062  all=0.333  
 [7/27] interp_probe_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds0-ms10  ACC=0.382 BWT=-0.663  all=0.374  
 [8/27] interp_probe_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds1-ms11  ACC=0.360 BWT=-0.695  all=0.370  
+[9/27] interp_probe_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds2-ms12  ACC=0.360 BWT=-0.683  all=0.355  
+[10/27] weight_align_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds0-ms10  ACC=0.383 BWT=-0.663  all=0.375  
+[11/27] weight_align_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds1-ms11  ACC=0.367 BWT=-0.695  all=0.377  
+[12/27] weight_align_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds2-ms12  ACC=0.372 BWT=-0.684  all=0.367  
+[13/27] joint_mnist1d-class-T2-cnn1d-w16_ip_ds0-ms10  ACC=0.582 BWT=-0.119  all=0.581  
+[14/27] joint_mnist1d-class-T2-cnn1d-w16_ip_ds1-ms11  ACC=0.564 BWT=-0.130  all=0.564  
+[15/27] bias_calib_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ip_ds0-ms10  ACC=0.374 BWT=-0.596  all=0.368  
+[16/27] joint_mnist1d-class-T2-cnn1d-w16_ip_ds2-ms12  ACC=0.576 BWT=-0.084  all=0.576  
+[17/27] bias_calib_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ip_ds1-ms11  ACC=0.346 BWT=-0.649  all=0.354  
+[18/27] bias_calib_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ip_ds2-ms12  ACC=0.365 BWT=-0.645  all=0.361  
+[19/27] bias_calib_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ip_ds0-ms10  ACC=0.371 BWT=-0.634  all=0.364  
+[20/27] bias_calib_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ip_ds1-ms11  ACC=0.365 BWT=-0.680  all=0.374  
+[21/27] bias_calib_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ip_ds2-ms12  ACC=0.368 BWT=-0.673  all=0.363  
+[22/27] cma_es_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ip_ds0-ms10  ACC=0.324 BWT=-0.016  all=0.330  
+[23/27] cma_es_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ip_ds1-ms11  ACC=0.330 BWT=-0.034  all=0.322  
+[24/27] cma_es_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ip_ds2-ms12  ACC=0.366 BWT=-0.395  all=0.365  
+[25/27] cma_es_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ip_ds0-ms10  ACC=0.320 BWT=-0.023  all=0.327  
+[26/27] cma_es_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ip_ds1-ms11  ACC=0.308 BWT=-0.693  all=0.317  
+[27/27] cma_es_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ip_ds2-ms12  ACC=0.321 BWT=-0.428  all=0.320  
+[LLM 1/3] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ip_ds0-ms10  ACC=0.424 BWT=-0.324  all=0.422 cost=$4.538 (sweep spent $4.54)  
+[LLM 2/3] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ip_ds1-ms11  ACC=0.344 BWT=-0.373  all=0.345 cost=$5.974 (sweep spent $10.51)  
+[LLM 3/3] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ip_ds2-ms12  ACC=0.357 BWT=-0.130  all=0.360 cost=$7.667 (sweep spent $18.18)  
+
+done in 4012.7s; results in results/controls_perm/runs.csv
