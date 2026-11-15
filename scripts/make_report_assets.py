@@ -66,7 +66,7 @@ def label(row: pd.Series) -> str:
         return f"ewc λ={row['grad.ewc_lambda']:g}"
     if m == "random_edit":
         return "random edit (control)"
-    return {"interp_oracle": "interp (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (ridge fit on the probe set)", "hnet_ent": "HNET+ENT (approx. reimpl.)"}.get(m, m)
+    return {"interp_oracle": "interp (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (ridge fit on the probe set)", "probe_head_oracle": "linear-probe head (ORACLE: fit on the full training split)", "hnet_ent": "HNET+ENT (approx. reimpl.)"}.get(m, m)
 
 
 def load(paths):
@@ -205,7 +205,7 @@ def fig_budget(df, out_dir):
             pts = gg.groupby("forward_budget").agg(x=("forward_examples", "mean"), y=("acc_all", "mean")).reset_index()
             x = np.maximum(pts["x"].values, 1.0)
             lab = label(gg.iloc[0]).split(" K=")[0]
-            col = CAT[4] if gg.iloc[0]["method"] == "interp_oracle" else colors.get(fam, INK)
+            col = CAT[4] if gg.iloc[0]["method"] in ("interp_oracle", "probe_head_oracle") else colors.get(fam, INK)
             ax.plot(x, pts["y"].values, marker=markers.get(fam, "o"), linestyle="-" if len(pts) > 1 else "none",
                     color=col, markersize=7 if fam == "llm" else 5, linewidth=1,
                     markerfacecolor=col if fam == "llm" else "white",

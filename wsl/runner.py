@@ -57,7 +57,7 @@ DEFAULTS: Dict[str, Any] = {
     "search_sigma_rel": 0.1,
     "repeat": 0,                      # repeated attempt on identical inputs (LLM variance)
     "llm": {"condition": "C2", "backend": "api", "model": "claude-opus-5-5", "effort": "medium",
-            "max_tokens": 32000, "allow_blend": True, "caps": {}, "cli": {}},
+            "max_tokens": 32000, "allow_blend": True, "sandbox": False, "caps": {}, "cli": {}},
     "reference": {},                  # random_edit: overrides locating the reference llm run
     "out_dir": "results/default",
     "save_deltas": True,
@@ -120,6 +120,8 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
     parts.append(f"{cfg['dataset']}-{cfg['il_type']}-T{cfg['n_tasks']}-{arch}w{cfg['width']}")
     if fam != "gradient":
         parts.append(f"{cfg['ws_mode']}-k{cfg['k_examples']}-o{cfg['probe_old_per_class']}-K{cfg['forward_budget']}")
+    if fam == "llm" and cfg["llm"].get("sandbox"):
+        parts.append("sb")
     if cfg["hidden_shuffle"]:
         parts.append("hs")
     if cfg["input_perm_control"]:
@@ -257,7 +259,7 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
                 ep = run_episode(llm["condition"], sc, t, start, refs, probe, cfg["ws_mode"], client, caps,
                                  forward_budget=cfg["forward_budget"], transcript_path=tpath,
                                  max_tokens=llm["max_tokens"], allow_blend=llm.get("allow_blend", True),
-                                 repeat=cfg["repeat"])
+                                 repeat=cfg["repeat"], sandbox=bool(llm.get("sandbox", False)))
                 params = ep.params
                 st = dict(ep.stats)
             st.update({k: v for k, v in edit_stats(start, params).items()})

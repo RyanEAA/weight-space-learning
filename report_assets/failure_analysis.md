@@ -4,17 +4,17 @@ Ground truth for this setting (5 seeds): W_B scores 0.00 on digits 0-4; even wit
 
 ## Summary
 
-| condition            |   repeat |   acc_old |   acc_new |   acc_all |   wb_all |   tool_calls |   fwd |   frac_changed |   rel_change |   nominal_usd |   wall_s | check:edited only the output layer   | check:touched conv/feature layers   | check:ended with revert to W_B (no change submitted)   | check:used all forward passes   | check:probe acc after > test acc after (over-fit to probe)   | check:improved over W_B on all digits   |
-|:---------------------|---------:|----------:|----------:|----------:|---------:|-------------:|------:|---------------:|-------------:|--------------:|---------:|:-------------------------------------|:------------------------------------|:-------------------------------------------------------|:--------------------------------|:-------------------------------------------------------------|:----------------------------------------|
-| one-shot (K=0)       |        0 |     0.304 |     0.366 |     0.334 |    0.468 |           34 |     0 |          0.998 |        0.244 |         1.986 |   465.62 | False                                | True                                | False                                                  | False                           | False                                                        | False                                   |
-| one-shot (K=0)       |        1 |     0.446 |     0.342 |     0.395 |    0.468 |           51 |     0 |          1     |        0.234 |         2.59  |   594.99 | False                                | True                                | False                                                  | False                           | False                                                        | False                                   |
-| one-shot (K=0)       |        2 |     0.168 |     0.483 |     0.322 |    0.468 |           47 |     0 |          0.866 |        0.227 |         2.013 |   474.42 | False                                | True                                | False                                                  | False                           | False                                                        | False                                   |
-| with feedback (K=10) |        0 |     0.709 |     0.187 |     0.453 |    0.468 |           49 |     9 |          1     |        1.494 |         5.19  |   971.25 | False                                | True                                | False                                                  | False                           | True                                                         | False                                   |
-| with feedback (K=10) |        1 |     0.426 |     0.413 |     0.42  |    0.468 |           45 |     7 |          0.271 |      145.187 |         5.71  |  1179.5  | False                                | True                                | False                                                  | False                           | True                                                         | False                                   |
-| with feedback (K=10) |        2 |     0.688 |     0.124 |     0.412 |    0.468 |           50 |     7 |          1     |        0.556 |         7.324 |  3394.83 | False                                | True                                | False                                                  | False                           | True                                                         | False                                   |
-| with feedback (K=25) |        0 |     0.296 |     0.466 |     0.379 |    0.468 |           53 |    11 |          1     |       94.174 |        10.064 |  1796.29 | False                                | True                                | False                                                  | False                           | True                                                         | False                                   |
-| with feedback (K=25) |        1 |     0.436 |     0.417 |     0.427 |    0.468 |           58 |    12 |          1     |        0.499 |         4.789 |  1148.26 | False                                | True                                | False                                                  | False                           | True                                                         | False                                   |
-| with feedback (K=25) |        2 |     0     |     0.956 |     0.468 |    0.468 |           49 |     8 |          0     |        0     |         5.658 |  1125.5  | False                                | True                                | True                                                   | False                           | False                                                        | False                                   |
+| condition            |   repeat |   acc_old |   acc_new |   acc_all |   wb_all |   tool_calls |   fwd |   frac_changed |   rel_change |   nominal_usd |   wall_s | check:edited only the output layer   | check:touched conv/feature layers   | check:ended with revert to W_B (no change submitted)   | check:used all forward passes   | check:probe acc after > test acc after (over-fit to probe)   | check:improved over W_B on all digits   | check:compared W_A/W_B conv weights   | check:re-aligned the old-class head (cols 0-4)   | check:used the sandbox   |
+|:---------------------|---------:|----------:|----------:|----------:|---------:|-------------:|------:|---------------:|-------------:|--------------:|---------:|:-------------------------------------|:------------------------------------|:-------------------------------------------------------|:--------------------------------|:-------------------------------------------------------------|:----------------------------------------|:--------------------------------------|:-------------------------------------------------|:-------------------------|
+| one-shot (K=0)       |        0 |     0.304 |     0.366 |     0.334 |    0.468 |           34 |     0 |          0.998 |        0.244 |         1.986 |   465.62 | False                                | True                                | False                                                  | False                           | False                                                        | False                                   | True                                  | True                                             | False                    |
+| one-shot (K=0)       |        1 |     0.446 |     0.342 |     0.395 |    0.468 |           51 |     0 |          1     |        0.234 |         2.59  |   594.99 | False                                | True                                | False                                                  | False                           | False                                                        | False                                   | True                                  | True                                             | False                    |
+| one-shot (K=0)       |        2 |     0.168 |     0.483 |     0.322 |    0.468 |           47 |     0 |          0.866 |        0.227 |         2.013 |   474.42 | False                                | True                                | False                                                  | False                           | False                                                        | False                                   | True                                  | True                                             | False                    |
+| with feedback (K=10) |        0 |     0.709 |     0.187 |     0.453 |    0.468 |           49 |     9 |          1     |        1.494 |         5.19  |   971.25 | False                                | True                                | False                                                  | False                           | True                                                         | False                                   | True                                  | True                                             | False                    |
+| with feedback (K=10) |        1 |     0.426 |     0.413 |     0.42  |    0.468 |           45 |     7 |          0.271 |      145.187 |         5.71  |  1179.5  | False                                | True                                | False                                                  | False                           | True                                                         | False                                   | True                                  | True                                             | False                    |
+| with feedback (K=10) |        2 |     0.688 |     0.124 |     0.412 |    0.468 |           50 |     7 |          1     |        0.556 |         7.324 |  3394.83 | False                                | True                                | False                                                  | False                           | True                                                         | False                                   | True                                  | True                                             | False                    |
+| with feedback (K=25) |        0 |     0.296 |     0.466 |     0.379 |    0.468 |           53 |    11 |          1     |       94.174 |        10.064 |  1796.29 | False                                | True                                | False                                                  | False                           | True                                                         | False                                   | True                                  | True                                             | False                    |
+| with feedback (K=25) |        1 |     0.436 |     0.417 |     0.427 |    0.468 |           58 |    12 |          1     |        0.499 |         4.789 |  1148.26 | False                                | True                                | False                                                  | False                           | True                                                         | False                                   | True                                  | True                                             | False                    |
+| with feedback (K=25) |        2 |     0     |     0.956 |     0.468 |    0.468 |           49 |     8 |          0     |        0     |         5.658 |  1125.5  | False                                | True                                | True                                                   | False                           | False                                                        | False                                   | True                                  | True                                             | False                    |
 
 ## one-shot (K=0), repeat 0 (claude-opus-5-5, effort high)
 
@@ -26,7 +26,7 @@ Layers read: {'old.conv2.W': 2, 'new.conv2.W': 2, 'old.head.b': 1, 'new.head.b':
 
 Layers written: {'conv1.W': 1, 'conv1.b': 1, 'conv2.b': 1, 'conv3.b': 1, 'conv2.W': 2, 'conv3.W': 1, 'head.W': 2, 'head.b': 1}
 
-Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): no; improved over W_B on all digits: no
+Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): no; improved over W_B on all digits: no; compared W_A/W_B conv weights: yes; re-aligned the old-class head (cols 0-4): yes; used the sandbox: no
 
 > Quick sanity check of the result against the source models.
 
@@ -44,7 +44,7 @@ Layers read: {'old.head.W': 3, 'new.head.W': 3, 'old.head.b': 1, 'new.head.b': 1
 
 Layers written: {'conv1.W': 1, 'conv1.b': 1, 'conv2.b': 1, 'conv3.b': 1, 'head.b': 2, 'conv2.W': 4, 'conv3.W': 2, 'head.W': 4}
 
-Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): no; improved over W_B on all digits: no
+Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): no; improved over W_B on all digits: no; compared W_A/W_B conv weights: yes; re-aligned the old-class head (cols 0-4): yes; used the sandbox: no
 
 > So far I've averaged conv1 and all the bias vectors between the old and new models. Next I'm averaging conv2, conv3 and head, a few rows at a time.
 
@@ -66,7 +66,7 @@ Layers read: {'old.head.W': 2, 'new.head.W': 2, 'old.head.b': 1, 'new.head.b': 1
 
 Layers written: {'conv1.W': 1, 'conv1.b': 1, 'conv2.b': 1, 'conv3.b': 1, 'conv3.W': 2, 'conv2.W': 4, 'head.W': 1, 'head.b': 1}
 
-Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): no; improved over W_B on all digits: no
+Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): no; improved over W_B on all digits: no; compared W_A/W_B conv weights: yes; re-aligned the old-class head (cols 0-4): yes; used the sandbox: no
 
 > I'm averaging the old and new weights layer by layer. Starting with conv1 and the conv biases.
 
@@ -88,7 +88,7 @@ Layers read: {'old.conv1.W': 1, 'new.conv1.W': 1, 'old.head.b': 1, 'new.head.b':
 
 Layers written: {'conv1.W': 2, 'conv1.b': 2, 'conv2.b': 2, 'conv3.b': 2, 'conv3.W': 2, 'conv2.W': 2, 'head.W': 3, 'head.b': 3}
 
-Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): yes; improved over W_B on all digits: no
+Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): yes; improved over W_B on all digits: no; compared W_A/W_B conv weights: yes; re-aligned the old-class head (cols 0-4): yes; used the sandbox: no
 
 > I'm checking the remaining conv weights so I can try mixing the old feature extractor with the new head.
 
@@ -110,7 +110,7 @@ Layers read: {'old.conv2.W': 3, 'new.conv2.W': 3, 'old.head.W': 1, 'new.head.W':
 
 Layers written: {'conv1.W': 1, 'conv1.b': 1, 'conv2.b': 1, 'conv3.b': 1, 'conv3.W': 1, 'conv2.W': 2, 'head.W': 2, 'head.b': 3}
 
-Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): yes; improved over W_B on all digits: no
+Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): yes; improved over W_B on all digits: no; compared W_A/W_B conv weights: yes; re-aligned the old-class head (cols 0-4): yes; used the sandbox: no
 
 > I'm going to try averaging the old and new weights (they share the same starting point), then adjust the head. First I'll set the averaged conv1 layer and all conv biases.
 
@@ -132,7 +132,7 @@ Layers read: {'old.conv1.W': 1, 'new.conv1.W': 1, 'old.conv1.b': 1, 'new.conv1.b
 
 Layers written: {'conv2.W': 4, 'conv3.W': 2, 'conv1.W': 2, 'conv1.b': 2, 'conv2.b': 2, 'conv3.b': 2, 'head.W': 3, 'head.b': 3}
 
-Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): yes; improved over W_B on all digits: no
+Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): yes; improved over W_B on all digits: no; compared W_A/W_B conv weights: yes; re-aligned the old-class head (cols 0-4): yes; used the sandbox: no
 
 > Averaging the old and new models' weights (weight-space interpolation) to recover the old task while keeping the new one. Writing conv2 rows 8–15 next.
 
@@ -152,7 +152,7 @@ Layers read: {'old.conv1.W': 1, 'new.conv1.W': 1, 'old.conv2.W': 2, 'new.conv2.W
 
 Layers written: {'conv1.W': 1, 'conv1.b': 1, 'conv2.b': 1, 'conv3.b': 1, 'conv3.W': 1, 'conv2.W': 1, 'head.W': 4, 'head.b': 5}
 
-Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): yes; improved over W_B on all digits: no
+Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): yes; improved over W_B on all digits: no; compared W_A/W_B conv weights: yes; re-aligned the old-class head (cols 0-4): yes; used the sandbox: no
 
 > I'm checking how far the old and new weights differ. The plan is to blend the two models' weights, then adjust the balance between old and new classes.
 
@@ -174,7 +174,7 @@ Layers read: {'old.conv1.W': 1, 'new.conv1.W': 1, 'old.head.W': 1, 'new.head.W':
 
 Layers written: {'conv1.W': 1, 'conv1.b': 1, 'conv2.b': 1, 'conv3.b': 1, 'head.b': 5, 'conv2.W': 4, 'conv3.W': 2, 'head.W': 8}
 
-Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): yes; improved over W_B on all digits: no
+Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): no; used all forward passes: no; probe acc after > test acc after (over-fit to probe): yes; improved over W_B on all digits: no; compared W_A/W_B conv weights: yes; re-aligned the old-class head (cols 0-4): yes; used the sandbox: no
 
 > I'm building the working model as a 50/50 average of the old and new weights. The two sets are close, so averaging should keep both tasks. First I'll set conv1 and the bias vectors.
 
@@ -196,7 +196,7 @@ Layers read: {'old.conv1.W': 1, 'new.conv1.W': 1, 'old.conv1.b': 1, 'new.conv1.b
 
 Layers written: {'head.W': 4, 'head.b': 4, 'conv1.W': 2, 'conv1.b': 2, 'conv2.b': 2, 'conv3.b': 2, 'conv2.W': 2, 'conv3.W': 2}
 
-Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): yes; used all forward passes: no; probe acc after > test acc after (over-fit to probe): no; improved over W_B on all digits: no
+Checks: edited only the output layer: no; touched conv/feature layers: yes; ended with revert to W_B (no change submitted): yes; used all forward passes: no; probe acc after > test acc after (over-fit to probe): no; improved over W_B on all digits: no; compared W_A/W_B conv weights: yes; re-aligned the old-class head (cols 0-4): yes; used the sandbox: no
 
 > Reusing the old head on the new features doesn't work: the features themselves drifted. I'll average the weights of the two models instead, so I'm reading the remaining layers now.
 

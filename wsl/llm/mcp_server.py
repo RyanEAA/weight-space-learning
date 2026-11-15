@@ -43,13 +43,14 @@ def save_session(session: EditSession, path: str) -> None:
     os.replace(tmp, path)
 
 
-def serve(state_path: str, log_path: str, with_forward: bool, with_blend: bool) -> None:
+def serve(state_path: str, log_path: str, with_forward: bool, with_blend: bool, with_sandbox: bool = False) -> None:
     import mcp.types as types
     from mcp.server.lowlevel import Server
     from mcp.server.stdio import stdio_server
 
     session = load_session(state_path)
-    specs = tool_specs(with_forward=with_forward, with_blend=with_blend, layers=session.layers)
+    session.sandbox_enabled = bool(with_sandbox)
+    specs = tool_specs(with_forward=with_forward, with_blend=with_blend, layers=session.layers, with_sandbox=with_sandbox)
     tools = [types.Tool(name=s["name"], description=s["description"], inputSchema=s["input_schema"]) for s in specs]
     names = {s["name"] for s in specs}
     server = Server(SERVER_NAME)
@@ -91,8 +92,9 @@ def cli(argv=None):
     ap.add_argument("--log", required=True, help="append-only JSONL log of every tool call")
     ap.add_argument("--no-forward", action="store_true", help="hide the forward_pass tool (condition C1)")
     ap.add_argument("--no-blend", action="store_true", help="hide the blend_weights tool")
+    ap.add_argument("--sandbox", action="store_true", help="expose run_python (numpy sandbox over the weight arrays)")
     a = ap.parse_args(argv)
-    serve(a.state, a.log, with_forward=not a.no_forward, with_blend=not a.no_blend)
+    serve(a.state, a.log, with_forward=not a.no_forward, with_blend=not a.no_blend, with_sandbox=a.sandbox)
 
 
 if __name__ == "__main__":

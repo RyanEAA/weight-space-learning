@@ -15,6 +15,8 @@ Tools (see TOOL_SPECS for the exact schemas):
                    (convenience for merging; pure read/write, added to the spec'd API)
   forward_pass     run the model on probe ids; counts 1 against the budget K
   checkpoint       snapshot the working model; revert(checkpoint_id) restores it
+  run_python       (optional, ``sandbox_enabled``) numpy code over the weight arrays only, in an
+                   OS-level sandbox (wsl.llm.sandbox); edits to ``working`` are applied after validation
   submit           end the episode
 """
 from __future__ import annotations
@@ -46,7 +48,7 @@ class EditSession:
 
     def __init__(self, scenario: Scenario, t: int, working: Params, references: Dict[str, Params],
                  probe: ProbeSet, forward_budget: int, max_tool_calls: int,
-                 output_unit_names: Dict[int, str], notes: str = ""):
+                 output_unit_names: Dict[int, str], notes: str = "", sandbox_enabled: bool = False):
         self.scenario = scenario
         self.t = t
         self.models: Dict[str, Params] = {"working": copy_params(working)}
@@ -65,6 +67,8 @@ class EditSession:
         self.notes = notes
         self.layers = layer_names(working)
         self.forward_examples = 0          # raw number of probe examples pushed through the network
+        self.sandbox_enabled = bool(sandbox_enabled)
+        self.sandbox_runs: List[Dict[str, Any]] = []   # every run_python call: code, output, outcome
 
     # ---- helpers -------------------------------------------------------------
     @property
@@ -280,6 +284,28 @@ class EditSession:
         self.models["working"] = copy_params(self.checkpoints[cid])
         return {"ok": True, "reverted_to": cid}
 
+    def run_python(self, code: str) -> Dict[str, Any]:
+        if not self.sandbox_enabled:
+            raise ToolError("run_python is not available in this condition")
+        from .sandbox import apply_working, run_sandboxed
+        refs = {k: v for k, v in self.models.items() if k != "working"}
+        res = run_sandboxed(str(code), self.working, refs, self.checkpoints)
+        changed: List[str] = []
+        error = res["error"]
+        if not error and res["working_out"] is not None:
+            try:
+                changed = apply_working(self.working, res["working_out"])
+            except ValueError as e:
+                error = f"edit rejected: {e}"
+        rec = {"code": str(code), "ok": bool(res["ok"]) and not error, "output": res["output"],
+               "error": error, "changed_layers": changed, "os_sandbox": res["os_sandbox"]}
+        self.sandbox_runs.append(rec)
+        if error:
+            raise ToolError(error + (("\noutput:\n" + res["output"]) if res["output"] else ""))
+        return {"ok": bool(res["ok"]), "output": res["output"], "working_layers_changed": changed,
+                "note": "" if res["ok"] else "the code raised an exception (see output); 'working' was not changed"
+                if not changed else ""}
+
     def submit(self, reason: str = "") -> Dict[str, Any]:
         self.done = True
         self.submit_reason = reason
@@ -382,6 +408,9 @@ def build_tool_specs(layers: List[str]) -> List[Dict[str, Any]]:
        "description": "Restore the working model from a checkpoint.",
        "input_schema": {"type": "object", "properties": {"checkpoint_id": {"type": "integer"}},
                         "required": ["checkpoint_id"], "additionalProperties": False}},
+      {"name": "run_python",
+       "description": "Run Python (numpy only) in an isolated sandbox that contains ONLY the weight arrays: dicts `working` (editable), `old` and `new` (reference models, read-only copies) and `checkpoints` (list of dicts), each mapping layer name -> numpy array (conv kernels in their native 3-D shape). You may modify the arrays in `working` in place; after the call they are validated (same layers, same shapes, finite) and applied to the working model. The sandbox has no data, no probe set, no model code, no files and no network; forward passes exist only through forward_pass. print() output is returned (capped at 20000 characters). 30 s CPU limit per call. All code is logged.",
+       "input_schema": {"type": "object", "properties": {"code": {"type": "string"}}, "required": ["code"], "additionalProperties": False}},
       {"name": "submit",
        "description": "End the episode. The current working model is then evaluated. Give a one-paragraph reason describing what you changed and why.",
        "input_schema": {"type": "object", "properties": {"reason": {"type": "string"}},
@@ -389,10 +418,13 @@ def build_tool_specs(layers: List[str]) -> List[Dict[str, Any]]:
   ]
 
 
-def tool_specs(with_forward: bool, with_blend: bool = True, layers: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+def tool_specs(with_forward: bool, with_blend: bool = True, layers: Optional[List[str]] = None,
+               with_sandbox: bool = False) -> List[Dict[str, Any]]:
     specs = [dict(s) for s in build_tool_specs(layers or ["W1", "b1", "W2", "b2"])]
     if not with_forward:
         specs = [s for s in specs if s["name"] != "forward_pass"]
     if not with_blend:
         specs = [s for s in specs if s["name"] != "blend_weights"]
+    if not with_sandbox:
+        specs = [s for s in specs if s["name"] != "run_python"]
     return specs

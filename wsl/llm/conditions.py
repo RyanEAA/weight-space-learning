@@ -65,7 +65,8 @@ def _usage_and_check(resp, usage: Usage, caps: Caps, model: str, tool_calls: int
 def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                 references: Dict[str, Params], probe: ProbeSet, mode: str, client: BaseClient,
                 caps: Caps, forward_budget: int = 0, transcript_path: Optional[str] = None,
-                max_tokens: int = 32000, allow_blend: bool = True, repeat: int = 0) -> EpisodeResult:
+                max_tokens: int = 32000, allow_blend: bool = True, repeat: int = 0,
+                sandbox: bool = False) -> EpisodeResult:
     """``repeat`` tags a repeated attempt on identical inputs (it is written into the first
     user message so that the reply cache does not replay the earlier attempt)."""
     assert condition in CONDITIONS, condition
@@ -76,7 +77,8 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
     with_forward = condition == "C2" and forward_budget > 0
     session = EditSession(scenario, t, working, references, probe,
                           forward_budget=forward_budget if with_forward else 0,
-                          max_tool_calls=caps.max_tool_calls, output_unit_names=unit_names)
+                          max_tool_calls=caps.max_tool_calls, output_unit_names=unit_names,
+                          sandbox_enabled=sandbox and condition != "C0")
     if isinstance(client, MockClient):
         client.session_ref = session
     stats: Dict[str, Any] = {"condition": condition, "error": "", "submitted": False, "parse_ok": None,
@@ -100,12 +102,13 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                 result_params = parsed
                 stats["submitted"] = True
         else:
-            system = prompts.system_prompt(scenario, mode, with_forward)
+            system = prompts.system_prompt(scenario, mode, with_forward, with_sandbox=session.sandbox_enabled)
             user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
                                                         caps.max_tool_calls)
             if repeat:
                 user += f"\n\n(attempt {repeat})"
-            tools = tool_specs(with_forward=with_forward, with_blend=allow_blend, layers=session.layers)
+            tools = tool_specs(with_forward=with_forward, with_blend=allow_blend, layers=session.layers,
+                               with_sandbox=session.sandbox_enabled)
             stats.update(system_tokens_est=estimate_tokens(system), user_tokens_est=estimate_tokens(user),
                          tools_tokens_est=estimate_tokens(tools),
                          weights_tokens_est=estimate_tokens(prompts.weights_to_text(working)))
@@ -114,6 +117,10 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
             out = client.run_episode(system, user, session, with_forward, allow_blend, transcript=tr)
             session = out["session"]
             stats.update(out["stats"])
+            stats["sandbox_runs"] = len(session.sandbox_runs)
+            stats["sandbox_errors"] = sum(int(not r["ok"]) for r in session.sandbox_runs)
+            for r in session.sandbox_runs:
+                tr.write("sandbox_run", **r)
             stats["submitted"] = bool(session.done)
             stats["tool_calls"] = session.tool_calls
             stats["tool_errors"] = sum(int(e["error"]) for e in session.log)
@@ -149,8 +156,9 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                     result_params = parsed
                     stats["submitted"] = True
         else:
-            tools = tool_specs(with_forward=with_forward, with_blend=allow_blend, layers=session.layers)
-            system = prompts.system_prompt(scenario, mode, with_forward)
+            tools = tool_specs(with_forward=with_forward, with_blend=allow_blend, layers=session.layers,
+                               with_sandbox=session.sandbox_enabled)
+            system = prompts.system_prompt(scenario, mode, with_forward, with_sandbox=session.sandbox_enabled)
             user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
                                                         caps.max_tool_calls)
             if repeat:
@@ -202,6 +210,9 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
             stats["forward_passes"] = session.forward_used
             stats["forward_examples"] = session.forward_examples
             stats["submit_reason"] = session.submit_reason or ""
+            stats["sandbox_runs"] = len(session.sandbox_runs)
+            for r in session.sandbox_runs:
+                tr.write("sandbox_run", **r)
             result_params = copy_params(session.working)
     except BudgetExceeded as e:
         stats["error"] = f"budget: {e}"

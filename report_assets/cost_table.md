@@ -6,6 +6,7 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 |---|---|---|---|---|---|---|---|---|---|
 | joint | 5 | 9.8 | 431724 | 1295172 | 95816 | -- | -- | -- | -- |
 | HNET+ENT (approx. reimpl.) | 5 | 10.1 | 288000 | 864000 | 31964 | -- | -- | -- | -- |
+| linear-probe head (ORACLE: fit on the full training split) | 5 | 6.0 | 0 | 4800 | 9972 | -- | -- | -- | -- |
 | er | 5 | 9.0 | 401196 | 1203588 | 4000 | -- | -- | -- | -- |
 | agem | 5 | 9.4 | 402000 | 1206000 | 4000 | -- | -- | -- | -- |
 | bias_calib K=25 | 5 | 6.2 | 0 | 2500 | 9972 | -- | -- | -- | -- |

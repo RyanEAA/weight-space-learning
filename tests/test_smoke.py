@@ -227,3 +227,50 @@ def test_mlp2_forward_matches_torch():
     assert all(np.array_equal(p[k], from_torch(to_torch(p))[k]) for k in p)
     q = shuffle_hidden(p, 1)
     assert np.allclose(forward(p, x), forward(q, x), atol=1e-5)
+
+
+# ---------------------------------------------------------------------------
+# Python sandbox (numpy over the weight arrays only)
+# ---------------------------------------------------------------------------
+
+def test_sandbox_blocks_everything_but_numpy():
+    from wsl.llm.sandbox import apply_working, run_sandboxed
+
+    w = init_params(40, 16, 10, 0, arch="cnn1d"); old = init_params(40, 16, 10, 1, arch="cnn1d")
+    r = run_sandboxed("working['head.b'][:] = 0.5 * working['head.b'] + 0.5 * old['head.b']; print(len(checkpoints))",
+                      w, {"old": old}, [w], timeout_s=30, cpu_seconds=10)
+    assert r["ok"] and r["output"].strip() == "1"
+    w2 = {k: v.copy() for k, v in w.items()}
+    assert apply_working(w2, r["working_out"]) == ["head.b"]
+    assert np.allclose(w2["head.b"], 0.5 * w["head.b"] + 0.5 * old["head.b"])
+    for code in ("import os", "open('/etc/passwd')", "import socket", "import subprocess",
+                 "np.save('/tmp/x.npy', np.zeros(2))", "import sys; sys.exit(0)"):
+        r = run_sandboxed(code, w, {"old": old}, [], timeout_s=30, cpu_seconds=10)
+        assert not r["ok"] or r["error"], code
+    for code, msg in (("working['head.b'] = np.zeros(3)", "shape"), ("working['head.b'][0] = np.inf", "non-finite"),
+                      ("del working['head.b']", "exactly the layers")):
+        r = run_sandboxed(code, w, {"old": old}, [], timeout_s=30, cpu_seconds=10)
+        with pytest.raises(ValueError, match=msg):
+            apply_working({k: v.copy() for k, v in w.items()}, r["working_out"])
+    r = run_sandboxed("while True: pass", w, {"old": old}, [], timeout_s=30, cpu_seconds=2)
+    assert "CPU-time" in r["error"]
+
+
+def test_run_python_tool_hidden_unless_enabled():
+    from wsl.llm.tools import tool_specs
+
+    sc = toy_scenario(n_in=40)
+    p = init_params(40, 16, 6, 0, arch="cnn1d")
+    probe = ProbeSet(sc.tasks[1].x_train[:6], sc.tasks[1].y_train[:6], np.ones(6, int), np.ones(6, bool), np.arange(6))
+    s = EditSession(sc, 1, p, {"old": p, "new": p}, probe, forward_budget=0, max_tool_calls=50,
+                    output_unit_names={i: str(i) for i in range(6)})
+    text, err = s.dispatch("run_python", {"code": "print(1)"})
+    assert err and "not available" in text
+    assert "run_python" not in [t["name"] for t in tool_specs(True, True, layers=s.layers)]
+    s.sandbox_enabled = True
+    assert "run_python" in [t["name"] for t in tool_specs(True, True, layers=s.layers, with_sandbox=True)]
+    text, err = s.dispatch("run_python", {"code": "working['head.b'][:] = 1.0; print('done')"})
+    assert not err and json.loads(text)["working_layers_changed"] == ["head.b"] and np.all(s.working["head.b"] == 1.0)
+    assert len(s.sandbox_runs) == 1 and s.sandbox_runs[0]["code"].startswith("working")
+    text, err = s.dispatch("run_python", {"code": "working['head.b'] = np.zeros(2)"})
+    assert err and "shape" in text and np.all(s.working["head.b"] == 1.0)

@@ -26,7 +26,7 @@ Catastrophic forgetting of the old tasks is the main problem; losing the new tas
 
 Rules.
 - You can only act through the tools; the harness executes them. There is no gradient,
-  no optimiser, no code execution and no access to the test set.
+  no optimiser, no access to the test set, and no code execution outside the tools listed.
 - forward_pass evaluates on a fixed labelled probe set from the training split and each call
   consumes one unit of a fixed budget; it is refused once the budget is exhausted.{no_forward}
 - Work deliberately: inspect before you edit, use checkpoint/revert, and call submit when you
@@ -47,11 +47,13 @@ MODE_TEXT = {
 }
 
 
-def system_prompt(scenario: Scenario, mode: str, with_forward: bool) -> str:
-    return SYSTEM_AGENTIC.format(
-        scenario=scenario.description(), mode_text=MODE_TEXT[mode],
-        no_forward="" if with_forward else "\n- In this condition NO forward passes are available: "
-                                              "you must reason from the weights and the examples alone.")
+def system_prompt(scenario: Scenario, mode: str, with_forward: bool, with_sandbox: bool = False) -> str:
+    extra = "" if with_forward else ("\n- In this condition NO forward passes are available: "
+                                     "you must reason from the weights and the examples alone.")
+    if with_sandbox:
+        extra += ("\n- run_python gives you a numpy sandbox over the weight arrays (and nothing else); "
+                  "it is the only place code runs, and it cannot see data or run the network.")
+    return SYSTEM_AGENTIC.format(scenario=scenario.description(), mode_text=MODE_TEXT[mode], no_forward=extra)
 
 
 def format_examples(probe: ProbeSet, scenario: Scenario, decimals: int = 2, max_items: int = 100) -> str:

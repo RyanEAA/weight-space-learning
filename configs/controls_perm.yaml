@@ -1,5 +1,5 @@
 # Input-permutation control: a fixed secret permutation of the 40 MNIST-1D positions is applied
-# before training; the LLM (Opus, K=0/10/25) and its nearest baselines are rerun. A method that
+# before training; the LLM (Opus, K=10 only; 3 seeds) and its nearest baselines are rerun. A method that
 # truly reads the weights is unaffected; one that relies on prior knowledge of the signals is not.
 name: controls_perm
 base:
@@ -21,11 +21,8 @@ grids:
   - method: [bias_calib, cma_es]
     forward_budget: [10, 25]
   - method: [llm]
-    llm.condition: [C1]
-    forward_budget: [0]
-  - method: [llm]
     llm.condition: [C2]
-    forward_budget: [10, 25]
+    forward_budget: [10]
 seeds: {data: [0, 1, 2], model: [10, 11, 12]}
 budget: {max_dollars: 80}
 workers: 2

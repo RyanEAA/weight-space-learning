@@ -91,16 +91,9 @@ grids:
 - method:
   - llm
   llm.condition:
-  - C1
-  forward_budget:
-  - 0
-- method:
-  - llm
-  llm.condition:
   - C2
   forward_budget:
   - 10
-  - 25
 seeds:
   data:
   - 0
@@ -205,6 +198,7 @@ grids:
   - imprint
   - weight_align
   - probe_head
+  - probe_head_oracle
 - method:
   - bias_calib
   - random_search

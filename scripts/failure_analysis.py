@@ -64,6 +64,9 @@ def analyse_episode(path, row):
     calls, layers_read, layers_written, texts, errors = [], {}, {}, [], 0
     fwd_calls = 0
     submit_reason = ""
+    sandbox_codes = []
+    conv_compared = False          # read conv weights of BOTH old and new (or sandbox code touching both)
+    old_head_realigned = False     # wrote the old-class columns/biases of the head (cols 0-4)
     for line in open(path):
         e = json.loads(line)
         if e["kind"] == "server_tool_log" or e["kind"] == "tool_call":
@@ -78,6 +81,22 @@ def analyse_episode(path, row):
                 layers_written[inp["layer"]] = layers_written.get(inp["layer"], 0) + 1
             if name == "forward_pass":
                 fwd_calls += 1
+            if name == "run_python":
+                sandbox_codes.append(str(inp.get("code", "")))
+                c = str(inp.get("code", ""))
+                if "old[" in c and ("conv" in c) and ("new[" in c or "working[" in c):
+                    conv_compared = True
+                if "head" in c and ("working[" in c) and any(x in c for x in (":5]", ":, :5", "0:5", "[:, c]", "for c in")):
+                    old_head_realigned = True
+            if name in ("set_weights", "add_low_rank", "blend_weights") and inp.get("layer") in ("head.W", "head.b", "W2", "b2"):
+                cs, ce = inp.get("col_start"), inp.get("col_end")
+                rs, re_ = inp.get("row_start"), inp.get("row_end")
+                if inp["layer"] in ("head.W", "W2"):
+                    if cs is None or int(cs) < 5:
+                        old_head_realigned = True
+                else:
+                    if rs is None or int(rs) < 5:
+                        old_head_realigned = True
         elif e["kind"] == "cli_event" and e["event"].get("type") == "assistant":
             for b in e["event"]["message"]["content"]:
                 if b.get("type") == "text" and len(b["text"].strip()) > 40:
@@ -88,6 +107,9 @@ def analyse_episode(path, row):
                     texts.append(b["text"].strip())
         elif e["kind"] == "episode_end":
             submit_reason = e["stats"].get("submit_reason", "")
+    conv_read = {k.split(".", 1)[1] for k in layers_read if "conv" in k}
+    if any(k.startswith("old.conv") for k in layers_read) and any(k.startswith(("new.conv", "working.conv")) for k in layers_read):
+        conv_compared = True
     head_only = bool(layers_written) and all(k.startswith("head") or k in ("W2", "b2") for k in layers_written)
     reverted_to_start = calls and calls[-2:-1] == ["revert"] and row.get("mean_frac_changed", 1) < 1e-6
     checks = {
@@ -97,9 +119,13 @@ def analyse_episode(path, row):
         "used all forward passes": (row.get("forward_budget", 0) > 0 and row.get("sum_forward_passes", 0) >= row.get("forward_budget", 0)),
         "probe acc after > test acc after (over-fit to probe)": (row.get("mean_probe_acc_after", 0) - row.get("acc_all", 0)) > 0.1,
         "improved over W_B on all digits": row.get("acc_all", 0) > wb_accuracy(row)[2],
+        "compared W_A/W_B conv weights": conv_compared,
+        "re-aligned the old-class head (cols 0-4)": old_head_realigned,
+        "used the sandbox": bool(sandbox_codes),
     }
     return {"calls": calls, "phases": collapse(calls), "layers_read": layers_read, "layers_written": layers_written,
-            "errors": errors, "texts": texts, "submit_reason": submit_reason, "checks": checks, "fwd_calls": fwd_calls}
+            "errors": errors, "texts": texts, "submit_reason": submit_reason, "checks": checks, "fwd_calls": fwd_calls,
+            "sandbox_codes": sandbox_codes}
 
 
 def main():
@@ -142,6 +168,8 @@ def main():
             for q in a["texts"][:4]:
                 md.append("> " + textwrap.shorten(q.replace("\n", " "), 700))
                 md.append("")
+            for i, c in enumerate(a["sandbox_codes"][:6]):
+                md += [f"Sandbox call {i + 1}:", "", "```python", c.strip()[:1200], "```", ""]
             if a["submit_reason"]:
                 md += [f"Submit reason: {textwrap.shorten(a['submit_reason'], 900)}", ""]
     os.makedirs("report_assets", exist_ok=True)

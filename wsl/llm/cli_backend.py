@@ -113,6 +113,8 @@ class ClaudeCliClient(BaseClient):
                     args.append("--no-forward")
                 if not with_blend:
                     args.append("--no-blend")
+                if getattr(session, "sandbox_enabled", False):
+                    args.append("--sandbox")
                 cfg = {"mcpServers": {SERVER_NAME: {"type": "stdio", "command": self.python, "args": args,
                                                     "env": {"PYTHONPATH": REPO_ROOT}}}}
                 mcp_cfg = os.path.join(tmp, "mcp.json")

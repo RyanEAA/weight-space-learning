@@ -27,6 +27,8 @@ and returns edited parameters. Nothing here computes a gradient.
                   features are kept). Information-matched to the LLM (probe set + weights) but
                   it does FIT a head, which the harness forbids the LLM; reported as the
                   data-driven head-only ceiling, not as a competitor.
+  probe_head_oracle : the same ridge head fitted on the FULL training split of all tasks
+                  (uses old-task data the LLM never sees) -> ORACLE upper bound for head-only repair.
   bias_calib    : probe-calibrated correction of the new-class logits, logit' = a*logit + c,
                   folded into the output layer; (a, c) chosen on the probe set with exactly
                   ``budget`` forward passes (one per candidate pair). budget 0 -> unchanged.
@@ -241,6 +243,24 @@ def probe_head(ctx: EditContext, l2: float = 1.0) -> Params:
     return p
 
 
+def probe_head_oracle(ctx: EditContext, l2: float = 1e-3) -> Params:
+    """ORACLE: ridge head on the penultimate features of ``start`` fitted on the full training
+    split of every task seen so far (old-task training data included). Upper bound for any
+    head-only repair of W_B; reported as oracle, never as a competitor."""
+    p = copy_params(ctx.start)
+    Wk, bk = head_names(p)
+    tasks = ctx.scenario.tasks[: ctx.t + 1]
+    x = np.concatenate([tk.x_train for tk in tasks]); y = np.concatenate([tk.y_train for tk in tasks])
+    _, h = forward(p, x, return_hidden=True)
+    X = np.hstack([h, np.ones((len(h), 1))]).astype(np.float64)
+    Y = np.eye(p[bk].shape[0])[y]
+    W = np.linalg.solve(X.T @ X + l2 * np.eye(X.shape[1]), X.T @ Y)
+    p[Wk] = W[:-1].astype(np.float32)
+    p[bk] = W[-1].astype(np.float32)
+    ctx.extra["forward_examples_used"] = len(x)
+    return p
+
+
 def bias_calib(ctx: EditContext) -> Params:
     """Probe-calibrated new-class logit correction, logit_new' = a * logit_new + c.
 
@@ -296,4 +316,5 @@ METHODS = {
     "weight_align": weight_align,
     "bias_calib": bias_calib,
     "probe_head": probe_head,
+    "probe_head_oracle": probe_head_oracle,
 }
