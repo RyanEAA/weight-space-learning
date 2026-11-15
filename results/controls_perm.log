@@ -1,0 +1,9 @@
+30 runs in sweep 'controls_perm', 0 already done, 30 to run -> results/controls_perm/runs.csv
+[1/27] naive_ws_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds0-ms10  ACC=0.382 BWT=-0.663  all=0.374  
+[2/27] naive_ws_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds1-ms11  ACC=0.367 BWT=-0.695  all=0.377  
+[3/27] naive_ws_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds2-ms12  ACC=0.374 BWT=-0.684  all=0.369  
+[4/27] average_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds0-ms10  ACC=0.321 BWT=-0.147  all=0.325  
+[5/27] average_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds1-ms11  ACC=0.294 BWT=-0.154  all=0.287  
+[6/27] average_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds2-ms12  ACC=0.329 BWT=-0.062  all=0.333  
+[7/27] interp_probe_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds0-ms10  ACC=0.382 BWT=-0.663  all=0.374  
+[8/27] interp_probe_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ip_ds1-ms11  ACC=0.360 BWT=-0.695  all=0.370  

@@ -1,3 +1,12 @@
 9 runs in sweep 'main_llm', 0 already done, 9 to run -> results/main_llm/runs.csv
 [LLM 1/9] llm-C1-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ds0-ms10  ACC=0.345 BWT=-0.327  all=0.347 cost=$2.002 (sweep spent $2.00)  
 [LLM 2/9] llm-C1-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ds1-ms11  ACC=0.401 BWT=-0.257  all=0.393 cost=$2.336 (sweep spent $4.34)  
+[LLM 3/9] llm-C1-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ds2-ms12  ACC=0.418 BWT=-0.179  all=0.422 cost=$2.044 (sweep spent $6.38)  
+[LLM 4/9] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ds0-ms10  ACC=0.335 BWT=-0.533  all=0.334 cost=$8.521 (sweep spent $14.90)  
+[LLM 5/9] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ds1-ms11  ACC=0.551 BWT=-0.050  all=0.542 cost=$4.567 (sweep spent $19.47)  
+[LLM 6/9] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_ds2-ms12  ACC=0.391 BWT=-0.572  all=0.391 cost=$7.248 (sweep spent $26.72)  
+[LLM 7/9] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ds0-ms10  ACC=0.448 BWT=-0.355  all=0.448 cost=$4.162 (sweep spent $30.88)  
+[LLM 8/9] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ds1-ms11  ACC=0.417 BWT=-0.461  all=0.415 cost=$7.434 (sweep spent $38.32)  
+[LLM 9/9] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ds2-ms12  ACC=0.502 BWT=-0.490  all=0.501 cost=$5.594 (sweep spent $43.91)  
+
+done in 9023.3s; results in results/main_llm/runs.csv
