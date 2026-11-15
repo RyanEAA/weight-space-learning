@@ -1,0 +1,20 @@
+# Gate 4 baselines (no LLM): task-B training with check-ins at gradient steps 0, 10, 38 (end of
+# epoch 1). Mask baselines freeze n weights from step 0 (n = 10 / 30 / 50 % of the 2,986 weights;
+# after the LLM pilot they are rerun with the LLM's protected count via n_protect). 5 seeds.
+name: loop_baselines
+base:
+  experiment: loop
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad: {epochs: 60, lr: 0.002, batch_size: 64, ewc_lambda: 100.0}
+  loop: {checkins: [0, 10, 38], forward_budget: 10, probe_per_class: 10, probe_old: false}
+grids:
+  - loop.method: [naive, ewc, er, cma_es]
+  - loop.method: [random_mask, magnitude_mask, fisher_mask]
+    loop.n_protect: [300, 900, 1500]
+seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
+workers: 4

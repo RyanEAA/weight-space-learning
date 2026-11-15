@@ -40,6 +40,9 @@ MODE_TEXT = {
              "parameters after plain fine-tuning on the new task; accurate on it, has largely forgotten "
              "the old tasks). The 'working' model starts as a copy of 'new'. Combine, repair or rewrite "
              "it as you see fit.",
+    "loop": "You are given the 'old' reference model (the parameters before any training on the new task) "
+            "and the 'working' model, which is the network as it stands right now, part-way through training on "
+            "the new task. Edit it and/or set a protection map for the training that follows (see below).",
     "extend": "You are given the 'old' reference model (the parameters before the new task). The "
               "'working' model starts as a copy of 'old'; it has never seen the new task. Using the "
               "labelled examples of the new task given below, edit the working model so that it also "
@@ -97,10 +100,11 @@ def initial_user_message_agentic(scenario: Scenario, t: int, probe: ProbeSet, mo
     task = scenario.tasks[t]
     old = ", ".join(f"task {tk.id} = {tk.name} (output units {tk.active_outputs})" for tk in scenario.tasks[:t])
     return (
-        f"New task being added: task {t} = {task.name}, output units {task.active_outputs}.\n"
+        f"New task being {'trained' if mode == 'loop' else 'added'}: task {t} = {task.name}, output units {task.active_outputs}.\n"
         f"Old tasks: {old}.\n"
         f"Budgets for this episode: {forward_budget} forward passes, {max_tool_calls} tool calls.\n\n"
         f"Labelled examples of the new task (also part of the probe set):\n{format_examples(probe, scenario)}\n\n"
+        if mode != "loop" else "The probe set is listed by describe_model.\n\n"
         "Start by calling describe_model, then inspect the weights and edit the working model. "
         "Call submit when you are done."
     )

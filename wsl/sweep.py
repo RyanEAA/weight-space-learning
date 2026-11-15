@@ -155,8 +155,12 @@ def main(argv=None):
             print("  ", make_run_id(c))
         return
 
-    llm_runs = [c for c in todo if method_family(c["method"]) == "llm"]
-    other = [c for c in todo if method_family(c["method"]) != "llm"]
+    def _is_llm(c):
+        m = merge_cfg(c)
+        return (m.get("experiment") == "loop" and m["loop"]["method"] == "llm") or \
+               (m.get("experiment") != "loop" and method_family(m["method"]) == "llm")
+    llm_runs = [c for c in todo if _is_llm(c)]
+    other = [c for c in todo if not _is_llm(c)]
     rows: Dict[str, Dict[str, Any]] = {}
     t0 = time.time()
 

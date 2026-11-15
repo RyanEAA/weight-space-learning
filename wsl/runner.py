@@ -58,6 +58,9 @@ DEFAULTS: Dict[str, Any] = {
     "repeat": 0,                      # repeated attempt on identical inputs (LLM variance)
     "llm": {"condition": "C2", "backend": "api", "model": "claude-opus-5-5", "effort": "medium",
             "max_tokens": 32000, "allow_blend": True, "sandbox": False, "caps": {}, "cli": {}},
+    "experiment": "merge",            # merge | loop  (loop = wsl.loop, 'LLM in the loop')
+    "loop": {"method": "naive", "checkins": [0, 10, 38], "forward_budget": 10, "probe_per_class": 10,
+             "probe_old": False, "n_protect": 0},
     "reference": {},                  # random_edit: overrides locating the reference llm run
     "out_dir": "results/default",
     "save_deltas": True,
@@ -77,7 +80,7 @@ def merge_cfg(cfg: Dict[str, Any]) -> Dict[str, Any]:
         out["forward_budget"] = 0
     if method_family(out["method"]) == "ws" and out["method"] not in ("random_edit", "interp_probe", "bias_calib", "probe_head"):
         out["forward_budget"] = 0
-    if out["method"] != "llm":
+    if out["method"] != "llm" and not (out.get("experiment") == "loop" and out["loop"].get("method") == "llm"):
         out["repeat"] = 0
     return out
 
@@ -96,6 +99,22 @@ def method_family(method: str) -> str:
 
 def make_run_id(cfg: Dict[str, Any]) -> str:
     cfg = merge_cfg(cfg)
+    if cfg.get("experiment") == "loop":
+        lp = cfg["loop"]
+        m = lp["method"]
+        if m == "llm":
+            m = f"llm-{cfg['llm']['model']}-{cfg['llm']['effort']}" + ("-sb" if cfg["llm"].get("sandbox") else "")
+        if lp.get("n_protect"):
+            m += f"-n{lp['n_protect']}"
+        parts = [f"loop-{m}", f"{cfg['dataset']}-{cfg['il_type']}-T{cfg['n_tasks']}-{cfg['arch']}-w{cfg['width']}",
+                 "ck" + "-".join(str(c) for c in lp["checkins"]) + f"-K{lp['forward_budget']}-p{lp['probe_per_class']}"
+                 + ("-pold" if lp.get("probe_old") else "")]
+        if cfg["input_perm_control"]:
+            parts.append("ip")
+        parts.append(f"ds{cfg['data_seed']}-ms{cfg['model_seed']}")
+        if cfg.get("repeat"):
+            parts.append(f"r{cfg['repeat']}")
+        return "_".join(parts)
     fam = method_family(cfg["method"])
     parts = [cfg["method"]]
     if fam == "llm":
@@ -169,6 +188,11 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
     """Run one configuration. ``client`` is required for method == 'llm' unless the backend
     can be built from the config. Returns the CSV row as a dict."""
     cfg = merge_cfg(cfg_in)
+    if cfg.get("experiment") == "loop":
+        from .loop import run_loop
+        if cfg["loop"]["method"] == "llm" and client is None:
+            client = make_client(cfg, ledger=ledger, dry_run=dry_run)
+        return run_loop(cfg, client=client, ledger=ledger)
     run_id = make_run_id(cfg)
     t_start = time.time()
     sc = make_scenario(cfg["dataset"], cfg["il_type"], cfg["data_seed"], cfg["n_tasks"],

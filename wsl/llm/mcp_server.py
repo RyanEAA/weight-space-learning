@@ -51,6 +51,8 @@ def serve(state_path: str, log_path: str, with_forward: bool, with_blend: bool, 
     session = load_session(state_path)
     session.sandbox_enabled = bool(with_sandbox)
     specs = tool_specs(with_forward=with_forward, with_blend=with_blend, layers=session.layers, with_sandbox=with_sandbox)
+    if hasattr(session, "extra_tool_specs"):
+        specs = specs + session.extra_tool_specs()
     tools = [types.Tool(name=s["name"], description=s["description"], inputSchema=s["input_schema"]) for s in specs]
     names = {s["name"] for s in specs}
     server = Server(SERVER_NAME)

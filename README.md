@@ -196,6 +196,28 @@ records) and shown in `report_assets/failure_analysis.md`. The isolation check w
 exposed is in `report_assets/isolation_check_sandbox.md` (adversarial code run both by the model
 and directly by the script).
 
+## "LLM in the loop" (Gate 4): pre-registered rule (written 2026-11-14, before the pilot)
+
+Setting (`wsl/loop.py`, `configs/loop_*.yaml`): start from W_A and train on digits 5-9 exactly
+as in Merge (Adam, lr 2e-3, batch 64, 60 epochs = 2,280 steps). Training pauses at three
+check-ins, at gradient steps **0** (before task B starts), **10**, and **38** (end of epoch 1).
+At each check-in the controller may edit the current weights and set a **protection map**: one
+scale in [0, 1] per weight that multiplies every later optimiser update of that weight
+(0 = frozen); the map stays in force until a later check-in changes it. The LLM controller gets
+W_A, the current weights, the earlier check-in checkpoints, the sandbox, and K = 10 forward
+passes per check-in on a probe set of **new digits only** (10 per class); the labelled variant
+`probe_old` adds 10 old digits per class, in which case ER gets the same examples.
+
+Baselines at the same check-ins: naive; EWC acting from step 0; ER with the matched examples;
+random, magnitude (|W_A|) and Fisher (task-A EWC importance) masks that freeze the same number
+of weights as the LLM protected, from step 0; CMA-ES editing at every check-in with the same
+forward budget. Metrics: the forgetting curve with check-ins marked, final old / new / all-digit
+accuracy, number and layers of protected and edited weights, cost per check-in.
+
+**Rule.** Scale to 3 seeds (plus one Sonnet run) only if the LLM beats **both** EWC **and** the
+Fisher mask (matched protected count) on final all-digit accuracy by **at least 5 points**
+(mean over the pilot's 3 repeats, same seed). Otherwise: failure analysis as for Merge.
+
 ## Pre-registered decision rule (written before any LLM result; 2026-11-13)
 
 The pilot is Opus 5.5 on the MNIST-1D Merge setting (one data/model seed, one-shot K = 0 and

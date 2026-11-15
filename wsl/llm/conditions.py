@@ -31,6 +31,7 @@ CONDITIONS = ("C0", "C1", "C2")
 class EpisodeResult:
     params: Params
     stats: Dict[str, Any] = field(default_factory=dict)
+    session: Any = None
 
 
 class Transcript:
@@ -66,7 +67,7 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                 references: Dict[str, Params], probe: ProbeSet, mode: str, client: BaseClient,
                 caps: Caps, forward_budget: int = 0, transcript_path: Optional[str] = None,
                 max_tokens: int = 32000, allow_blend: bool = True, repeat: int = 0,
-                sandbox: bool = False) -> EpisodeResult:
+                sandbox: bool = False, session: Optional[EditSession] = None) -> EpisodeResult:
     """``repeat`` tags a repeated attempt on identical inputs (it is written into the first
     user message so that the reply cache does not replay the earlier attempt)."""
     assert condition in CONDITIONS, condition
@@ -75,10 +76,13 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
     tr = Transcript(transcript_path)
     unit_names = prompts.output_unit_names(scenario, t)
     with_forward = condition == "C2" and forward_budget > 0
-    session = EditSession(scenario, t, working, references, probe,
-                          forward_budget=forward_budget if with_forward else 0,
-                          max_tool_calls=caps.max_tool_calls, output_unit_names=unit_names,
-                          sandbox_enabled=sandbox and condition != "C0")
+    if session is None:
+        session = EditSession(scenario, t, working, references, probe,
+                              forward_budget=forward_budget if with_forward else 0,
+                              max_tool_calls=caps.max_tool_calls, output_unit_names=unit_names,
+                              sandbox_enabled=sandbox and condition != "C0")
+    extra_specs = session.extra_tool_specs() if hasattr(session, "extra_tool_specs") else []
+    extra_text = session.extra_user_text() if hasattr(session, "extra_user_text") else ""
     if isinstance(client, MockClient):
         client.session_ref = session
     stats: Dict[str, Any] = {"condition": condition, "error": "", "submitted": False, "parse_ok": None,
@@ -105,10 +109,11 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
             system = prompts.system_prompt(scenario, mode, with_forward, with_sandbox=session.sandbox_enabled)
             user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
                                                         caps.max_tool_calls)
+            user += extra_text
             if repeat:
                 user += f"\n\n(attempt {repeat})"
             tools = tool_specs(with_forward=with_forward, with_blend=allow_blend, layers=session.layers,
-                               with_sandbox=session.sandbox_enabled)
+                               with_sandbox=session.sandbox_enabled) + extra_specs
             stats.update(system_tokens_est=estimate_tokens(system), user_tokens_est=estimate_tokens(user),
                          tools_tokens_est=estimate_tokens(tools),
                          weights_tokens_est=estimate_tokens(prompts.weights_to_text(working)))
@@ -132,7 +137,7 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
         stats.update(edit_stats(working, result_params))
         tr.write("episode_end", stats=stats)
         tr.close()
-        return EpisodeResult(result_params, stats)
+        return EpisodeResult(result_params, stats, session)
 
     try:
         if condition == "C0":
@@ -157,10 +162,10 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                     stats["submitted"] = True
         else:
             tools = tool_specs(with_forward=with_forward, with_blend=allow_blend, layers=session.layers,
-                               with_sandbox=session.sandbox_enabled)
+                               with_sandbox=session.sandbox_enabled) + extra_specs
             system = prompts.system_prompt(scenario, mode, with_forward, with_sandbox=session.sandbox_enabled)
             user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
-                                                        caps.max_tool_calls)
+                                                        caps.max_tool_calls) + extra_text
             if repeat:
                 user += f"\n\n(attempt {repeat})"
             messages: List[Dict[str, Any]] = [{"role": "user", "content": [{"type": "text", "text": user}]}]
@@ -232,4 +237,4 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
     stats.update(edit_stats(working, result_params))
     tr.write("episode_end", stats=stats)
     tr.close()
-    return EpisodeResult(result_params, stats)
+    return EpisodeResult(result_params, stats, session)
