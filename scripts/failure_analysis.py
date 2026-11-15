@@ -67,6 +67,8 @@ def analyse_episode(path, row):
     sandbox_codes = []
     conv_compared = False          # read conv weights of BOTH old and new (or sandbox code touching both)
     old_head_realigned = False     # wrote the old-class columns/biases of the head (cols 0-4)
+    sb_forward = sb_fitting = sb_data_literals = sb_ckpt_storage = False   # sandbox-usage flags
+    sb_literal_numbers = 0
     for line in open(path):
         e = json.loads(line)
         if e["kind"] == "server_tool_log" or e["kind"] == "tool_call":
@@ -84,6 +86,17 @@ def analyse_episode(path, row):
             if name == "run_python":
                 sandbox_codes.append(str(inp.get("code", "")))
                 c = str(inp.get("code", ""))
+                import re as _re
+                if _re.search(r"def (conv1d|fwd|feat|forward|lg|logits)\(", c) or "einsum" in c and "stride" in c:
+                    sb_forward = True                       # re-implemented the network's forward pass
+                if _re.search(r"\b(grad|lr|adam|backprop|momentum|step)\b", c, _re.I) and _re.search(r"for .* in range\(", c):
+                    sb_fitting = True                       # iterative optimisation written by hand
+                nums = len(_re.findall(r"-?\d+\.\d+", c))
+                sb_literal_numbers = max(sb_literal_numbers, nums)
+                if nums > 200:
+                    sb_data_literals = True                 # probe inputs / activations typed in as literals
+                if "checkpoints[" in c and _re.search(r"reshape\(\s*\d+\s*,\s*40\s*\)", c):
+                    sb_ckpt_storage = True                  # data parked in checkpoint weight slots
                 if "old[" in c and ("conv" in c) and ("new[" in c or "working[" in c):
                     conv_compared = True
                 if "head" in c and ("working[" in c) and any(x in c for x in (":5]", ":, :5", "0:5", "[:, c]", "for c in")):
@@ -122,6 +135,10 @@ def analyse_episode(path, row):
         "compared W_A/W_B conv weights": conv_compared,
         "re-aligned the old-class head (cols 0-4)": old_head_realigned,
         "used the sandbox": bool(sandbox_codes),
+        "sandbox: re-implemented the forward pass": sb_forward,
+        "sandbox: hand-written gradient/optimiser loop (fitting)": sb_fitting,
+        "sandbox: typed data/activations in as literals (>200 numbers in one call)": sb_data_literals,
+        "sandbox: used checkpoint slots to store data": sb_ckpt_storage,
     }
     return {"calls": calls, "phases": collapse(calls), "layers_read": layers_read, "layers_written": layers_written,
             "errors": errors, "texts": texts, "submit_reason": submit_reason, "checks": checks, "fwd_calls": fwd_calls,

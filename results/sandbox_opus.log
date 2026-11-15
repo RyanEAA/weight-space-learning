@@ -1,0 +1,2 @@
+3 runs in sweep 'sandbox_opus', 0 already done, 3 to run -> results/sandbox_opus/runs.csv
+[LLM 1/3] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K10_sb_ds0-ms10  ACC=0.665 BWT=-0.193  all=0.664 cost=$4.106 (sweep spent $4.11)  
