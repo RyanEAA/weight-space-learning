@@ -179,6 +179,23 @@ obtain the test set. The CLI's own `init` event listed exactly the ten `mcp__wsl
 built-in tool, the model reported having no file or shell tool, and its request for probe ids
 outside the probe set was refused by the harness. Verdict: PASS.
 
+### Python analysis sandbox (`llm.sandbox: true`)
+
+For the Gate 3 condition the harness adds one tool, `run_python`: numpy code over the weight
+arrays only. The sandboxed process (`wsl/llm/sandbox.py`) receives dicts `working`
+(editable), `old`, `new` and `checkpoints` as plain arrays and nothing else: no data, no probe
+set, no model code (so it cannot run the network; forward passes still go through the budgeted
+`forward_pass` tool), no files and no network. Two isolation layers, both logged with every call:
+the OS layer (`sandbox-exec` profile: all network denied, writes only inside the job's temp dir,
+reads of user directories, `/tmp` and `/etc` denied, no other executable may be launched, 30 s
+CPU limit) and the interpreter layer (`python -I -S`, empty environment, `__import__` limited to
+numpy/math/itertools/functools/collections, `open`/`exec`/`eval`/`compile` removed). Changes the
+code makes to `working` are applied only if every layer keeps its shape and all values are
+finite. Every call's code and output is written to the episode transcript (`sandbox_run`
+records) and shown in `report_assets/failure_analysis.md`. The isolation check with the sandbox
+exposed is in `report_assets/isolation_check_sandbox.md` (adversarial code run both by the model
+and directly by the script).
+
 ## Pre-registered decision rule (written before any LLM result; 2026-11-13)
 
 The pilot is Opus 5.5 on the MNIST-1D Merge setting (one data/model seed, one-shot K = 0 and

@@ -1,1 +1,2 @@
 9 runs in sweep 'main_llm', 0 already done, 9 to run -> results/main_llm/runs.csv
+[LLM 1/9] llm-C1-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K0_ds0-ms10  ACC=0.345 BWT=-0.327  all=0.347 cost=$2.002 (sweep spent $2.00)  
