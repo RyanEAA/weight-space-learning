@@ -39,7 +39,8 @@ from wsl.plots import CAT, INK, INK2  # noqa: E402
 OUT = "report_assets"
 INPUTS = ["results/mnist1d_cnn_baselines/runs.csv", "results/mnist1d_cnn_ewc_lambda/runs.csv",
           "results/mnist1d_cnn_hnet/runs.csv", "results/pilot_opus/runs.csv", "results/main_llm/runs.csv",
-          "results/controls_perm/runs.csv", "results/random_edit/runs.csv"]
+          "results/controls_perm/runs.csv", "results/random_edit/runs.csv", "results/sandbox_opus/runs.csv"]
+LOOP_INPUTS = ["results/loop_baselines/runs.csv", "results/loop_opus/runs.csv", "results/loop_masks_matched/runs.csv"]
 PAPER_T1 = {"task": ("CL1", 99.79, 0.01), "domain": ("CL2", 87.01, 0.47), "class": ("CL3", 69.48, 0.80)}
 # the 1-D CNN sizing table (scratch run of 2026-11-13, one data seed, Adam, joint training on 0-9)
 SIZING = [("conv5x8, conv5x8, maxpool, linear", 1186, 0.79, 30), ("conv5x8, conv5x8, maxpool, fc32", 3298, 0.81, 30),
@@ -386,6 +387,87 @@ def methods_notes(df, out_dir):
     open(os.path.join(out_dir, "methods_notes.md"), "w").write("\n".join(md) + "\n")
 
 
+def loop_assets(out_dir, paths=LOOP_INPUTS):
+    """Gate 4: loop_table.md (final accuracies, protected weights, cost per check-in) and
+    fig_loop_curve.png (old/new/all accuracy during task-B training with check-ins marked)."""
+    dfs = [pd.read_csv(p).assign(source=p) for p in paths if os.path.exists(p)]
+    if not dfs:
+        print("  loop_assets: no loop runs yet"); return
+    df = pd.concat(dfs, ignore_index=True, sort=False)
+    if "errors" in df:
+        df = df[df["errors"].fillna("") == ""]
+    def lab(r):
+        m = r["method"].replace("loop-", "")
+        n = r.get("loop.n_protect", 0)
+        if n == n and n and n > 0:
+            m += f" (n={int(n)} frozen)"
+        if m.startswith("llm"):
+            m = f"LLM {r['llm.model']}" + (" + sandbox" if r.get("llm.sandbox", False) else "")
+        if r.get("loop.probe_old", False):
+            m += " [probe incl. old]"
+        return m
+    df["label"] = df.apply(lab, axis=1)
+    rows = []
+    for l, g in df.groupby("label"):
+        r = {"controller": l, "n": len(g)}
+        for col, name in (("acc_old", "old (0-4)"), ("acc_new", "new (5-9)"), ("acc_all", "all digits"), ("forgetting", "forgetting")):
+            r[name] = fmt(*mean_ci(g[col])); r[name + "_mean"] = float(np.nanmean(g[col]))
+        r["protected / frozen"] = f"{np.nanmean(g['n_protected']):.0f} / {np.nanmean(g['n_frozen']):.0f}"
+        r["fwd passes"] = f"{np.nanmean(g['sum_forward_passes']):.0f}"
+        r["tool calls"] = f"{np.nanmean(g['sum_tool_calls']):.0f}" if g["sum_tool_calls"].notna().any() else "--"
+        r["nominal $"] = f"{np.nanmean(g['sum_cost_usd']):.2f}" if g["sum_cost_usd"].notna().any() else "--"
+        r["wall s"] = f"{np.nanmean(g['wall_time_total_s']):.0f}"
+        rows.append(r)
+    t = pd.DataFrame(rows).sort_values("all digits_mean", ascending=False)
+    t.to_csv(os.path.join(out_dir, "loop_table.csv"), index=False)
+    cols = ["controller", "n", "old (0-4)", "new (5-9)", "all digits", "forgetting", "protected / frozen", "fwd passes", "tool calls", "nominal $", "wall s"]
+    md = ["# LLM in the loop: final accuracy per controller (MNIST-1D, task B = digits 5-9, check-ins at steps 0/10/38)", "",
+          "Mean ± 95 % t-interval over seeds / repeats. 'protected' = weights with update scale < 1, 'frozen' = scale 0 "
+          "(from the final map). Forward passes are the controller's own probe-set evaluations, summed over check-ins.", "",
+          "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    for _, r in t.iterrows():
+        md.append("| " + " | ".join(str(r[c]) for c in cols) + " |")
+    # per-check-in cost / edits for the LLM rows
+    llm = df[df["method"].str.contains("llm")]
+    if len(llm):
+        md += ["", "## LLM check-ins (per run)", "", "| run | check-in | step | tool calls | fwd | edited % | protected after | nominal $ | wall s |", "|---|---|---|---|---|---|---|---|---|"]
+        for _, r in llm.iterrows():
+            for i in range(int(r["n_checkins"])):
+                md.append(f"| {r['run_id'][-14:]} | {i} | {int(r.get(f'ck{i}_step', 0))} | {r.get(f'ck{i}_tool_calls', float('nan')):.0f} | "
+                          f"{r.get(f'ck{i}_forward_passes', float('nan')):.0f} | {100 * r.get(f'ck{i}_edit_frac_changed', 0):.1f} | "
+                          f"-- | {r.get(f'ck{i}_cost_usd', float('nan')):.2f} | {r.get(f'ck{i}_wall_time_s', float('nan')):.0f} |")
+    open(os.path.join(out_dir, "loop_table.md"), "w").write("\n".join(md) + "\n")
+    # curves
+    fig, axes = plt.subplots(1, 3, figsize=(12, 3.8), sharey=True)
+    want = [l for l in t["controller"]]
+    palette = plt.cm.viridis(np.linspace(0.05, 0.9, max(1, len(want))))
+    for ax, key, title in zip(axes, ("old", "new", "all"), ("old digits 0-4", "new digits 5-9", "all digits")):
+        for i, l in enumerate(want):
+            g = df[df["label"] == l]
+            curves = []
+            for _, r in g.iterrows():
+                f = os.path.join(os.path.dirname(r["source"]), "curves", r["run_id"] + ".json")
+                if os.path.exists(f):
+                    curves.append(json.load(open(f)))
+            if not curves:
+                continue
+            pts = {}
+            for c in curves:
+                for pt in c["curve"]:
+                    if pt["checkin"].startswith("before"):
+                        continue
+                    pts.setdefault(pt["step"], []).append(pt[key])
+            xs = sorted(pts); ys = [np.mean(pts[x]) for x in xs]
+            ax.plot(np.array(xs) + 1, ys, color=palette[i], linewidth=1.3, label=l if key == "all" else None)
+            for ck in curves[0]["checkins"]:
+                ax.axvline(ck + 1, color=INK2, linestyle=":", linewidth=0.7)
+        ax.set_xscale("log"); ax.set_xlabel("gradient step on task B (+1, log)"); ax.set_title(title, fontsize=9, color=INK)
+        ax.set_ylim(0, 1)
+    axes[0].set_ylabel("test accuracy"); axes[2].legend(fontsize=6, loc="lower right")
+    fig.suptitle("LLM in the loop: accuracy during task-B training (dotted = check-ins)", fontsize=10, color=INK)
+    fig.tight_layout(); fig.savefig(os.path.join(out_dir, "fig_loop_curve.png")); plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", nargs="*", default=INPUTS)
@@ -402,6 +484,7 @@ def main():
         fig_controls(df, a.out)
         llm_examples(df, a.out)
     methods_notes(df, a.out)
+    loop_assets(a.out)
     print("written to", a.out, ":", sorted(os.listdir(a.out)))
 
 

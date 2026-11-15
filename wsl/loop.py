@@ -21,6 +21,8 @@ Controllers
   random_mask    freeze n random weights from step 0           (n = the LLM's protected count)
   magnitude_mask freeze the n largest |W_A| weights from step 0
   fisher_mask    freeze the n weights with the largest task-A Fisher (EWC importance)
+  headnew_mask   freeze everything except the new-class columns/biases of the output layer
+                 (the map a controller would set if it knew that only the new head needs to learn)
   cma_es         at every check-in: CMA-ES edit (per-tensor interpolation W_A <-> current + bias
                  offsets) with the same forward budget, no map
   llm            one harness episode per check-in (tools of the Merge harness + set_protection,
@@ -53,7 +55,7 @@ torch.set_num_threads(1)
 
 CHECKINS_DEFAULT = [0, 10, 38]          # gradient steps (38 = end of epoch 1 with 2,400 examples / batch 64)
 EVAL_STEPS_EPOCH1 = [0, 5, 10, 20, 38]
-LOOP_METHODS = ("naive", "ewc", "er", "random_mask", "magnitude_mask", "fisher_mask", "cma_es", "llm")
+LOOP_METHODS = ("naive", "ewc", "er", "random_mask", "magnitude_mask", "fisher_mask", "headnew_mask", "cma_es", "llm")
 
 
 # ----------------------------------------------------------------------------------------
@@ -169,6 +171,14 @@ def run_loop(cfg: Dict[str, Any], client=None, ledger=None) -> Dict[str, Any]:
         else:
             idx = np.argsort(-flatten(fisher))[:n_protect]
         pmap.set_mask_from_flat(idx, w_a)
+    if method == "headnew_mask":
+        from .model import head_names
+        Wk, bk = head_names(w_a)
+        new_units = list(task.active_outputs)
+        for k in pmap.scales:
+            pmap.scales[k][...] = 0.0
+        pmap.scales[Wk][:, new_units] = 1.0
+        pmap.scales[bk][new_units] = 1.0
     replay = probe if method == "er" else None
 
     def evaluate(step, epoch, label=""):

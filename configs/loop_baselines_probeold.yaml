@@ -1,0 +1,19 @@
+# Gate 4 baselines, labelled variant: the probe set also contains 10 old digits per class, so ER
+# replays old examples (matched to what the LLM would see in this variant). 5 seeds.
+name: loop_baselines_probeold
+base:
+  experiment: loop
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad: {epochs: 60, lr: 0.002, batch_size: 64, ewc_lambda: 100.0}
+  loop: {checkins: [0, 10, 38], forward_budget: 10, probe_per_class: 10, probe_old: true}
+grids:
+  - loop.method: [naive, ewc, er, cma_es, headnew_mask]
+  - loop.method: [fisher_mask]
+    loop.n_protect: [900]
+seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
+workers: 4

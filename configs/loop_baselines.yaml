@@ -13,7 +13,7 @@ base:
   grad: {epochs: 60, lr: 0.002, batch_size: 64, ewc_lambda: 100.0}
   loop: {checkins: [0, 10, 38], forward_budget: 10, probe_per_class: 10, probe_old: false}
 grids:
-  - loop.method: [naive, ewc, er, cma_es]
+  - loop.method: [naive, ewc, er, cma_es, headnew_mask]
   - loop.method: [random_mask, magnitude_mask, fisher_mask]
     loop.n_protect: [300, 900, 1500]
 seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
