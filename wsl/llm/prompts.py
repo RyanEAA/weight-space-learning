@@ -99,13 +99,17 @@ def initial_user_message_agentic(scenario: Scenario, t: int, probe: ProbeSet, mo
                                  forward_budget: int, max_tool_calls: int, show_examples: bool = True) -> str:
     task = scenario.tasks[t]
     old = ", ".join(f"task {tk.id} = {tk.name} (output units {tk.active_outputs})" for tk in scenario.tasks[:t])
+    if mode == "loop":
+        examples = "The probe set is listed by describe_model.\n\n"
+    elif show_examples:
+        examples = f"Labelled examples of the new task (also part of the probe set):\n{format_examples(probe, scenario)}\n\n"
+    else:
+        examples = "The probe set (ids and labels only; input values are not shown in this condition) is listed by describe_model.\n\n"
     return (
         f"New task being {'trained' if mode == 'loop' else 'added'}: task {t} = {task.name}, output units {task.active_outputs}.\n"
         f"Old tasks: {old}.\n"
         f"Budgets for this episode: {forward_budget} forward passes, {max_tool_calls} tool calls.\n\n"
-        (f"Labelled examples of the new task (also part of the probe set):\n{format_examples(probe, scenario)}\n\n"
-         if show_examples else "The probe set (ids and labels only; input values are not shown in this condition) is listed by describe_model.\n\n")
-        if mode != "loop" else "The probe set is listed by describe_model.\n\n"
+        + examples +
         "Start by calling describe_model, then inspect the weights and edit the working model. "
         "Call submit when you are done."
     )
