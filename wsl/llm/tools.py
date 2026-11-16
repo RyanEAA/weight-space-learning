@@ -68,6 +68,7 @@ class EditSession:
         self.layers = layer_names(working)
         self.forward_examples = 0          # raw number of probe examples pushed through the network
         self.sandbox_enabled = bool(sandbox_enabled)
+        self.sandbox_strict = False        # weights-only variant: no hidden/logits from forward_pass, no checkpoints in the sandbox
         self.sandbox_runs: List[Dict[str, Any]] = []   # every run_python call: code, output, outcome
 
     # ---- helpers -------------------------------------------------------------
@@ -240,6 +241,8 @@ class EditSession:
                      return_: str = "predictions") -> Dict[str, Any]:
         if self.forward_used >= self.forward_budget:
             raise ToolError(f"forward-pass budget exhausted ({self.forward_budget} used)")
+        if getattr(self, "sandbox_strict", False) and return_ in ("logits", "hidden"):
+            raise ToolError("in this condition forward_pass returns predictions and accuracy only")
         p = self._model(model)
         idx = self._probe_subset(probe_ids)
         self.forward_used += 1
@@ -289,7 +292,7 @@ class EditSession:
             raise ToolError("run_python is not available in this condition")
         from .sandbox import apply_working, run_sandboxed
         refs = {k: v for k, v in self.models.items() if k != "working"}
-        res = run_sandboxed(str(code), self.working, refs, self.checkpoints)
+        res = run_sandboxed(str(code), self.working, refs, [] if getattr(self, "sandbox_strict", False) else self.checkpoints)
         changed: List[str] = []
         error = res["error"]
         if not error and res["working_out"] is not None:

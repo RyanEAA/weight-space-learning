@@ -39,7 +39,8 @@ from wsl.plots import CAT, INK, INK2  # noqa: E402
 OUT = "report_assets"
 INPUTS = ["results/mnist1d_cnn_baselines/runs.csv", "results/mnist1d_cnn_ewc_lambda/runs.csv",
           "results/mnist1d_cnn_hnet/runs.csv", "results/pilot_opus/runs.csv", "results/main_llm/runs.csv",
-          "results/controls_perm/runs.csv", "results/random_edit/runs.csv", "results/sandbox_opus/runs.csv"]
+          "results/controls_perm/runs.csv", "results/random_edit/runs.csv", "results/sandbox_opus/runs.csv",
+          "results/mnist1d_cnn_recipe/runs.csv", "results/sandbox_strict_opus/runs.csv"]
 LOOP_INPUTS = ["results/loop_baselines/runs.csv", "results/loop_baselines_probeold/runs.csv", "results/loop_opus/runs.csv",
                "results/loop_masks_matched/runs.csv"]
 PAPER_T1 = {"task": ("CL1", 99.79, 0.01), "domain": ("CL2", 87.01, 0.47), "class": ("CL3", 69.48, 0.80)}
@@ -62,7 +63,7 @@ def label(row: pd.Series) -> str:
         lab = f"LLM {row['llm.condition']} {row['llm.model']}"
         lab += f" K={int(row['forward_budget'])}" if row["llm.condition"] == "C2" else " one-shot"
         if str(row.get("llm.sandbox", "")).lower() == "true":
-            lab += " + sandbox (fitting possible)"
+            lab += " + sandbox, weights-only" if str(row.get("llm.sandbox_strict", "")).lower() == "true" else " + sandbox (fitting possible)"
         return lab
     if m in ("random_search", "es_1p1", "cma_es", "bias_calib"):
         return f"{m} K={int(row['forward_budget'])}"
@@ -70,7 +71,7 @@ def label(row: pd.Series) -> str:
         return f"ewc λ={row['grad.ewc_lambda']:g}"
     if m == "random_edit":
         return "random edit (control)"
-    return {"interp_oracle": "interp (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (ridge fit on the probe set)", "probe_head_oracle": "linear-probe head (ORACLE: fit on the full training split)", "hnet_ent": "HNET+ENT (approx. reimpl.)"}.get(m, m)
+    return {"interp_oracle": "interp (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (ridge fit on the probe set)", "probe_head_oracle": "linear-probe head (ORACLE: fit on the full training split)", "recipe_distill": "scripted LLM recipe: distill+augment on probes from 0.5 avg (fits)", "recipe_distill_from_new": "scripted LLM recipe from W_B (fits)", "hnet_ent": "HNET+ENT (approx. reimpl.)"}.get(m, m)
 
 
 def load(paths):

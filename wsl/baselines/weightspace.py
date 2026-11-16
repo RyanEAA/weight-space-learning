@@ -318,3 +318,17 @@ METHODS = {
     "probe_head": probe_head,
     "probe_head_oracle": probe_head_oracle,
 }
+
+
+def _recipe(ctx):            # scripted Gate-3 recipe (fits on the probe set); see baselines/recipe.py
+    from .recipe import recipe_distill
+    return recipe_distill(ctx)
+
+
+def _recipe_new(ctx):
+    from .recipe import recipe_distill_from_new
+    return recipe_distill_from_new(ctx)
+
+
+METHODS["recipe_distill"] = _recipe
+METHODS["recipe_distill_from_new"] = _recipe_new

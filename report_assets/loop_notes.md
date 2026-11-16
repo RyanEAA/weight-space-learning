@@ -1,4 +1,4 @@
-# LLM-in-the-loop: what the baselines say before the pilot (2026-11-14)
+# In-the-loop result: baselines only (recorded 2026-11-14, before any LLM run; the LLM pilot was not run, decision of 2026-11-16)
 
 Protocol: W_A -> task B (digits 5-9), Adam lr 2e-3, 60 epochs (2,280 steps); check-ins at
 gradient steps 0, 10, 38; protection map = per-weight update scale in [0, 1]; probe = 10 new
@@ -28,3 +28,7 @@ logit balance *after* training has finished, which no check-in can do. The pre-r
 rule's bar for the LLM (EWC 0.39 and the Fisher mask ~0.46, + 5 points) is therefore reachable
 only if the LLM finds a lever the baselines do not have; the forward-pass feedback on new digits
 cannot even detect old-digit loss. This is recorded before the pilot.
+
+![accuracy during task-B training](fig_loop_curve.png)
+
+Figure: old / new / all-digit test accuracy during task-B training (seed means, 5 seeds), check-ins at steps 0, 10 and 38 marked. Only ER with old examples in its buffer (`probe_old` variant) keeps old-digit accuracy; every protection map, including the head-only map, delays the collapse by at most a few hundred steps. Full tables: `loop_table.md`. The LLM variant with `probe_old` and six check-ins spread across training, compared with ER on the same examples, is left as optional work.

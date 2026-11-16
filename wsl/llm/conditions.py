@@ -67,7 +67,8 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                 references: Dict[str, Params], probe: ProbeSet, mode: str, client: BaseClient,
                 caps: Caps, forward_budget: int = 0, transcript_path: Optional[str] = None,
                 max_tokens: int = 32000, allow_blend: bool = True, repeat: int = 0,
-                sandbox: bool = False, session: Optional[EditSession] = None) -> EpisodeResult:
+                sandbox: bool = False, session: Optional[EditSession] = None,
+                sandbox_strict: bool = False) -> EpisodeResult:
     """``repeat`` tags a repeated attempt on identical inputs (it is written into the first
     user message so that the reply cache does not replay the earlier attempt)."""
     assert condition in CONDITIONS, condition
@@ -81,6 +82,7 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                               forward_budget=forward_budget if with_forward else 0,
                               max_tool_calls=caps.max_tool_calls, output_unit_names=unit_names,
                               sandbox_enabled=sandbox and condition != "C0")
+    session.sandbox_strict = bool(sandbox_strict)
     extra_specs = session.extra_tool_specs() if hasattr(session, "extra_tool_specs") else []
     extra_text = session.extra_user_text() if hasattr(session, "extra_user_text") else ""
     if isinstance(client, MockClient):
@@ -108,7 +110,7 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
         else:
             system = prompts.system_prompt(scenario, mode, with_forward, with_sandbox=session.sandbox_enabled)
             user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
-                                                        caps.max_tool_calls)
+                                                        caps.max_tool_calls, show_examples=not sandbox_strict)
             user += extra_text
             if repeat:
                 user += f"\n\n(attempt {repeat})"
@@ -165,7 +167,7 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                                with_sandbox=session.sandbox_enabled) + extra_specs
             system = prompts.system_prompt(scenario, mode, with_forward, with_sandbox=session.sandbox_enabled)
             user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
-                                                        caps.max_tool_calls) + extra_text
+                                                        caps.max_tool_calls, show_examples=not sandbox_strict) + extra_text
             if repeat:
                 user += f"\n\n(attempt {repeat})"
             messages: List[Dict[str, Any]] = [{"role": "user", "content": [{"type": "text", "text": user}]}]

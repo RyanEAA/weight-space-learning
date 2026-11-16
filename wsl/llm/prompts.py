@@ -96,14 +96,15 @@ def output_unit_names(scenario: Scenario, t: int) -> Dict[int, str]:
 
 
 def initial_user_message_agentic(scenario: Scenario, t: int, probe: ProbeSet, mode: str,
-                                 forward_budget: int, max_tool_calls: int) -> str:
+                                 forward_budget: int, max_tool_calls: int, show_examples: bool = True) -> str:
     task = scenario.tasks[t]
     old = ", ".join(f"task {tk.id} = {tk.name} (output units {tk.active_outputs})" for tk in scenario.tasks[:t])
     return (
         f"New task being {'trained' if mode == 'loop' else 'added'}: task {t} = {task.name}, output units {task.active_outputs}.\n"
         f"Old tasks: {old}.\n"
         f"Budgets for this episode: {forward_budget} forward passes, {max_tool_calls} tool calls.\n\n"
-        f"Labelled examples of the new task (also part of the probe set):\n{format_examples(probe, scenario)}\n\n"
+        (f"Labelled examples of the new task (also part of the probe set):\n{format_examples(probe, scenario)}\n\n"
+         if show_examples else "The probe set (ids and labels only; input values are not shown in this condition) is listed by describe_model.\n\n")
         if mode != "loop" else "The probe set is listed by describe_model.\n\n"
         "Start by calling describe_model, then inspect the weights and edit the working model. "
         "Call submit when you are done."
