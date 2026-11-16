@@ -347,6 +347,44 @@ seeds:
 workers: 3
 ```
 
+### `configs/mnist1d_cnn_recipe.yaml`
+
+```yaml
+name: mnist1d_cnn_recipe
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad:
+    epochs: 60
+    lr: 0.002
+    batch_size: 64
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+grid:
+  method:
+  - recipe_distill
+  - recipe_distill_from_new
+seeds:
+  data:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  model:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+workers: 4
+```
+
 ### `configs/pilot_opus.yaml`
 
 ```yaml
