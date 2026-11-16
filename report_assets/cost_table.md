@@ -11,6 +11,7 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 | linear-probe head (ORACLE: fit on the full training split) | 5 | 6.0 | 0 | 4800 | 9972 | -- | -- | -- | -- |
 | scripted LLM recipe: distill+augment on probes from 0.5 avg (fits) | 5 | 8.2 | 0 | 150000 | 9972 | -- | -- | -- | -- |
 | er | 5 | 9.0 | 401196 | 1203588 | 4000 | -- | -- | -- | -- |
+| LLM C2 claude-opus-5-5 K=10 + sandbox, weights-only | 3 | 346.4 | 0 | 933 | 9972 | 1171.8 | 35.5 | 35.0 | 1.418 |
 | agem | 5 | 9.4 | 402000 | 1206000 | 4000 | -- | -- | -- | -- |
 | bias_calib K=25 | 5 | 6.2 | 0 | 2500 | 9972 | -- | -- | -- | -- |
 | bias_calib K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |
