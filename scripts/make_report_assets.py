@@ -40,7 +40,8 @@ OUT = "report_assets"
 INPUTS = ["results/mnist1d_cnn_baselines/runs.csv", "results/mnist1d_cnn_ewc_lambda/runs.csv",
           "results/mnist1d_cnn_hnet/runs.csv", "results/pilot_opus/runs.csv", "results/main_llm/runs.csv",
           "results/controls_perm/runs.csv", "results/random_edit/runs.csv", "results/sandbox_opus/runs.csv"]
-LOOP_INPUTS = ["results/loop_baselines/runs.csv", "results/loop_opus/runs.csv", "results/loop_masks_matched/runs.csv"]
+LOOP_INPUTS = ["results/loop_baselines/runs.csv", "results/loop_baselines_probeold/runs.csv", "results/loop_opus/runs.csv",
+               "results/loop_masks_matched/runs.csv"]
 PAPER_T1 = {"task": ("CL1", 99.79, 0.01), "domain": ("CL2", 87.01, 0.47), "class": ("CL3", 69.48, 0.80)}
 # the 1-D CNN sizing table (scratch run of 2026-11-13, one data seed, Adam, joint training on 0-9)
 SIZING = [("conv5x8, conv5x8, maxpool, linear", 1186, 0.79, 30), ("conv5x8, conv5x8, maxpool, fc32", 3298, 0.81, 30),
@@ -60,6 +61,8 @@ def label(row: pd.Series) -> str:
     if m == "llm":
         lab = f"LLM {row['llm.condition']} {row['llm.model']}"
         lab += f" K={int(row['forward_budget'])}" if row["llm.condition"] == "C2" else " one-shot"
+        if str(row.get("llm.sandbox", "")).lower() == "true":
+            lab += " + sandbox (fitting possible)"
         return lab
     if m in ("random_search", "es_1p1", "cma_es", "bias_calib"):
         return f"{m} K={int(row['forward_budget'])}"
@@ -137,18 +140,31 @@ def merge_table(df, out_dir):
         print("  merge_table: no MNIST-1D rows"); return
     rows = []
     for lab, g in d.groupby("label"):
-        r = {"method": lab, "n": len(g)}
+        n_ep = len(g)
+        if g["method"].iloc[0] == "llm":
+            # repeats on the same seed are averaged first; the CI is over seeds (n = seeds)
+            g = g.groupby("data_seed", as_index=False)[["acc_old", "acc_new", "acc_all", "forgetting", "forward_passes",
+                                                         "forward_examples"]].mean().assign(family="llm")
+        r = {"method": lab, "n": f"{len(g)} seeds, {n_ep} episodes" if n_ep != len(g) else len(g)}
         for col, name in (("acc_old", "old (0-4)"), ("acc_new", "new (5-9)"), ("acc_all", "all digits"), ("forgetting", "forgetting")):
             r[name] = fmt(*mean_ci(g[col]))
             r[name + "_mean"] = float(np.nanmean(g[col]))
+        hm = 2 * g["acc_old"] * g["acc_new"] / (g["acc_old"] + g["acc_new"] + 1e-12)
+        r["harmonic(old,new) [post-hoc]"] = fmt(*mean_ci(hm))
+        r["min(old,new) [post-hoc]"] = fmt(*mean_ci(np.minimum(g["acc_old"], g["acc_new"])))
         r["fwd passes"] = "training" if g["family"].iloc[0] == "gradient" else f"{np.nanmean(g['forward_passes']):.0f}"
         r["fwd examples"] = f"{np.nanmean(g['forward_examples']):.0f}"
         rows.append(r)
     t = pd.DataFrame(rows).sort_values("all digits_mean", ascending=False)
     t.to_csv(os.path.join(out_dir, "merge_table.csv"), index=False)
-    cols = ["method", "n", "old (0-4)", "new (5-9)", "all digits", "forgetting", "fwd passes", "fwd examples"]
+    cols = ["method", "n", "old (0-4)", "new (5-9)", "all digits", "harmonic(old,new) [post-hoc]", "min(old,new) [post-hoc]",
+            "forgetting", "fwd passes", "fwd examples"]
     md = ["# Merge on MNIST-1D (3k 1-D CNN, digits 0-4 then 5-9, class-incremental)", "",
-          "Test accuracy of the final model, mean ± 95 % t-interval over seeds. 'fwd passes' = calls on the probe set "
+          "Test accuracy of the final model, mean ± 95 % t-interval over seeds. All-digit accuracy is the pre-registered "
+          "headline; the harmonic mean and min of old/new accuracy are post-hoc secondary metrics (added 2026-11-16 after "
+          "the pilot) that penalise models which sacrifice one task. 'LLM + sandbox (fitting possible)' rows are the Gate 3 "
+          "condition in which the model wrote its own training code in the numpy sandbox; they are not weight-editing "
+          "results and are never pooled with the other LLM rows. 'fwd passes' = calls on the probe set "
           "(one call = one evaluation of the whole probe set, the unit shared by the LLM and the search baselines); "
           "'fwd examples' = raw examples pushed through the classifier (training: 3 per example per gradient step).", "",
           "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
@@ -402,7 +418,7 @@ def loop_assets(out_dir, paths=LOOP_INPUTS):
         if n == n and n and n > 0:
             m += f" (n={int(n)} frozen)"
         if m.startswith("llm"):
-            m = f"LLM {r['llm.model']}" + (" + sandbox" if r.get("llm.sandbox", False) else "")
+            m = f"LLM {r['llm.model']}" + (" + sandbox" if str(r.get("llm.sandbox", "")).lower() == "true" else "")
         if r.get("loop.probe_old", False):
             m += " [probe incl. old]"
         return m
@@ -412,6 +428,8 @@ def loop_assets(out_dir, paths=LOOP_INPUTS):
         r = {"controller": l, "n": len(g)}
         for col, name in (("acc_old", "old (0-4)"), ("acc_new", "new (5-9)"), ("acc_all", "all digits"), ("forgetting", "forgetting")):
             r[name] = fmt(*mean_ci(g[col])); r[name + "_mean"] = float(np.nanmean(g[col]))
+        hm = 2 * g["acc_old"] * g["acc_new"] / (g["acc_old"] + g["acc_new"] + 1e-12)
+        r["harmonic(old,new) [post-hoc]"] = fmt(*mean_ci(hm))
         r["protected / frozen"] = f"{np.nanmean(g['n_protected']):.0f} / {np.nanmean(g['n_frozen']):.0f}"
         r["fwd passes"] = f"{np.nanmean(g['sum_forward_passes']):.0f}"
         r["tool calls"] = f"{np.nanmean(g['sum_tool_calls']):.0f}" if g["sum_tool_calls"].notna().any() else "--"
@@ -420,7 +438,7 @@ def loop_assets(out_dir, paths=LOOP_INPUTS):
         rows.append(r)
     t = pd.DataFrame(rows).sort_values("all digits_mean", ascending=False)
     t.to_csv(os.path.join(out_dir, "loop_table.csv"), index=False)
-    cols = ["controller", "n", "old (0-4)", "new (5-9)", "all digits", "forgetting", "protected / frozen", "fwd passes", "tool calls", "nominal $", "wall s"]
+    cols = ["controller", "n", "old (0-4)", "new (5-9)", "all digits", "harmonic(old,new) [post-hoc]", "forgetting", "protected / frozen", "fwd passes", "tool calls", "nominal $", "wall s"]
     md = ["# LLM in the loop: final accuracy per controller (MNIST-1D, task B = digits 5-9, check-ins at steps 0/10/38)", "",
           "Mean ± 95 % t-interval over seeds / repeats. 'protected' = weights with update scale < 1, 'frozen' = scale 0 "
           "(from the final map). Forward passes are the controller's own probe-set evaluations, summed over check-ins.", "",
@@ -437,9 +455,12 @@ def loop_assets(out_dir, paths=LOOP_INPUTS):
                           f"{r.get(f'ck{i}_forward_passes', float('nan')):.0f} | {100 * r.get(f'ck{i}_edit_frac_changed', 0):.1f} | "
                           f"-- | {r.get(f'ck{i}_cost_usd', float('nan')):.2f} | {r.get(f'ck{i}_wall_time_s', float('nan')):.0f} |")
     open(os.path.join(out_dir, "loop_table.md"), "w").write("\n".join(md) + "\n")
-    # curves
+    # curves: the controllers of the in-the-loop result (naive, EWC, masks at 900 frozen, the head-only map,
+    # ER with the probe_old variant); LLM rows are added only if present
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.8), sharey=True)
-    want = [l for l in t["controller"]]
+    keep = ["naive", "ewc", "random_mask (n=900 frozen)", "magnitude_mask (n=900 frozen)", "fisher_mask (n=900 frozen)",
+            "headnew_mask", "er [probe incl. old]"]
+    want = [l for l in t["controller"] if l in keep or l.startswith("LLM")]
     palette = plt.cm.viridis(np.linspace(0.05, 0.9, max(1, len(want))))
     for ax, key, title in zip(axes, ("old", "new", "all"), ("old digits 0-4", "new digits 5-9", "all digits")):
         for i, l in enumerate(want):
@@ -463,9 +484,12 @@ def loop_assets(out_dir, paths=LOOP_INPUTS):
                 ax.axvline(ck + 1, color=INK2, linestyle=":", linewidth=0.7)
         ax.set_xscale("log"); ax.set_xlabel("gradient step on task B (+1, log)"); ax.set_title(title, fontsize=9, color=INK)
         ax.set_ylim(0, 1)
-    axes[0].set_ylabel("test accuracy"); axes[2].legend(fontsize=6, loc="lower right")
-    fig.suptitle("LLM in the loop: accuracy during task-B training (dotted = check-ins)", fontsize=10, color=INK)
-    fig.tight_layout(); fig.savefig(os.path.join(out_dir, "fig_loop_curve.png")); plt.close(fig)
+    axes[0].set_ylabel("test accuracy")
+    handles, labels = axes[2].get_legend_handles_labels()
+    fig.legend(handles, labels, fontsize=7, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("In-the-loop training on task B (digits 5-9): accuracy vs. gradient step (dotted = check-ins at steps 0, 10, 38)",
+                 fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0.1, 1, 1)); fig.savefig(os.path.join(out_dir, "fig_loop_curve.png")); plt.close(fig)
 
 
 def main():

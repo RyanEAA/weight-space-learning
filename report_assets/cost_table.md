@@ -5,11 +5,11 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 | method | n | wall-clock s | train examples | fwd examples | memory (floats) | tokens in (k) | tokens out (k) | tool calls | nominal $ |
 |---|---|---|---|---|---|---|---|---|---|
 | joint | 5 | 9.8 | 431724 | 1295172 | 95816 | -- | -- | -- | -- |
+| LLM C2 claude-opus-5-5 K=10 + sandbox (fitting possible) | 3 | 871.4 | 0 | 351 | 9972 | 3815.9 | 106.9 | 38.7 | 3.830 |
 | HNET+ENT (approx. reimpl.) | 5 | 10.1 | 288000 | 864000 | 31964 | -- | -- | -- | -- |
 | linear-probe head (ORACLE: fit on the full training split) | 5 | 6.0 | 0 | 4800 | 9972 | -- | -- | -- | -- |
 | er | 5 | 9.0 | 401196 | 1203588 | 4000 | -- | -- | -- | -- |
 | agem | 5 | 9.4 | 402000 | 1206000 | 4000 | -- | -- | -- | -- |
-| LLM C2 claude-opus-5-5 K=10 | 9 | 1377.9 | 0 | 621 | 9972 | 2984.8 | 138.1 | 46.3 | 5.561 |
 | bias_calib K=25 | 5 | 6.2 | 0 | 2500 | 9972 | -- | -- | -- | -- |
 | bias_calib K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |
 | interp (ORACLE, test set) | 5 | 6.4 | 0 | 0 | 9972 | -- | -- | -- | -- |
@@ -21,6 +21,7 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 | LLM C2 claude-opus-5-5 K=25 | 6 | 1253.5 | 0 | 885 | 9972 | 3310.9 | 159.6 | 52.3 | 6.284 |
 | si | 5 | 11.5 | 288000 | 864000 | 5972 | -- | -- | -- | -- |
 | cma_es K=25 | 5 | 6.4 | 0 | 2500 | 9972 | -- | -- | -- | -- |
+| LLM C2 claude-opus-5-5 K=10 | 6 | 1631.2 | 0 | 757 | 9972 | 2569.2 | 153.7 | 50.2 | 6.427 |
 | random_search K=25 | 5 | 6.4 | 0 | 2500 | 9972 | -- | -- | -- | -- |
 | cma_es K=10 | 5 | 6.4 | 0 | 1000 | 9972 | -- | -- | -- | -- |
 | random_search K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |

@@ -1,6 +1,6 @@
 # Representative LLM episodes (auto-extracted from the transcripts)
 
-## LLM C2 claude-opus-5-5 K=10  (seed ds0, repeat 1)
+## LLM C2 claude-opus-5-5 K=10 + sandbox (fitting possible)  (seed ds0, repeat 1)
 
 Result: old 0.618, new 0.793, all 0.703 (W_B before editing: old 0.000 / new 0.956 / all 0.468; W_A old 0.817). Tool calls 44, forward passes 5, changed 100.0 % of the weights (relative change 0.264), nominal $3.57, 801 s.
 
@@ -14,7 +14,7 @@ Tool calls: describe_model({}); forward_pass({"model": "old", "return": "hidden"
 
 Submit reason: Neither reference model works alone: 'old' scores 0% on the new task, and 'new' has forgotten the old classes. I first reconstructed the 50 old-task probe inputs by gradient-inverting the old model's 80-d hidden activations in numpy. I also inverted the new-task examples the same way, with a smoothness prior, so both tasks carry the same inversion artifacts and the student can't use those artifacts as a task cue. Then, starting from the 'new' weights, I trained the whole CNN in a numpy re-implementation (manual backprop, Adam, shift/scale/noise augmentation). The data was the real new-task inputs, the recovered old inputs, and two sets of inverted inputs. The loss was cross-entropy [...]
 
-## LLM C2 claude-opus-5-5 K=10  (seed ds0, repeat 0)
+## LLM C2 claude-opus-5-5 K=10 + sandbox (fitting possible)  (seed ds0, repeat 0)
 
 Result: old 0.624, new 0.706, all 0.664 (W_B before editing: old 0.000 / new 0.956 / all 0.468; W_A old 0.817). Tool calls 26, forward passes 3, changed 100.0 % of the weights (relative change 0.264), nominal $4.11, 933 s.
 
