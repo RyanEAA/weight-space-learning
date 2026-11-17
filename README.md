@@ -378,6 +378,22 @@ starting point. These are the numbers the LLM conditions have to beat.
   sampling and the secret input permutation; `model_seed` drives initialisation and
   minibatch order. `seed_mode: paired` pairs them by index; `cross` takes the product.
 
+## Future work
+
+* **Three-model merge with standard merging baselines.** The Merge setting gives the editor W_A and W_B, where W_B
+  was fine-tuned *from* W_A. A cleaner weight-space problem is the three-model version: W_A (digits 0-4), W_A→B
+  (W_A fine-tuned on 5-9, our W_B) and W_B-only (trained on 5-9 from the same initialisation), which makes the
+  task vectors τ_A = W_A − W_0 and τ_B = W_B-only − W_0 available. Required baselines for that setting: **task
+  arithmetic** (W_0 + λ(τ_A + τ_B); Ilharco et al., ICLR 2023), **TIES-merging** (trim, elect sign, disjoint merge;
+  Yadav et al., NeurIPS 2023) and **Git Re-Basin** (permutation alignment of the hidden units before merging;
+  Ainsworth et al., ICLR 2023), each at the same information level as the LLM (weights plus the probe set for
+  choosing λ). None of these was run here; the LLM would have to beat them, not plain interpolation.
+* The optional items not run before the freeze (2026-11-16): head-only W_B (features frozen during task B) with
+  3 Opus episodes; the in-the-loop LLM variant with old-digit probes and six check-ins spread across training,
+  compared with ER on the same examples; the hidden-unit (channel) shuffle control for the CNN; the weights-only
+  sandbox under the input permutation (separates generator knowledge from model inversion); a 3-task sequence
+  (0-3, 4-6, 7-9) with checkpoints.
+
 ## References
 
 * van de Ven, Tuytelaars & Tolias (2022). Three types of incremental learning. *Nature Machine Intelligence*.
