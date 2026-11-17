@@ -95,8 +95,17 @@ def output_unit_names(scenario: Scenario, t: int) -> Dict[int, str]:
     return names
 
 
+INFORMED_DIAGNOSIS = (
+    "Diagnosis from our own analysis of this setting (facts, not instructions): (1) the 'new' model's "
+    "features still separate the old digits: a linear classifier fitted on its penultimate features reaches "
+    "0.81 accuracy on digits 0-4; (2) the old-class output weights of the 'new' model no longer match those "
+    "drifted features; (3) the new-class logits dominate every input, old digits included."
+)
+
+
 def initial_user_message_agentic(scenario: Scenario, t: int, probe: ProbeSet, mode: str,
-                                 forward_budget: int, max_tool_calls: int, show_examples: bool = True) -> str:
+                                 forward_budget: int, max_tool_calls: int, show_examples: bool = True,
+                                 informed: bool = False) -> str:
     task = scenario.tasks[t]
     old = ", ".join(f"task {tk.id} = {tk.name} (output units {tk.active_outputs})" for tk in scenario.tasks[:t])
     if mode == "loop":
@@ -109,7 +118,7 @@ def initial_user_message_agentic(scenario: Scenario, t: int, probe: ProbeSet, mo
         f"New task being {'trained' if mode == 'loop' else 'added'}: task {t} = {task.name}, output units {task.active_outputs}.\n"
         f"Old tasks: {old}.\n"
         f"Budgets for this episode: {forward_budget} forward passes, {max_tool_calls} tool calls.\n\n"
-        + examples +
+        + examples + (INFORMED_DIAGNOSIS + "\n\n" if informed else "") +
         "Start by calling describe_model, then inspect the weights and edit the working model. "
         "Call submit when you are done."
     )

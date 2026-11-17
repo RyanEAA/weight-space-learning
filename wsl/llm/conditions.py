@@ -68,7 +68,7 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                 caps: Caps, forward_budget: int = 0, transcript_path: Optional[str] = None,
                 max_tokens: int = 32000, allow_blend: bool = True, repeat: int = 0,
                 sandbox: bool = False, session: Optional[EditSession] = None,
-                sandbox_strict: bool = False) -> EpisodeResult:
+                sandbox_strict: bool = False, informed: bool = False) -> EpisodeResult:
     """``repeat`` tags a repeated attempt on identical inputs (it is written into the first
     user message so that the reply cache does not replay the earlier attempt)."""
     assert condition in CONDITIONS, condition
@@ -110,7 +110,8 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
         else:
             system = prompts.system_prompt(scenario, mode, with_forward, with_sandbox=session.sandbox_enabled)
             user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
-                                                        caps.max_tool_calls, show_examples=not sandbox_strict)
+                                                        caps.max_tool_calls, show_examples=not sandbox_strict,
+                                                        informed=informed)
             user += extra_text
             if repeat:
                 user += f"\n\n(attempt {repeat})"
@@ -167,7 +168,8 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                                with_sandbox=session.sandbox_enabled) + extra_specs
             system = prompts.system_prompt(scenario, mode, with_forward, with_sandbox=session.sandbox_enabled)
             user = prompts.initial_user_message_agentic(scenario, t, probe, mode, session.forward_budget,
-                                                        caps.max_tool_calls, show_examples=not sandbox_strict) + extra_text
+                                                        caps.max_tool_calls, show_examples=not sandbox_strict,
+                                                        informed=informed) + extra_text
             if repeat:
                 user += f"\n\n(attempt {repeat})"
             messages: List[Dict[str, Any]] = [{"role": "user", "content": [{"type": "text", "text": user}]}]

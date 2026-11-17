@@ -40,7 +40,7 @@ OUT = "report_assets"
 INPUTS = ["results/mnist1d_cnn_baselines/runs.csv", "results/mnist1d_cnn_ewc_lambda/runs.csv",
           "results/mnist1d_cnn_hnet/runs.csv", "results/pilot_opus/runs.csv", "results/main_llm/runs.csv",
           "results/controls_perm/runs.csv", "results/random_edit/runs.csv", "results/sandbox_opus/runs.csv",
-          "results/mnist1d_cnn_recipe/runs.csv", "results/sandbox_strict_opus/runs.csv"]
+          "results/mnist1d_cnn_recipe/runs.csv", "results/sandbox_strict_opus/runs.csv", "results/informed_opus/runs.csv"]
 LOOP_INPUTS = ["results/loop_baselines/runs.csv", "results/loop_baselines_probeold/runs.csv", "results/loop_opus/runs.csv",
                "results/loop_masks_matched/runs.csv"]
 PAPER_T1 = {"task": ("CL1", 99.79, 0.01), "domain": ("CL2", 87.01, 0.47), "class": ("CL3", 69.48, 0.80)}
@@ -64,6 +64,8 @@ def label(row: pd.Series) -> str:
         lab += f" K={int(row['forward_budget'])}" if row["llm.condition"] == "C2" else " one-shot"
         if str(row.get("llm.sandbox", "")).lower() == "true":
             lab += " + sandbox, weights-only" if str(row.get("llm.sandbox_strict", "")).lower() == "true" else " + sandbox (fitting possible)"
+        if str(row.get("llm.informed", "")).lower() == "true":
+            lab += " + informed prompt"
         return lab
     if m in ("random_search", "es_1p1", "cma_es", "bias_calib"):
         return f"{m} K={int(row['forward_budget'])}"

@@ -57,7 +57,7 @@ DEFAULTS: Dict[str, Any] = {
     "search_sigma_rel": 0.1,
     "repeat": 0,                      # repeated attempt on identical inputs (LLM variance)
     "llm": {"condition": "C2", "backend": "api", "model": "claude-opus-5-5", "effort": "medium",
-            "max_tokens": 32000, "allow_blend": True, "sandbox": False, "sandbox_strict": False, "caps": {}, "cli": {}},
+            "max_tokens": 32000, "allow_blend": True, "sandbox": False, "sandbox_strict": False, "informed": False, "caps": {}, "cli": {}},
     "experiment": "merge",            # merge | loop  (loop = wsl.loop, 'LLM in the loop')
     "loop": {"method": "naive", "checkins": [0, 10, 38], "forward_budget": 10, "probe_per_class": 10,
              "probe_old": False, "n_protect": 0},
@@ -141,6 +141,8 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
         parts.append(f"{cfg['ws_mode']}-k{cfg['k_examples']}-o{cfg['probe_old_per_class']}-K{cfg['forward_budget']}")
     if fam == "llm" and cfg["llm"].get("sandbox"):
         parts.append("sbstrict" if cfg["llm"].get("sandbox_strict") else "sb")
+    if fam == "llm" and cfg["llm"].get("informed"):
+        parts.append("inf")
     if cfg["hidden_shuffle"]:
         parts.append("hs")
     if cfg["input_perm_control"]:
@@ -284,7 +286,8 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
                                  forward_budget=cfg["forward_budget"], transcript_path=tpath,
                                  max_tokens=llm["max_tokens"], allow_blend=llm.get("allow_blend", True),
                                  repeat=cfg["repeat"], sandbox=bool(llm.get("sandbox", False)),
-                                 sandbox_strict=bool(llm.get("sandbox_strict", False)))
+                                 sandbox_strict=bool(llm.get("sandbox_strict", False)),
+                                 informed=bool(llm.get("informed", False)))
                 params = ep.params
                 st = dict(ep.stats)
             st.update({k: v for k, v in edit_stats(start, params).items()})
