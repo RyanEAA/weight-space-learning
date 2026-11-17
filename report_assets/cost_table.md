@@ -25,6 +25,7 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 | si | 5 | 11.5 | 288000 | 864000 | 5972 | -- | -- | -- | -- |
 | cma_es K=25 | 5 | 6.4 | 0 | 2500 | 9972 | -- | -- | -- | -- |
 | LLM C2 claude-opus-5-5 K=10 | 6 | 1631.2 | 0 | 757 | 9972 | 2569.2 | 153.7 | 50.2 | 6.427 |
+| LLM C2 claude-opus-5-5 K=25 + informed prompt | 3 | 1396.8 | 0 | 733 | 9972 | 2914.7 | 181.8 | 42.7 | 6.901 |
 | random_search K=25 | 5 | 6.4 | 0 | 2500 | 9972 | -- | -- | -- | -- |
 | cma_es K=10 | 5 | 6.4 | 0 | 1000 | 9972 | -- | -- | -- | -- |
 | random_search K=10 | 5 | 6.2 | 0 | 1000 | 9972 | -- | -- | -- | -- |
