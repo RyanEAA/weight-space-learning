@@ -36,10 +36,11 @@ import numpy as np
 from .baselines import gradient, search, weightspace
 from .baselines.weightspace import EditContext
 from .data import make_probe_set, make_scenario
+from .freeze import frozen_layers, trainable_layers
 from .metrics import cl_metrics, edit_stats
 from .model import eval_all, eval_union, flatten, init_params, n_params, param_counts, shuffle_hidden
 
-GRADIENT_METHODS = ("naive", "joint", "ewc", "si", "lwf", "er", "agem", "hnet_ent")
+GRADIENT_METHODS = ("naive", "joint", "ewc", "si", "lwf", "er", "agem", "hnet_ent", "hnet_hypercl")
 WS_METHODS = tuple(weightspace.METHODS)
 SEARCH_METHODS = tuple(search.METHODS)
 ALL_METHODS = GRADIENT_METHODS + WS_METHODS + SEARCH_METHODS + ("llm",)
@@ -55,6 +56,7 @@ DEFAULTS: Dict[str, Any] = {
     "forward_budget": 0,
     "hidden_shuffle": False, "input_perm_control": False,
     "search_sigma_rel": 0.1,
+    "freeze_regime": "full",          # full | last | head  (wsl.freeze: layers that train on task B)
     "repeat": 0,                      # repeated attempt on identical inputs (LLM variance)
     "llm": {"condition": "C2", "backend": "api", "model": "claude-opus-5-5", "effort": "medium",
             "max_tokens": 32000, "allow_blend": True, "sandbox": False, "sandbox_strict": False, "informed": False, "caps": {}, "cli": {}},
@@ -78,7 +80,7 @@ def merge_cfg(cfg: Dict[str, Any]) -> Dict[str, Any]:
     # the forward-pass budget only exists in condition C2 (and for the search family)
     if out["method"] == "llm" and out["llm"].get("condition") != "C2":
         out["forward_budget"] = 0
-    if method_family(out["method"]) == "ws" and out["method"] not in ("random_edit", "interp_probe", "bias_calib", "probe_head", "interp_harmonic"):
+    if method_family(out["method"]) == "ws" and out["method"] not in ("random_edit", "interp_probe", "bias_calib", "probe_head", "interp_harmonic", "splice_calibrate"):
         out["forward_budget"] = 0
     if out["method"] != "llm" and not (out.get("experiment") == "loop" and out["loop"].get("method") == "llm"):
         out["repeat"] = 0
@@ -135,6 +137,12 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
         if diffs:
             parts[0] += "-" + "-".join(f"{k}{v}" if not isinstance(v, list) else f"{k}{'x'.join(map(str, v))}"
                                        for k, v in sorted(diffs.items()) if k not in ("epochs", "lr", "batch_size", "chunk_size"))
+    if cfg["method"] == "hnet_hypercl":
+        from .baselines.hypernet_hypercl import HypercLConfig
+        diffs = {k: v for k, v in cfg["hnet"].items() if v != getattr(HypercLConfig(), k, None)}
+        if diffs:
+            parts[0] += "-" + "-".join(f"{k}{v}" if not isinstance(v, list) else f"{k}{'x'.join(map(str, v))}"
+                                       for k, v in sorted(diffs.items()) if k not in ("epochs", "lr", "batch_size", "chunk_size"))
     arch = "" if cfg["arch"] == "mlp" else f"{cfg['arch']}-"
     parts.append(f"{cfg['dataset']}-{cfg['il_type']}-T{cfg['n_tasks']}-{arch}w{cfg['width']}")
     if fam != "gradient":
@@ -147,6 +155,8 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
         parts.append("hs")
     if cfg["input_perm_control"]:
         parts.append("ip")
+    if cfg.get("freeze_regime", "full") != "full":
+        parts.append(f"fz-{cfg['freeze_regime']}")
     parts.append(f"ds{cfg['data_seed']}-ms{cfg['model_seed']}")
     if cfg["repeat"]:
         parts.append(f"r{cfg['repeat']}")
@@ -204,8 +214,11 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
     p0 = init_params(sc.n_inputs, cfg["width"], sc.n_outputs, cfg["model_seed"], cfg["arch"])
     b = eval_all(p0, sc)                     # random-init accuracies for FWT
     fam = method_family(cfg["method"])
+    regime = cfg.get("freeze_regime", "full")
+    trainable = trainable_layers(regime, list(p0)) if regime != "full" else None
     row: Dict[str, Any] = {"run_id": run_id, "family": fam, **_flat_cfg(cfg),
-                           "n_params": n_params(p0), "param_counts": json.dumps(param_counts(p0))}
+                           "n_params": n_params(p0), "param_counts": json.dumps(param_counts(p0)),
+                           "n_trainable_params": int(sum(p0[k].size for k in (trainable or list(p0))))}
     episode_stats: List[Dict[str, Any]] = []
     deltas: Dict[str, np.ndarray] = {}
     curves: List[Dict[str, Any]] = []        # per-epoch test accuracies of trained methods
@@ -222,6 +235,10 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
             from .baselines import hypernet
             out = hypernet.train_sequence(sc, p0, hypernet.HnetConfig(**cfg["hnet"]), cfg["model_seed"],
                                           epoch_callback=epoch_cb if cfg["save_curves"] else None)
+        elif cfg["method"] == "hnet_hypercl":
+            from .baselines import hypernet_hypercl
+            out = hypernet_hypercl.train_sequence(sc, p0, hypernet_hypercl.HypercLConfig(**cfg["hnet"]), cfg["model_seed"],
+                                                  epoch_callback=epoch_cb if cfg["save_curves"] else None)
         else:
             out = gradient.train_sequence(cfg["method"], sc, p0, gcfg, cfg["model_seed"],
                                           epoch_callback=epoch_cb if cfg["save_curves"] else None)
@@ -248,7 +265,7 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
         for t in range(1, T):
             old = params
             if cfg["ws_mode"] == "merge":
-                new = gradient.finetune(old, sc.tasks[t], sc, gcfg, cfg["model_seed"])
+                new = gradient.finetune(old, sc.tasks[t], sc, gcfg, cfg["model_seed"], trainable=trainable)
                 c = gradient.finetune_cost(sc.tasks[t], gcfg)
                 ft_cost = {k: ft_cost[k] + c[k] for k in ft_cost}
             else:
@@ -259,7 +276,7 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
                 old = shuffle_hidden(old, seed)
                 new = shuffle_hidden(new, seed) if new is not None else None
             ctx = EditContext(sc, t, old, new, probe, cfg["forward_budget"], rng,
-                              {"search_sigma_rel": cfg["search_sigma_rel"]})
+                              {"search_sigma_rel": cfg["search_sigma_rel"], "trainable": trainable})
             start = ctx.start
             if fam == "ws":
                 if cfg["method"] == "random_edit":
@@ -287,7 +304,8 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
                                  max_tokens=llm["max_tokens"], allow_blend=llm.get("allow_blend", True),
                                  repeat=cfg["repeat"], sandbox=bool(llm.get("sandbox", False)),
                                  sandbox_strict=bool(llm.get("sandbox_strict", False)),
-                                 informed=bool(llm.get("informed", False)))
+                                 informed=bool(llm.get("informed", False)),
+                                 frozen=frozen_layers(regime, list(p0)) if trainable else None)
                 params = ep.params
                 st = dict(ep.stats)
             st.update({k: v for k, v in edit_stats(start, params).items()})

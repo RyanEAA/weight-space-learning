@@ -87,14 +87,15 @@ class _Buffer:
 
 
 def _flat_grad(model) -> torch.Tensor:
-    return torch.cat([p.grad.reshape(-1) for p in model.parameters()])
+    return torch.cat([(p.grad if p.grad is not None else torch.zeros_like(p)).reshape(-1) for p in model.parameters()])
 
 
 def _set_flat_grad(model, g: torch.Tensor):
     i = 0
     for p in model.parameters():
         n = p.numel()
-        p.grad.copy_(g[i:i + n].view_as(p))
+        if p.grad is not None:
+            p.grad.copy_(g[i:i + n].view_as(p))
         i += n
 
 
@@ -110,13 +111,27 @@ def _diag_fisher(model, task: Task, scenario: Scenario, n_samples: int, rng: np.
         loss = _masked_ce(logits, y[i:i + 1], torch.tensor([task.id]), scenario)
         loss.backward()
         for f, p in zip(fisher, model.parameters()):
-            f += p.grad.detach() ** 2
+            if p.grad is not None:
+                f += p.grad.detach() ** 2
     return [f / len(x) for f in fisher]
+
+
+def _freeze(model, like: Params, trainable: Optional[List[str]]):
+    """requires_grad only on the parameters whose layer name is in ``trainable`` (None = all).
+    TorchNet declares layers in dict order (weight then bias), matching ``like``'s keys."""
+    from ..model import layer_names
+    names = layer_names(like)
+    for name, p in zip(names, model.parameters()):
+        p.requires_grad_(trainable is None or name in trainable)
+
+
+def _opt(model, lr):
+    return torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=lr)
 
 
 def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradConfig,
                    model_seed: int, callback=None, epoch_callback=None, batch_callback=None,
-                   batch_every: int = 5) -> Dict:
+                   batch_every: int = 5, trainable_from_task1: Optional[List[str]] = None) -> Dict:
     """Train ``method`` through the whole task sequence.
 
     Returns {"R": accuracy matrix (T x T), "params_after": list of param dicts,
@@ -128,7 +143,9 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
     ``callback(t, params)`` is called after each task and ``epoch_callback(t, epoch, params,
     examples_seen, forward_examples)`` after every epoch (used for the accuracy curves);
     ``batch_callback(t, epoch, step, params, examples_seen, forward_examples)`` every
-    ``batch_every`` gradient steps (fine-grained forgetting curves).
+    ``batch_every`` gradient steps (fine-grained forgetting curves). ``trainable_from_task1``:
+    layer names that may change from task 1 on (partial-freezing regimes); the others keep
+    their task-0 values.
     """
     from ..model import eval_all, n_params
 
@@ -165,7 +182,8 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
                 seen.update(tk.active_outputs)
             old_outputs = sorted(seen)
 
-        opt = torch.optim.Adam(model.parameters(), lr=cfg.lr)
+        _freeze(model, params0, trainable_from_task1 if t >= 1 else None)
+        opt = _opt(model, cfg.lr)
         start_params = [p.detach().clone() for p in model.parameters()]
         si_w = [torch.zeros_like(p) for p in model.parameters()]
 
@@ -188,7 +206,10 @@ def train_sequence(method: str, scenario: Scenario, params0: Params, cfg: GradCo
                 loss = _masked_ce(logits, yb, tb, scenario)
                 task_loss_grads = None
                 if method == "si":
-                    task_loss_grads = torch.autograd.grad(loss, list(model.parameters()), retain_graph=True)
+                    tp = [p for p in model.parameters() if p.requires_grad]
+                    gr = torch.autograd.grad(loss, tp, retain_graph=True)
+                    it = iter(gr)
+                    task_loss_grads = [next(it) if p.requires_grad else torch.zeros_like(p) for p in model.parameters()]
                 if method == "ewc":
                     for fisher, anchor in zip(fishers, anchors):
                         for f, a, p in zip(fisher, anchor, model.parameters()):
@@ -268,13 +289,16 @@ def finetune_cost(task: Task, cfg: GradConfig) -> Dict[str, int]:
     return {"examples_seen": n, "forward_examples": 3 * n}
 
 
-def finetune(params: Params, task: Task, scenario: Scenario, cfg: GradConfig, model_seed: int) -> Params:
+def finetune(params: Params, task: Task, scenario: Scenario, cfg: GradConfig, model_seed: int,
+             trainable: Optional[List[str]] = None) -> Params:
     """Plain fine-tuning of ``params`` on one task (used to produce the 'after' model
-    that the weight-space methods and the LLM merge)."""
+    that the weight-space methods and the LLM merge). ``trainable`` restricts the layers
+    that change (partial-freezing regimes)."""
     torch.manual_seed(int(model_seed) * 1000 + task.id)
     rng = np.random.default_rng([int(model_seed), 7, task.id])
     model = to_torch(params)
-    opt = torch.optim.Adam(model.parameters(), lr=cfg.lr)
+    _freeze(model, params, trainable)
+    opt = _opt(model, cfg.lr)
     X = torch.from_numpy(task.x_train); Y = torch.from_numpy(task.y_train)
     TI = torch.full((len(X),), task.id)
     model.train()

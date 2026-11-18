@@ -98,11 +98,13 @@ class ChunkedHypernet(nn.Module):
 
 
 class _FunctionalMain:
-    """Runs a ``wsl.model`` architecture with parameters supplied as a flat tensor."""
+    """Runs a ``wsl.model`` architecture with parameters supplied as a flat tensor; layers in
+    ``fixed`` are taken from that dict instead of the flat vector (partial-freezing regimes)."""
 
-    def __init__(self, like: Params):
+    def __init__(self, like: Params, fixed: Optional[Dict[str, np.ndarray]] = None):
         self.like = like
-        self.keys = list(like)
+        self.fixed = {k: torch.from_numpy(np.asarray(v, dtype=np.float32)) for k, v in (fixed or {}).items()}
+        self.keys = [k for k in like if k not in self.fixed]
         self.shapes = {k: like[k].shape for k in like}
         self.sizes = {k: int(np.prod(like[k].shape)) for k in like}
         self.is_cnn = "conv1.W" in like
@@ -111,8 +113,12 @@ class _FunctionalMain:
             from ..model import arch_of
             self.convs = arch_of(like).convs
 
+    @property
+    def n_generated(self) -> int:
+        return int(sum(self.sizes[k] for k in self.keys))
+
     def unpack(self, vec: torch.Tensor) -> Dict[str, torch.Tensor]:
-        out, i = {}, 0
+        out, i = dict(self.fixed), 0
         for k in self.keys:
             n = self.sizes[k]
             out[k] = vec[i:i + n].reshape(self.shapes[k])
@@ -157,10 +163,11 @@ def adam_delta(opt: torch.optim.Adam, params: List[torch.nn.Parameter]) -> List[
 class HnetModel:
     """Hypernetwork + functional main net + task inference. ``predict`` implements HNET+ENT."""
 
-    def __init__(self, scenario: Scenario, like: Params, cfg: HnetConfig):
+    def __init__(self, scenario: Scenario, like: Params, cfg: HnetConfig, fixed: Optional[Dict[str, np.ndarray]] = None):
         self.sc = scenario
-        self.main = _FunctionalMain(like)
-        self.hnet = ChunkedHypernet(n_params(like), cfg, scenario.n_tasks, init_vec=flatten(like))
+        self.main = _FunctionalMain(like, fixed)
+        init_vec = np.concatenate([like[k].ravel() for k in self.main.keys])
+        self.hnet = ChunkedHypernet(self.main.n_generated, cfg, scenario.n_tasks, init_vec=init_vec)
         self.cfg = cfg
         self.n_trained = 0
 
@@ -215,19 +222,29 @@ class HnetModel:
 
     def main_params(self, t: int) -> Params:
         with torch.no_grad():
-            return unflatten(self.hnet(t).numpy(), self.main.like)
+            d = self.main.unpack(self.hnet(t))
+            return {k: d[k].detach().numpy().astype(np.float32).copy() for k in self.main.like}
 
     def memory_floats(self) -> int:
         return int(sum(p.numel() for p in self.hnet.parameters()))
 
 
 def train_sequence(scenario: Scenario, params0: Params, cfg: HnetConfig, model_seed: int,
-                   epoch_callback: Optional[Callable] = None, verbose: bool = False) -> Dict:
+                   epoch_callback: Optional[Callable] = None, verbose: bool = False,
+                   fixed_from: Optional[Params] = None, trainable: Optional[List[str]] = None) -> Dict:
     """Train HNET+ENT through the task sequence. Same return layout as gradient.train_sequence
-    plus ``extra`` (acc_all of the final model, hypernet size) and ``model`` (the HnetModel)."""
+    plus ``extra`` (acc_all of the final model, hypernet size) and ``model`` (the HnetModel).
+    Partial-freezing regimes: ``fixed_from`` (W_A) supplies the frozen layers (those not in
+    ``trainable``); the hypernetwork then generates only the trainable layers, with its offsets
+    initialised at W_A's values."""
     torch.manual_seed(int(model_seed))
     rng = np.random.default_rng([int(model_seed), 7])
-    model = HnetModel(scenario, params0, cfg)
+    fixed = None
+    like = params0
+    if fixed_from is not None and trainable is not None:
+        fixed = {k: fixed_from[k] for k in params0 if k not in trainable}
+        like = fixed_from
+    model = HnetModel(scenario, like, cfg, fixed=fixed)
     T = scenario.n_tasks
     R = np.zeros((T, T))
     params_after = []

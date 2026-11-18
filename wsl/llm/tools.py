@@ -69,6 +69,7 @@ class EditSession:
         self.forward_examples = 0          # raw number of probe examples pushed through the network
         self.sandbox_enabled = bool(sandbox_enabled)
         self.sandbox_strict = False        # weights-only variant: no hidden/logits from forward_pass, no checkpoints in the sandbox
+        self.frozen_layers: List[str] = []  # partial-freezing regimes: edits to these layers are refused
         self.sandbox_runs: List[Dict[str, Any]] = []   # every run_python call: code, output, outcome
 
     # ---- helpers -------------------------------------------------------------
@@ -137,6 +138,7 @@ class EditSession:
             "budgets": {"forward_passes_remaining": max(self.forward_budget - self.forward_used, 0),
                         "tool_calls_remaining": max(self.max_tool_calls - self.tool_calls, 0)},
             "checkpoints": list(range(len(self.checkpoints))),
+            "frozen_layers": list(getattr(self, "frozen_layers", [])),
             "notes": self.notes,
         }
 
@@ -182,8 +184,13 @@ class EditSession:
             out[k] = round(out[k], 5)
         return out
 
+    def _check_editable(self, layer: str):
+        if layer in getattr(self, "frozen_layers", []):
+            raise ToolError(f"layer '{layer}' is frozen in this condition (identical in 'old' and 'new'); it cannot be edited")
+
     def set_weights(self, layer: str, values, row_start=None, row_end=None,
                     col_start=None, col_end=None) -> Dict[str, Any]:
+        self._check_editable(layer)
         arr = self._layer(self.working, layer)
         vals = np.asarray(values, dtype=np.float32)
         if not np.all(np.isfinite(vals)):
@@ -204,6 +211,7 @@ class EditSession:
                 "n_set": int(vals.size)}
 
     def add_low_rank(self, layer: str, u, v=None, scale: float = 1.0) -> Dict[str, Any]:
+        self._check_editable(layer)
         arr = self._layer(self.working, layer)
         u = np.asarray(u, dtype=np.float32)
         if arr.ndim == 1:
@@ -225,6 +233,7 @@ class EditSession:
                       col_start=None, col_end=None) -> Dict[str, Any]:
         if source == "working":
             raise ToolError("source must be a reference model (e.g. 'old' or 'new')")
+        self._check_editable(layer)
         src = self._layer(self._model(source), layer)
         arr = self._layer(self.working, layer)
         a = float(alpha)
@@ -297,6 +306,9 @@ class EditSession:
         error = res["error"]
         if not error and res["working_out"] is not None:
             try:
+                for k in getattr(self, "frozen_layers", []):
+                    if k in res["working_out"] and not np.array_equal(np.asarray(res["working_out"][k], dtype=np.float32), self.working[k]):
+                        raise ValueError(f"layer '{k}' is frozen in this condition and cannot be edited")
                 changed = apply_working(self.working, res["working_out"])
             except ValueError as e:
                 error = f"edit rejected: {e}"

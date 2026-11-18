@@ -1,0 +1,28 @@
+# C5/C6: partial-freezing regimes for task B. 'last' = only conv3 + output layer train, 'head' =
+# only the output layer trains; frozen layers come from W_A for EVERY method (fine-tuning of W_B,
+# gradient methods from task B on, the hypernetwork generating only unfrozen layers, CMA-ES over
+# unfrozen tensors, joint training with the same layers frozen). Same 3 seeds as the Opus runs.
+name: mnist1d_cnn_freeze
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad: {epochs: 60, lr: 0.002, batch_size: 64, ewc_lambda: 100.0, buffer_per_class: 10}
+  hnet: {emb_size: 8, chunk_emb_size: 8, chunk_size: 500, hidden: [50, 50], beta: 0.3, epochs: 60, lr: 0.001, batch_size: 64, grad_clip: 1.0}
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+grids:
+  - freeze_regime: [last, head]
+    method: [naive, ewc, er, agem, hnet_ent, joint, naive_ws, weight_align, average, interp_probe]
+  - freeze_regime: [last, head]
+    method: [bias_calib, splice_calibrate, interp_harmonic, cma_es]
+    forward_budget: [25]
+  - freeze_regime: [full]
+    method: [splice_calibrate]
+    forward_budget: [25]
+seeds: {data: [0, 1, 2], model: [10, 11, 12]}
+workers: 3

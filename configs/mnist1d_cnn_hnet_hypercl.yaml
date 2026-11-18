@@ -1,0 +1,18 @@
+# HNET+ENT built from the authors' hypercl code (wsl/baselines/hypernet_hypercl.py) on the main
+# setting, 10 paired seeds. Hyper-parameters are hypercl's Split-MNIST classifier-hypernet defaults
+# (train_args_default.py: hnet arch 10,10, task/chunk embeddings 96, beta 0.01, Adam 1e-3, look-ahead);
+# chunk size 42000 is clamped to the 2,986 main-net weights (one chunk); 60 epochs / batch 64 as in
+# configs/mnist1d_cnn_hnet.yaml. See third_party/hypercl/CHANGES.md, "Adaptation to MNIST-1D".
+name: mnist1d_cnn_hnet_hypercl
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  method: hnet_hypercl
+  hnet: {epochs: 60, lr: 0.001, beta: 0.01, batch_size: 64, chunk_size: 42000, temb_size: 96, cemb_size: 96,
+         hnet_arch: [10, 10], lookahead: true, grad_clip: 0.0}
+seeds: {data: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], model: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}
+workers: 2

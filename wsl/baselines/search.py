@@ -112,14 +112,14 @@ def cma_es(ctx: EditContext) -> Params:
     if ctx.budget <= 0:
         return start
     fit = HarmonicFitness(ctx) if ctx.extra.get("fitness") == "harmonic" else FitnessCounter(ctx)
-    names = layer_names(start)
+    names = [k for k in layer_names(start) if k in ctx.extra["trainable"]] if ctx.extra.get("trainable") else layer_names(start)
     Wk, bk = head_names(start)
     n_layers = len(names)
     n_out = start[bk].shape[0]
     merge = ctx.new is not None
 
     def decode(z: np.ndarray) -> Params:
-        p = {}
+        p = {k: start[k].copy() for k in layer_names(start)}      # frozen tensors stay (identical in old/new)
         if merge:
             for i, k in enumerate(names):
                 a = float(np.clip(z[i], -0.5, 1.5))

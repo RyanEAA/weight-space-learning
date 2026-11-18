@@ -375,6 +375,44 @@ def _recipe_new(ctx):
     return recipe_distill_from_new(ctx)
 
 
+def splice_calibrate(ctx: EditContext) -> Params:
+    """Scripted 'splice + calibrate': old-class output columns and biases from W_A, new-class
+    ones from W_B (conv layers from W_B, i.e. the start model), then one scale and one offset
+    for the OLD-class logits relative to the new-class logits, chosen on the probe set with a
+    5 x 5 grid = exactly 25 forward passes (only the relative scale/offset between the two
+    groups matters for the arg-max). Reported as a scripted baseline."""
+    p = copy_params(ctx.start)
+    if ctx.new is None or len(ctx.probe) == 0:
+        return p
+    Wk, bk = head_names(p)
+    new_units = list(ctx.scenario.tasks[ctx.t].active_outputs)
+    old_units = sorted({u for tk in ctx.scenario.tasks[: ctx.t] for u in tk.active_outputs} - set(new_units))
+    p[Wk][:, old_units] = ctx.old[Wk][:, old_units]
+    p[bk][old_units] = ctx.old[bk][old_units]
+    fit = FitnessCounter(ctx)
+    lg = forward(p, ctx.probe.x)
+    c_max = 2.0 * float(np.std(lg))
+    K = max(int(ctx.budget), 4)
+    na = int(np.sqrt(K)); nc = K // na
+    best, best_f = (1.0, 0.0), -np.inf
+
+    def apply(a, c):
+        q = copy_params(p)
+        q[Wk][:, old_units] *= a
+        q[bk][old_units] = a * q[bk][old_units] + c
+        return q
+    for a in np.geomspace(0.5, 8.0, na):
+        for c in np.linspace(-c_max, c_max, nc):
+            f = fit(apply(a, c))
+            if f > best_f:
+                best, best_f = (a, c), f
+    ctx.extra["forward_passes_used"] = fit.calls
+    ctx.extra["forward_examples_used"] = fit.calls * len(ctx.probe)
+    ctx.extra["calib_a"], ctx.extra["calib_c"] = float(best[0]), float(best[1])
+    return apply(*best)
+
+
+METHODS["splice_calibrate"] = splice_calibrate
 METHODS["interp_harmonic"] = interp_harmonic
 METHODS["interp_harmonic_oracle"] = interp_harmonic_oracle
 METHODS["recipe_distill"] = _recipe

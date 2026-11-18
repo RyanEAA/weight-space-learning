@@ -68,7 +68,8 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                 caps: Caps, forward_budget: int = 0, transcript_path: Optional[str] = None,
                 max_tokens: int = 32000, allow_blend: bool = True, repeat: int = 0,
                 sandbox: bool = False, session: Optional[EditSession] = None,
-                sandbox_strict: bool = False, informed: bool = False) -> EpisodeResult:
+                sandbox_strict: bool = False, informed: bool = False,
+                frozen: Optional[List[str]] = None) -> EpisodeResult:
     """``repeat`` tags a repeated attempt on identical inputs (it is written into the first
     user message so that the reply cache does not replay the earlier attempt)."""
     assert condition in CONDITIONS, condition
@@ -83,8 +84,13 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                               max_tool_calls=caps.max_tool_calls, output_unit_names=unit_names,
                               sandbox_enabled=sandbox and condition != "C0")
     session.sandbox_strict = bool(sandbox_strict)
+    session.frozen_layers = list(frozen or [])
     extra_specs = session.extra_tool_specs() if hasattr(session, "extra_tool_specs") else []
     extra_text = session.extra_user_text() if hasattr(session, "extra_user_text") else ""
+    if frozen:
+        extra_text += (f"\n\nPARTIAL FREEZING. In this condition the layers {frozen} were frozen during the fine-tuning on "
+                       f"the new task: they are identical in 'old' and 'new', and the harness refuses edits to them. Only "
+                       f"{[k for k in session.layers if k not in frozen]} can be edited.")
     if isinstance(client, MockClient):
         client.session_ref = session
     stats: Dict[str, Any] = {"condition": condition, "error": "", "submitted": False, "parse_ok": None,
