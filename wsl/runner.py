@@ -236,15 +236,20 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
     if fam == "gradient":
         if cfg["method"] == "hnet_ent":
             from .baselines import hypernet
+            w_a = gradient.finetune(p0, sc.tasks[0], sc, gcfg, cfg["model_seed"]) if trainable else None
             out = hypernet.train_sequence(sc, p0, hypernet.HnetConfig(**cfg["hnet"]), cfg["model_seed"],
-                                          epoch_callback=epoch_cb if cfg["save_curves"] else None)
+                                          epoch_callback=epoch_cb if cfg["save_curves"] else None,
+                                          fixed_from=w_a, trainable=trainable)
         elif cfg["method"] == "hnet_hypercl":
             from .baselines import hypernet_hypercl
+            if trainable:
+                raise ValueError("hnet_hypercl does not support partial-freezing regimes (use hnet_ent)")
             out = hypernet_hypercl.train_sequence(sc, p0, hypernet_hypercl.HypercLConfig(**cfg["hnet"]), cfg["model_seed"],
                                                   epoch_callback=epoch_cb if cfg["save_curves"] else None)
         else:
             out = gradient.train_sequence(cfg["method"], sc, p0, gcfg, cfg["model_seed"],
-                                          epoch_callback=epoch_cb if cfg["save_curves"] else None)
+                                          epoch_callback=epoch_cb if cfg["save_curves"] else None,
+                                          trainable_from_task1=trainable)
         R = out["R"]
         params = out["params_after"][-1]
         row.update(examples_seen=out["examples_seen"], forward_examples=out["forward_examples"],

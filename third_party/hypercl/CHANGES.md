@@ -254,3 +254,119 @@ time per run), so 30 runs ≈ **70 min** with 4-way parallelism. For the paper's
 sequential / ≈ 2.3 h with 4 in parallel. On a Colab T4 the hypernet forward
 passes are faster but the CL2/CL3 test loop (batch size 1, 10k images × 5 embeddings) is
 latency-bound; expect ~1–2 min per run, i.e. ~1 h for 30 runs.
+
+---
+
+## Adaptation to MNIST-1D (wsl/baselines/hypernet_hypercl.py)
+
+Date: 2026-11-18. Method name in the benchmark: `hnet_hypercl` (`wsl/runner.py`, config
+`configs/mnist1d_cnn_hnet_hypercl.yaml`, results in `results/mnist1d_cnn_hnet_hypercl/`). The goal is
+the HNET+ENT row of the MNIST-1D Merge table built from the **authors' components** instead of our
+compact re-implementation (`wsl/baselines/hypernet.py`, method `hnet_ent`). **No file in this
+directory was modified for this**; the module inserts `third_party/hypercl` into `sys.path` at
+import time and imports the classes/functions below (nothing is installed).
+
+### hypercl code used (file : class / function)
+
+| Component | hypercl code | How it is used |
+|---|---|---|
+| Chunked task-conditioned hypernetwork | `mnist/chunked_hyper_model.py:ChunkedHyperNetworkHandler` (which wraps `toy_example/hyper_model.py:HyperNetwork`) | Constructed exactly as the chunked-FC branch of `utils/sim_utils.py:get_hnet_model` (lines 392-398) does for `class_` prefix: `chunk_dim`, `layers=hnet_arch`, `activation_fn=ReLU`, `te_dim`, `ce_dim`, `dropout_rate=-1`, `noise_dim=-1`, `temb_std=-1`. `forward(task_id)` returns the list of main-net weight tensors. |
+| Initialisation | `mnist/train_utils.py:_generate_classifier` lines 258-272 | Re-done verbatim in `build_hypernet`: every hypernet parameter Xavier-uniform (1-D ones zero), then task embeddings `N(0, std_normal_temb=1)` and chunk embeddings `N(0, std_normal_emb=1)`. |
+| Output regulariser | `utils/hnet_regularizer.py:get_current_targets` (stored targets h(e_j; theta*) computed once at the task boundary), `calc_fix_target_reg(hnet, t, targets=..., mnet=..., dTheta=..., dTembs=None, prev_theta=None, prev_task_embs=None, batch_size=None)` | Called with the same arguments as `mnist/train_splitMNIST.py:train_class_one_t` lines 719-730 (`online_target_computation=False`, `hnet_reg_batch_size=-1`, `inds_of_out_heads` not used, so all generated weights incl. the other head are regularised, as in their CL3 runs). |
+| Look-ahead | `utils/optim_step.py:calc_delta_theta(optimizer, use_sgd_change=False, lr, detach_dt=True)` (→ `adam_step`) | Same call as `train_class_one_t` lines 719-721 with the paper defaults `no_lookahead=False`, `use_sgd_change=False`, `backprop_dt=False`. `lookahead: false` in the config passes `dTheta=None` (= `--no_lookahead`). |
+| Task loss | `mnets/classifier_interface.py:Classifier.softmax_and_cross_entropy(logits_of_head_t, one_hot)` | `train_class_one_t` lines 684-700 with `cl_scenario=3`, `infer_output_head=True` (`train_args_default.py:51-53` for `--cl_scenario 3 --infer_task_id`): the loss sees only the current task's head `[t*od, t*od+od]`; `soft_targets=False`. |
+| Optimisers | `train_class_one_t` lines 570-574 | `Adam(hnet.theta, lr=class_lr, betas=(0.9, 0.999))` for theta (= hypernet weights + chunk embeddings) and a second `Adam([hnet.get_task_emb(t)], lr=class_lr_emb)` for the current task embedding; earlier embeddings are untouched (they are not in any optimiser). `train_class_embeddings=True` (paper default) → both step every iteration. |
+| Entropy-based task inference | `mnist/train_splitMNIST.py:test` lines 283-298 and 320-334 (`infer_with_entropy`, `cl_scenario 3`, `infer_output_head`) | For every trained embedding `e`: `Y = softmax(logits[:, e*od:(e+1)*od] / soft_temp)`, `entropy = -sum(Y * log(Y))`, `inf = torch.argmin(entropies)`; prediction = `argmax(softmax(logits_inf[:, head_inf])) + inf*od`, compared with the 10-way label (correct only if task and within-head class are both right). After task t only embeddings `0..t` compete (`entrop_to_test = range(task_id+1)`, line 285-286), as in their `test(task_id=t)` calls during training. |
+| Main-network interface | `mnets/mnet_interface.py:MainNetInterface` (`param_shapes`, `hyper_shapes_learned`, `has_fc_out`, `mask_fc_out`, `forward(x, weights=...)`) | Implemented by our `Cnn1dMainNet` (see below), the same way `mnets/mlp.py:MLP` does it with `no_weights=True`. |
+
+### What is ours (not in hypercl)
+
+1. **Main network.** hypercl has no 1-D CNN. `Cnn1dMainNet(nn.Module, MainNetInterface)` declares
+   `param_shapes = [[16,1,5],[16],[16,16,5],[16],[16,16,3],[16],[10,80],[10]]` (torch layout:
+   conv (out,in,k), head (out,in); 2,986 weights) and computes
+   `relu(conv1d(k5,s2,p2)) -> relu(conv1d(k5,s2,p2)) -> relu(conv1d(k3,s2,p1)) -> flatten -> linear`
+   with `F.conv1d` / `F.linear` from the weight list the hypernetwork returns. `to_params` converts
+   to the `wsl.model` dict (`head.W` transposed to (80,10)); `tests/test_smoke.py::test_hypercl_main_net_matches_wsl_cnn`
+   checks it equals `wsl.model.forward` to 1e-5 and round-trips.
+2. **Data pipeline / batching.** `wsl.data.make_scenario("mnist1d", "class", data_seed, n_tasks=2,
+   classes_per_task=5)` (standardised inputs; 2,388 / 2,412 training and 612 / 588 test examples
+   for digits 0-4 / 5-9 at data seed 0). Mini-batches are shuffled sweeps through the task's training
+   set, as hypercl's `data/dataset.py:Dataset._get_random_batch` does, except that our last batch of an
+   epoch may be smaller than `batch_size` (theirs wraps around into the next sweep).
+3. **Epochs instead of iterations.** hypercl trains `n_iter=2000` iterations per task at batch 128
+   (or `epochs * ceil(n/batch)` when `--epochs` is given, `train_splitMNIST.py:611-616`). We use
+   `epochs=60`, `batch_size=64` (as `configs/mnist1d_cnn_hnet.yaml`): 60 * 38 = 2,280 iterations
+   per task, 288,000 examples seen in total.
+4. **Evaluation batching.** `test()` runs one test example at a time (batch size forced to 1,
+   lines 183-185). We compute the same per-example entropies and arg-mins in one batch; the
+   numbers are identical, only the loop is vectorised.
+5. **Seeding.** `torch.manual_seed(model_seed)` and `np.random.seed(model_seed)` (hypercl's
+   regulariser uses `np.random` for task sub-sampling, unused here) plus a `numpy` Generator for
+   the batch order. Not hypercl's `train_utils.py:72-78` (which also sets cuDNN flags).
+6. **Diagnostics added to the returned `extra`** (not in hypercl): `task_infer_acc` (fraction of
+   pooled test examples whose task was inferred correctly), `nan_entropies` (how many of the
+   N x T entropy values of the final evaluation were NaN, see caveat), `acc_all_stable_ent` /
+   `task_infer_acc_stable_ent` (the same trained model evaluated with the NaN-free entropy
+   `-sum(softmax * log_softmax)`; **diagnostic only**, `acc_all` is always the authors' formula),
+   `chunk_size_effective`, `n_chunks`. `grad_clip` (default 0 = off, as hypercl) is an optional
+   addition of ours and is not used in the sweep.
+
+### Sizes and hyper-parameters (the authors' Split-MNIST classifier-hypernet defaults, `mnist/train_args_default.py:91-96`, `70-80`)
+
+| Quantity | hypercl Split MNIST | Here |
+|---|---|---|
+| main network | MLP 784-400-400-10 (478,410 weights) | our 1-D CNN (2,986 weights, 8 tensors) |
+| hypernet MLP (`class_hnet_arch`) | `10,10`, ReLU | `[10, 10]`, ReLU |
+| task-embedding size (`class_temb_size`) | 96 | 96 |
+| chunk-embedding size (`class_emb_size`) | 96 | 96 |
+| chunk size (`class_hyper_chunks`) | 42,000 (12 chunks) | **2,986 = one chunk** (42,000 > 2,986; `ChunkedHyperNetworkHandler` would otherwise allocate a 42,000-wide output layer and discard 93 % of it; clamping gives `ceil(2986/2986) = 1` chunk, the smallest sensible value). The requested value stays in the config; the effective one is logged (`chunk_size_effective`). |
+| hypernet parameters | 465,672 (ratio 0.97) | **35,174** = chunk emb 1x96 + layer1 192x10+10 + layer2 10x10+10 + output 10x2,986+2,986 + 2 task embeddings x 96 (ratio 11.8 to the main net; our `hnet_ent` uses 31,964) |
+| `class_beta` | 0.01 | 0.01 |
+| `class_lr` / `class_lr_emb` | 1e-3 / 1e-3 (Adam 0.9/0.999) | 1e-3 / 1e-3 (one config key `lr` for both) |
+| look-ahead | on | on |
+| iterations per task | 2,000 x batch 128 | 60 epochs x batch 64 (2,280 iterations) |
+| `soft_temp` | 1 | 1 |
+| gradient clipping | none | none |
+| init | Xavier / zero bias / N(0,1) embeddings | same |
+
+With this init the generated CNN weights start at std ≈ 0.02 (vs 0.06-0.25 for a standard
+Kaiming-uniform init of the same layers) and ~34 % of conv3 units are inactive on the first batch
+(model seed 0); the network nevertheless trains from the first epoch (see smoke run), so the
+per-chunk-offset fix that `wsl/baselines/hypernet.py` needed was **not** applied here.
+
+### Runs performed (Apple M4, CPU, torch 2.15, 2 worker processes)
+
+* Smoke, 3 epochs / task, data seed 0 / model seed 10 (direct call, `verbose=True`): task-0 test
+  accuracy 0.410 → 0.574 → 0.675 after epochs 1-3 (chance 0.2); 0.8 s.
+* Single full run (60 epochs) same seed: task 0 reaches 0.886 at epoch 5, 0.92 at 10, 0.964 at 60;
+  during task 1: [old, new] = [0.915, 0.01] → [0.946, 0.209] (ep 5) → [0.936, 0.415] (ep 20) →
+  [0.833, 0.604] (ep 40) → [0.801, 0.670] (ep 60); all-digit 0.737, task inference 0.748; 8.9 s.
+* Sweep `configs/mnist1d_cnn_hnet_hypercl.yaml`, 10 paired seeds (data 0-9 / model 10-19), 62.6 s
+  wall for all 10 with 2 workers, 12.1 ± 0.2 s per run (`wall_time_total_s`). Mean ± 95 % t-CI:
+  `acc_old` 0.780 ± 0.084, `acc_new` 0.637 ± 0.091, `acc_all` **0.708 ± 0.016**,
+  `task_infer_acc` 0.715 ± 0.017, task-0 accuracy right after task 0 (`R_0_0`) 0.979 ± 0.005.
+  Per-seed `acc_all` (data seed 0..9): 0.737, 0.705, 0.713, 0.722, 0.713, 0.710, 0.660, 0.680,
+  0.728, 0.712.
+* Comparison with our re-implementation `results/mnist1d_cnn_hnet/runs.csv` (`hnet_ent`, beta 0.3,
+  chunk 500, hidden [50,50], 5 seeds 0-4): `acc_all` 0.664 ± 0.068 vs 0.718 ± 0.015 for the same
+  five seeds here (paired difference +0.054, seeds: +0.052, +0.059, +0.108, +0.083, -0.034;
+  paired t-test p = 0.09, n = 5).
+
+### Caveats
+
+* **NaN entropies.** `test()` computes `-sum(Y * log(Y))` on the softmax; when a probability
+  underflows to exactly 0 (logit gap ≳ 90 in float32, which happens here because the task loss
+  is driven to ~0) the entropy is NaN and `torch.argmin` (torch 2.x) returns the NaN entry. In the
+  final pooled evaluation 245-849 of the 2 x 1,200 entropy values per seed were NaN. Evaluating the
+  same trained models with the NaN-free entropy `-sum(softmax * log_softmax)` gives
+  `acc_all_stable_ent` 0.744 ± 0.019 (task inference 0.751), i.e. the authors' formula costs
+  ≈ 3.7 points on this problem under torch 2.15. We kept their formula for `acc_all` because the
+  task was to replicate their test procedure; we could not check what torch 1.4 does on NaN input
+  (see "Possible torch-version-dependent behaviour" above). This did not occur in their own Split
+  MNIST runs (0 of 20,000 vectors, `diag_cl3_s1`).
+* The hypernetwork here is 11.8x larger than the network it generates (one chunk, output layer
+  10 → 2,986); the authors' setting is compressive (ratio 0.97). A chunked configuration closer
+  to theirs (e.g. `chunk_size: 250`) was not run.
+* `class_lr_emb` and `class_lr` are one key (`lr`); both are 1e-3 in the paper defaults.
+* Everything else that `train_splitMNIST.py` does (replay VAE construction, TensorBoard figures,
+  `performance_overview.txt`) is not reproduced; only the classifier-hypernet path is.
