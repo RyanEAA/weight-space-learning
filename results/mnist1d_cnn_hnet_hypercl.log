@@ -4,3 +4,20 @@
 [3/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.715 BWT=-0.482  all=0.713  
 [4/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.718 BWT=-0.140  all=0.722  
 [5/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.713 BWT=-0.307  all=0.713  
+[6/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds5-ms15  ACC=0.708 BWT=-0.163  all=0.710  
+[7/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds6-ms16  ACC=0.662 BWT=-0.159  all=0.660  
+[8/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds7-ms17  ACC=0.679 BWT=-0.228  all=0.680  
+[9/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds8-ms18  ACC=0.727 BWT=-0.153  all=0.728  
+[10/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds9-ms19  ACC=0.714 BWT=-0.129  all=0.712  
+[hnet_hypercl] main net 2986 weights in 8 tensors; chunk size 2986 (requested 42000) -> 1 chunk(s); hnet params 35174; temb 96, cemb 96, arch [10, 10]
+[hnet_hypercl] main net 2986 weights in 8 tensors; chunk size 2986 (requested 42000) -> 1 chunk(s); hnet params 35174; temb 96, cemb 96, arch [10, 10]
+[hnet_hypercl] main net 2986 weights in 8 tensors; chunk size 2986 (requested 42000) -> 1 chunk(s); hnet params 35174; temb 96, cemb 96, arch [10, 10]
+[hnet_hypercl] main net 2986 weights in 8 tensors; chunk size 2986 (requested 42000) -> 1 chunk(s); hnet params 35174; temb 96, cemb 96, arch [10, 10]
+[hnet_hypercl] main net 2986 weights in 8 tensors; chunk size 2986 (requested 42000) -> 1 chunk(s); hnet params 35174; temb 96, cemb 96, arch [10, 10]
+[hnet_hypercl] main net 2986 weights in 8 tensors; chunk size 2986 (requested 42000) -> 1 chunk(s); hnet params 35174; temb 96, cemb 96, arch [10, 10]
+[hnet_hypercl] main net 2986 weights in 8 tensors; chunk size 2986 (requested 42000) -> 1 chunk(s); hnet params 35174; temb 96, cemb 96, arch [10, 10]
+[hnet_hypercl] main net 2986 weights in 8 tensors; chunk size 2986 (requested 42000) -> 1 chunk(s); hnet params 35174; temb 96, cemb 96, arch [10, 10]
+[hnet_hypercl] main net 2986 weights in 8 tensors; chunk size 2986 (requested 42000) -> 1 chunk(s); hnet params 35174; temb 96, cemb 96, arch [10, 10]
+[hnet_hypercl] main net 2986 weights in 8 tensors; chunk size 2986 (requested 42000) -> 1 chunk(s); hnet params 35174; temb 96, cemb 96, arch [10, 10]
+
+done in 62.6s; results in results/mnist1d_cnn_hnet_hypercl/runs.csv

@@ -160,6 +160,48 @@ budget:
   max_dollars: 80
 ```
 
+### `configs/mnist1d_cnn_balance.yaml`
+
+```yaml
+name: mnist1d_cnn_balance
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad:
+    epochs: 60
+    lr: 0.002
+    batch_size: 64
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+grids:
+- method:
+  - interp_harmonic
+  - cma_es_harmonic
+  forward_budget:
+  - 25
+- method:
+  - interp_harmonic_oracle
+seeds:
+  data:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  model:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+workers: 3
+```
+
 ### `configs/mnist1d_cnn_baselines.yaml`
 
 ```yaml
@@ -262,6 +304,81 @@ seeds:
 workers: 2
 ```
 
+### `configs/mnist1d_cnn_freeze.yaml`
+
+```yaml
+name: mnist1d_cnn_freeze
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad:
+    epochs: 60
+    lr: 0.002
+    batch_size: 64
+    ewc_lambda: 100.0
+    buffer_per_class: 10
+  hnet:
+    emb_size: 8
+    chunk_emb_size: 8
+    chunk_size: 500
+    hidden:
+    - 50
+    - 50
+    beta: 0.3
+    epochs: 60
+    lr: 0.001
+    batch_size: 64
+    grad_clip: 1.0
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+grids:
+- freeze_regime:
+  - last
+  - head
+  method:
+  - naive
+  - ewc
+  - er
+  - agem
+  - hnet_ent
+  - joint
+  - naive_ws
+  - weight_align
+  - average
+  - interp_probe
+- freeze_regime:
+  - last
+  - head
+  method:
+  - bias_calib
+  - splice_calibrate
+  - interp_harmonic
+  - cma_es
+  forward_budget:
+  - 25
+- freeze_regime:
+  - full
+  method:
+  - splice_calibrate
+  forward_budget:
+  - 25
+seeds:
+  data:
+  - 0
+  - 1
+  - 2
+  model:
+  - 10
+  - 11
+  - 12
+workers: 3
+```
+
 ### `configs/mnist1d_cnn_hnet.yaml`
 
 ```yaml
@@ -345,6 +462,57 @@ seeds:
   - 13
   - 14
 workers: 3
+```
+
+### `configs/mnist1d_cnn_hnet_hypercl.yaml`
+
+```yaml
+name: mnist1d_cnn_hnet_hypercl
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  method: hnet_hypercl
+  hnet:
+    epochs: 60
+    lr: 0.001
+    beta: 0.01
+    batch_size: 64
+    chunk_size: 42000
+    temb_size: 96
+    cemb_size: 96
+    hnet_arch:
+    - 10
+    - 10
+    lookahead: true
+    grad_clip: 0.0
+seeds:
+  data:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  model:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+workers: 2
 ```
 
 ### `configs/mnist1d_cnn_recipe.yaml`

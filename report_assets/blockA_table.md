@@ -2,7 +2,7 @@
 
 Task-averaged final test accuracy (%), mean ± SEM over seeds. Paper: n = 20 seeds. hypercl = the authors' code (third_party/hypercl, commit e325678) with the paper's default flags; 'local' = ported to Python 3.13 / torch 2.15 on CPU (scripts/run_blockA_local.py); 'Colab' = original environment, Python 3.7 / torch 1.4.0 (notebooks/blockA_colab.ipynb). 'compact' = our approximate re-implementation (wsl/baselines/hypernet.py) with hypercl's hyper-parameters.
 
-| scenario | paper (n=20) | hypercl, local torch 2.15 | hypercl, Colab torch 1.4 | compact re-implementation (ours) |
+| scenario | paper (n=20) | hypercl, local (torch 2.15, CPU) | hypercl, paper environment (torch 1.4, Colab) | approximate re-implementation (ours) |
 |---|---|---|---|---|
 | CL1 (task-IL) | 99.79 ± 0.01 | 99.72 ± 0.03 (n=10) | not run | 99.65 ± 0.03 (n=3) |
 | CL2 (domain-IL) | 87.01 ± 0.47 | 85.53 ± 0.62 (n=10) | not run | 79.24 ± 0.62 (n=3) |
