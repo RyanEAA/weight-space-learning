@@ -67,13 +67,13 @@ def label(row: pd.Series) -> str:
         if str(row.get("llm.informed", "")).lower() == "true":
             lab += " + informed prompt"
         return lab
-    if m in ("random_search", "es_1p1", "cma_es", "bias_calib"):
+    if m in ("random_search", "es_1p1", "cma_es", "cma_es_harmonic", "bias_calib", "interp_harmonic"):
         return f"{m} K={int(row['forward_budget'])}"
     if m == "ewc" and "grad.ewc_lambda" in row and row["grad.ewc_lambda"] == row["grad.ewc_lambda"]:
         return f"ewc λ={row['grad.ewc_lambda']:g}"
     if m == "random_edit":
         return "random edit (control)"
-    return {"interp_oracle": "interp (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (ridge fit on the probe set)", "probe_head_oracle": "linear-probe head (ORACLE: fit on the full training split)", "recipe_distill": "scripted LLM recipe: distill+augment on probes from 0.5 avg (fits)", "recipe_distill_from_new": "scripted LLM recipe from W_B (fits)", "hnet_ent": "HNET+ENT (approx. reimpl.)"}.get(m, m)
+    return {"interp_oracle": "interp (ORACLE, test set)", "interp_harmonic_oracle": "interp, harmonic-chosen (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (ridge fit on the probe set)", "probe_head_oracle": "linear-probe head (ORACLE: fit on the full training split)", "recipe_distill": "scripted LLM recipe: distill+augment on probes from 0.5 avg (fits)", "recipe_distill_from_new": "scripted LLM recipe from W_B (fits)", "hnet_ent": "HNET+ENT (approx. reimpl.)"}.get(m, m)
 
 
 def load(paths):
@@ -114,7 +114,7 @@ def block_a_table(out_dir):
              "'local' = ported to Python 3.13 / torch 2.15 on CPU (scripts/run_blockA_local.py); "
              "'Colab' = original environment, Python 3.7 / torch 1.4.0 (notebooks/blockA_colab.ipynb). "
              "'compact' = our approximate re-implementation (wsl/baselines/hypernet.py) with hypercl's hyper-parameters.", "",
-             "| scenario | paper (n=20) | hypercl, local torch 2.15 | hypercl, Colab torch 1.4 | compact re-implementation (ours) |",
+             "| scenario | paper (n=20) | hypercl, local (torch 2.15, CPU) | hypercl, paper environment (torch 1.4, Colab) | approximate re-implementation (ours) |",
              "|---|---|---|---|---|"]
     local = _read_block_a("report_assets/blockA_results.csv")
     colab = _read_block_a("report_assets/blockA_results_colab.csv")

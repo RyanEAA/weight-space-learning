@@ -21,7 +21,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..model import Params, flatten, head_names, layer_names, unflatten
-from .weightspace import EditContext, FitnessCounter, average, imprint
+from .weightspace import EditContext, FitnessCounter, average, imprint, probe_harmonic
 
 
 def _start(ctx: EditContext) -> Params:
@@ -79,6 +79,25 @@ def es_1p1(ctx: EditContext) -> Params:
     return unflatten(x, start)
 
 
+class HarmonicFitness(FitnessCounter):
+    """Balance-matched fitness: harmonic mean of per-task probe accuracy (+ the same log-p tie-breaker)."""
+
+    def __call__(self, p: Params) -> float:
+        self.calls += 1
+        return probe_harmonic(p, self.ctx) + 0.01 * (probe_fitness_logp(p, self.ctx))
+
+
+def probe_fitness_logp(p: Params, ctx: EditContext) -> float:
+    from .weightspace import probe_fitness, probe_accuracy
+    return probe_fitness(p, ctx) - probe_accuracy(p, ctx)        # the 0.01 * mean log p term alone (x100)
+
+
+def cma_es_harmonic(ctx: EditContext) -> Params:
+    """CMA-ES with the harmonic-mean fitness (balance-matched); otherwise identical to cma_es."""
+    ctx.extra["fitness"] = "harmonic"
+    return cma_es(ctx)
+
+
 def cma_es(ctx: EditContext) -> Params:
     """CMA-ES over a low-dimensional merge parameterisation.
 
@@ -92,7 +111,7 @@ def cma_es(ctx: EditContext) -> Params:
     start = _start(ctx)
     if ctx.budget <= 0:
         return start
-    fit = FitnessCounter(ctx)
+    fit = HarmonicFitness(ctx) if ctx.extra.get("fitness") == "harmonic" else FitnessCounter(ctx)
     names = layer_names(start)
     Wk, bk = head_names(start)
     n_layers = len(names)
@@ -137,4 +156,4 @@ def cma_es(ctx: EditContext) -> Params:
     return decode(best_z)
 
 
-METHODS = {"random_search": random_search, "es_1p1": es_1p1, "cma_es": cma_es}
+METHODS = {"random_search": random_search, "es_1p1": es_1p1, "cma_es": cma_es, "cma_es_harmonic": cma_es_harmonic}

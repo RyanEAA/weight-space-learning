@@ -78,7 +78,7 @@ def merge_cfg(cfg: Dict[str, Any]) -> Dict[str, Any]:
     # the forward-pass budget only exists in condition C2 (and for the search family)
     if out["method"] == "llm" and out["llm"].get("condition") != "C2":
         out["forward_budget"] = 0
-    if method_family(out["method"]) == "ws" and out["method"] not in ("random_edit", "interp_probe", "bias_calib", "probe_head"):
+    if method_family(out["method"]) == "ws" and out["method"] not in ("random_edit", "interp_probe", "bias_calib", "probe_head", "interp_harmonic"):
         out["forward_budget"] = 0
     if out["method"] != "llm" and not (out.get("experiment") == "loop" and out["loop"].get("method") == "llm"):
         out["repeat"] = 0

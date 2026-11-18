@@ -1,0 +1,19 @@
+# Balance-matched baselines (B4): alpha / CMA-ES chosen for the probe HARMONIC mean of old/new accuracy.
+name: mnist1d_cnn_balance
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad: {epochs: 60, lr: 0.002, batch_size: 64}
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+grids:
+  - method: [interp_harmonic, cma_es_harmonic]
+    forward_budget: [25]
+  - method: [interp_harmonic_oracle]
+seeds: {data: [0, 1, 2, 3, 4], model: [10, 11, 12, 13, 14]}
+workers: 3

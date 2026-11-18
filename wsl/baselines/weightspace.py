@@ -99,6 +99,26 @@ def probe_fitness(p: Params, ctx: EditContext) -> float:
     return float(np.mean(accs) + 0.01 * np.mean(lps))
 
 
+def probe_task_accuracies(p: Params, ctx: EditContext) -> Dict[int, float]:
+    pr = ctx.probe
+    out = {}
+    for tid in np.unique(pr.task_ids):
+        m = pr.task_ids == tid
+        active = ctx.scenario.tasks[int(tid)].active_outputs if ctx.scenario.il_type == "task" else None
+        out[int(tid)] = accuracy(p, pr.x[m], pr.y[m], active)
+    return out
+
+
+def harmonic(vals) -> float:
+    v = np.asarray(list(vals), dtype=float)
+    return float(len(v) / np.sum(1.0 / (v + 1e-9))) if len(v) else float("nan")
+
+
+def probe_harmonic(p: Params, ctx: EditContext) -> float:
+    """Harmonic mean over tasks of the per-task probe accuracy (balance-matched fitness)."""
+    return harmonic(probe_task_accuracies(p, ctx).values())
+
+
 def probe_accuracy(p: Params, ctx: EditContext) -> float:
     """Task-balanced accuracy on the probe set: the mean over tasks of the per-task
     accuracy (respecting task-IL masking). Balancing matters because the probe set
@@ -138,6 +158,31 @@ def interp_probe(ctx: EditContext, n_alphas: int = 11) -> Params:
     scores = [fit(_lerp(ctx.old, ctx.new, a)) for a in alphas]
     ctx.extra["forward_passes_used"] = fit.calls
     ctx.extra["forward_examples_used"] = fit.calls * len(ctx.probe)
+    ctx.extra["chosen_alpha"] = float(alphas[int(np.argmax(scores))])
+    return _lerp(ctx.old, ctx.new, alphas[int(np.argmax(scores))])
+
+
+def interp_harmonic(ctx: EditContext) -> Params:
+    """Interpolation old -> new with alpha chosen to maximise the probe HARMONIC mean of the
+    per-task accuracies; exactly ``budget`` alphas on a 0..1 grid (K=25 -> 25 forward passes)."""
+    if ctx.new is None:
+        return copy_params(ctx.old)
+    n = max(int(ctx.budget), 2)
+    alphas = np.linspace(0, 1, n)
+    scores = [probe_harmonic(_lerp(ctx.old, ctx.new, a), ctx) for a in alphas]
+    ctx.extra["forward_passes_used"] = n
+    ctx.extra["forward_examples_used"] = n * len(ctx.probe)
+    ctx.extra["chosen_alpha"] = float(alphas[int(np.argmax(scores))])
+    return _lerp(ctx.old, ctx.new, alphas[int(np.argmax(scores))])
+
+
+def interp_harmonic_oracle(ctx: EditContext, n_alphas: int = 21) -> Params:
+    """ORACLE: alpha maximising the harmonic mean of the per-task TEST accuracies."""
+    if ctx.new is None:
+        return copy_params(ctx.old)
+    alphas = np.linspace(0, 1, n_alphas)
+    tasks = ctx.scenario.tasks[: ctx.t + 1]
+    scores = [harmonic(eval_task(_lerp(ctx.old, ctx.new, a), tk, ctx.scenario.il_type) for tk in tasks) for a in alphas]
     ctx.extra["chosen_alpha"] = float(alphas[int(np.argmax(scores))])
     return _lerp(ctx.old, ctx.new, alphas[int(np.argmax(scores))])
 
@@ -330,5 +375,7 @@ def _recipe_new(ctx):
     return recipe_distill_from_new(ctx)
 
 
+METHODS["interp_harmonic"] = interp_harmonic
+METHODS["interp_harmonic_oracle"] = interp_harmonic_oracle
 METHODS["recipe_distill"] = _recipe
 METHODS["recipe_distill_from_new"] = _recipe_new
