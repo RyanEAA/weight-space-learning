@@ -59,7 +59,7 @@ DEFAULTS: Dict[str, Any] = {
     "freeze_regime": "full",          # full | last | head  (wsl.freeze: layers that train on task B)
     "repeat": 0,                      # repeated attempt on identical inputs (LLM variance)
     "llm": {"condition": "C2", "backend": "api", "model": "claude-opus-5-5", "effort": "medium",
-            "max_tokens": 32000, "allow_blend": True, "sandbox": False, "sandbox_strict": False, "informed": False, "caps": {}, "cli": {}},
+            "max_tokens": 32000, "allow_blend": True, "sandbox": False, "sandbox_strict": False, "informed": False, "wb_only": False, "caps": {}, "cli": {}},
     "experiment": "merge",            # merge | loop  (loop = wsl.loop, 'LLM in the loop')
     "loop": {"method": "naive", "checkins": [0, 10, 38], "forward_budget": 10, "probe_per_class": 10,
              "probe_old": False, "n_protect": 0},
@@ -139,10 +139,11 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
                                        for k, v in sorted(diffs.items()) if k not in ("epochs", "lr", "batch_size", "chunk_size"))
     if cfg["method"] == "hnet_hypercl":
         from .baselines.hypernet_hypercl import HypercLConfig
-        diffs = {k: v for k, v in cfg["hnet"].items() if v != getattr(HypercLConfig(), k, None)}
+        diffs = {k: v for k, v in cfg["hnet"].items() if v != getattr(HypercLConfig(), k, None)
+                 and k not in ("epochs", "lr", "batch_size", "chunk_size")}
         if diffs:
             parts[0] += "-" + "-".join(f"{k}{v}" if not isinstance(v, list) else f"{k}{'x'.join(map(str, v))}"
-                                       for k, v in sorted(diffs.items()) if k not in ("epochs", "lr", "batch_size", "chunk_size"))
+                                       for k, v in sorted(diffs.items()))
     arch = "" if cfg["arch"] == "mlp" else f"{cfg['arch']}-"
     parts.append(f"{cfg['dataset']}-{cfg['il_type']}-T{cfg['n_tasks']}-{arch}w{cfg['width']}")
     if fam != "gradient":
@@ -151,6 +152,8 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
         parts.append("sbstrict" if cfg["llm"].get("sandbox_strict") else "sb")
     if fam == "llm" and cfg["llm"].get("informed"):
         parts.append("inf")
+    if fam == "llm" and cfg["llm"].get("wb_only"):
+        parts.append("wbonly")
     if cfg["hidden_shuffle"]:
         parts.append("hs")
     if cfg["input_perm_control"]:
@@ -305,7 +308,8 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
                                  repeat=cfg["repeat"], sandbox=bool(llm.get("sandbox", False)),
                                  sandbox_strict=bool(llm.get("sandbox_strict", False)),
                                  informed=bool(llm.get("informed", False)),
-                                 frozen=frozen_layers(regime, list(p0)) if trainable else None)
+                                 frozen=frozen_layers(regime, list(p0)) if trainable else None,
+                                 wb_only=bool(llm.get("wb_only", False)))
                 params = ep.params
                 st = dict(ep.stats)
             st.update({k: v for k, v in edit_stats(start, params).items()})

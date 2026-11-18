@@ -162,6 +162,7 @@ class HypercLModel:
         self.hnet = build_hypernet(self.mnet, scenario.n_tasks, cfg)
         self.n_trained = 0
         self.nan_entropies = 0                        # diagnostic (CHANGES.md: NaN entropy on p == 0)
+        self.stable_entropy = False
 
     def _units(self, t: int) -> List[int]:
         return list(self.sc.tasks[t].active_outputs)
@@ -185,7 +186,10 @@ class HypercLModel:
             units = list(range(self.sc.n_outputs)) if il == "domain" else self._units(e)   # CL2: [0, od]; CL3: head e
             sub = lg[:, units]
             Y = F.softmax(sub / self.cfg.soft_temp, -1)
-            ents.append(-1 * torch.sum(Y * torch.log(Y), dim=1))   # same formula as test(), per example
+            if self.stable_entropy:                   # diagnostic only: NaN-free entropy (not the authors' formula)
+                ents.append(-1 * torch.sum(Y * F.log_softmax(sub / self.cfg.soft_temp, -1), dim=1))
+            else:
+                ents.append(-1 * torch.sum(Y * torch.log(Y), dim=1))   # same formula as test(), per example
             preds.append(np.array(units)[sub.argmax(1).numpy()])
         ents = torch.stack(ents, 1)                   # (N, T)
         self.nan_entropies += int(torch.isnan(ents).sum())
@@ -289,15 +293,21 @@ def train_sequence(scenario: Scenario, params0: Params, cfg: HypercLConfig, mode
                 epoch_callback(t, epoch, model.main_params(t), examples_seen, forward_examples,
                                accs=accs, acc_all=model.eval_union(t))
             if verbose:
-                print(f"  task {t} epoch {epoch}: loss {float(loss_task):.3f} acc {np.round(model.eval_all()[: t + 1], 3)}")
+                print(f"  task {t} epoch {epoch}: loss {loss_task.item():.3f} acc {np.round(model.eval_all()[: t + 1], 3)}")
         model.n_trained = t + 1
         params_after.append(model.main_params(t))
         R[t] = model.eval_all()
+    model.nan_entropies = 0                           # report the count for the final pooled evaluation only
     acc_all, task_acc = model.eval_union(T - 1, with_task_acc=True)
+    nan_count = int(model.nan_entropies)
+    model.stable_entropy = True                       # diagnostic: same model, NaN-free entropy
+    acc_all_stable, task_acc_stable = model.eval_union(T - 1, with_task_acc=True)
+    model.stable_entropy = False
     return {"R": R, "params_after": params_after, "examples_seen": examples_seen,
             "forward_examples": forward_examples, "memory_floats": model.memory_floats(),
             "extra": {"acc_all": acc_all, "hnet_params": model.memory_floats(),
                       "inference_passes_per_example": T if scenario.il_type != "task" else 1,
                       "task_infer_acc": task_acc, "chunk_size_effective": int(hnet.chunk_dim_effective),
-                      "n_chunks": int(hnet._num_chunks), "nan_entropies": int(model.nan_entropies)},
+                      "n_chunks": int(hnet._num_chunks), "nan_entropies": nan_count,
+                      "acc_all_stable_ent": acc_all_stable, "task_infer_acc_stable_ent": task_acc_stable},
             "model": model}

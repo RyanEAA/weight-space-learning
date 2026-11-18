@@ -274,3 +274,38 @@ def test_run_python_tool_hidden_unless_enabled():
     assert len(s.sandbox_runs) == 1 and s.sandbox_runs[0]["code"].startswith("working")
     text, err = s.dispatch("run_python", {"code": "working['head.b'] = np.zeros(2)"})
     assert err and "shape" in text and np.all(s.working["head.b"] == 1.0)
+
+
+def test_hypercl_main_net_matches_wsl_cnn():
+    """The hypercl MainNetInterface wrapper of the 1-D CNN computes the same function as wsl.model."""
+    import torch
+    from wsl.baselines.hypernet_hypercl import Cnn1dMainNet
+
+    p = init_params(40, 16, 10, 3, "cnn1d")
+    m = Cnn1dMainNet(p)
+    assert sum(int(np.prod(s)) for s in m.param_shapes) == 2986
+    ws = [torch.from_numpy(p[k].T.copy() if k == "head.W" else p[k]) for k in p]
+    x = np.random.default_rng(0).normal(size=(7, 40)).astype(np.float32)
+    assert np.allclose(m.forward(torch.from_numpy(x), ws).numpy(), forward(p, x), atol=1e-5)
+    q = m.to_params(ws)
+    assert list(q) == list(p) and all(np.array_equal(q[k], p[k]) for k in p)
+
+
+def test_hypercl_train_sequence_runs():
+    """Two tiny class-IL tasks on 40-d inputs through the authors' hypernet + regulariser + entropy inference."""
+    from wsl.baselines.hypernet_hypercl import HypercLConfig, train_sequence
+
+    rng = np.random.default_rng(0)
+    tasks = []
+    for t in range(2):
+        cls = list(range(5 * t, 5 * t + 5))
+        x = rng.normal(size=(64, 40)).astype(np.float32)
+        y = rng.choice(cls, 64)
+        tasks.append(Task(t, "", cls, x, y, x[:16], y[:16], cls))
+    sc = Scenario("toy/class", "toy", "class", 40, 10, tasks)
+    p0 = init_params(40, 16, 10, 0, "cnn1d")
+    out = train_sequence(sc, p0, HypercLConfig(epochs=2, batch_size=32), 0)
+    assert out["R"].shape == (2, 2) and len(out["params_after"]) == 2
+    assert list(out["params_after"][1]) == list(p0) and out["params_after"][1]["head.W"].shape == (80, 10)
+    assert out["extra"]["n_chunks"] == 1 and out["extra"]["chunk_size_effective"] == 2986
+    assert out["examples_seen"] == 2 * 2 * 64 and out["memory_floats"] == out["extra"]["hnet_params"]

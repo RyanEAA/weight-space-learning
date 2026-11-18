@@ -1,0 +1,23 @@
+# C7: Opus 5.5, K=25, harness only (no sandbox), under the partial-freezing regimes. The harness
+# refuses edits to frozen layers and the prompt states which layers were frozen. 3 seeds x 1 episode
+# per regime = 6 episodes. Launch only after the dry-run cost was shown and approved.
+name: freeze_opus
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad: {epochs: 60, lr: 0.002, batch_size: 64}
+  method: llm
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+  forward_budget: 25
+  llm: {backend: claude-cli, condition: C2, model: claude-opus-5-5, effort: high, allow_blend: false,
+        caps: {max_tool_calls: 60}, cli: {max_turns: 80, timeout_s: 3600}}
+grid:
+  freeze_regime: [last, head]
+seeds: {data: [0, 1, 2], model: [10, 11, 12]}
+budget: {max_dollars: 60}

@@ -66,6 +66,8 @@ def label(row: pd.Series) -> str:
             lab += " + sandbox, weights-only" if str(row.get("llm.sandbox_strict", "")).lower() == "true" else " + sandbox (fitting possible)"
         if str(row.get("llm.informed", "")).lower() == "true":
             lab += " + informed prompt"
+        if str(row.get("llm.wb_only", "")).lower() == "true":
+            lab += ", W_B only"
         return lab
     if m in ("random_search", "es_1p1", "cma_es", "cma_es_harmonic", "bias_calib", "interp_harmonic"):
         return f"{m} K={int(row['forward_budget'])}"
@@ -495,6 +497,75 @@ def loop_assets(out_dir, paths=LOOP_INPUTS):
     fig.tight_layout(rect=(0, 0.1, 1, 1)); fig.savefig(os.path.join(out_dir, "fig_loop_curve.png")); plt.close(fig)
 
 
+REGIME_INPUTS = ["results/mnist1d_cnn_baselines/runs.csv", "results/mnist1d_cnn_hnet/runs.csv", "results/mnist1d_cnn_balance/runs.csv",
+                 "results/main_llm/runs.csv", "results/mnist1d_cnn_freeze/runs.csv", "results/freeze_opus/runs.csv",
+                 "results/freeze_random_edit/runs.csv"]
+
+
+def regime_assets(out_dir, seeds=(0, 1, 2)):
+    """C8: regime_table.md and fig_regimes.png: all-digit and harmonic accuracy vs. regime
+    (full / last conv + head / head only), one line per method, Opus with per-seed points."""
+    dfs = [pd.read_csv(p).assign(source=p) for p in REGIME_INPUTS if os.path.exists(p)]
+    if not dfs:
+        return
+    df = pd.concat(dfs, ignore_index=True, sort=False)
+    df = df[df.get("errors", pd.Series([""] * len(df))).fillna("") == ""] if "errors" in df else df
+    df["freeze_regime"] = df["freeze_regime"].fillna("full") if "freeze_regime" in df else "full"
+    df["perm"] = df["input_perm_control"].fillna(False).astype(bool) if "input_perm_control" in df else False
+    df = df[(df["dataset"] == "mnist1d") & (~df["perm"]) & (df["data_seed"].isin(seeds))]
+    df["label"] = df.apply(label, axis=1)
+    df["harm"] = 2 * df["acc_old"] * df["acc_new"] / (df["acc_old"] + df["acc_new"] + 1e-12)
+    want = ["joint", "er", "agem", "ewc λ=100", "HNET+ENT (approx. reimpl.)", "naive W_B", "weight_align", "bias_calib K=25",
+            "splice_calibrate K=25", "interp_probe", "interp_harmonic K=25", "average", "cma_es K=25",
+            "LLM C2 claude-opus-5-5 K=25", "LLM C2 claude-opus-5-5 K=25, W_B only", "probe-fitted head (ridge fit on the probe set)",
+            "random edit (control)"]
+    df = df[df["label"].isin(want)]
+    ps = df.groupby(["label", "freeze_regime", "data_seed"], as_index=False)[["acc_old", "acc_new", "acc_all", "harm"]].mean()
+    regs = ["full", "last", "head"]
+    md = ["# Partial-freezing regimes (task B trains: full = all layers; last = conv3 + head; head = output layer only)", "",
+          f"Seeds {', '.join('ds' + str(s) for s in seeds)}; frozen layers are taken from W_A for every method. "
+          "Cells: all-digit accuracy (harmonic mean of old/new, post-hoc), mean over seeds.", "",
+          "| method | " + " | ".join(regs) + " |", "|---|" + "---|" * len(regs)]
+    for l in want:
+        cells = []
+        for r in regs:
+            g = ps[(ps["label"] == l) & (ps["freeze_regime"] == r)]
+            cells.append(f"{g['acc_all'].mean():.3f} ({g['harm'].mean():.3f}) n={len(g)}" if len(g) else "--")
+        if any(c != "--" for c in cells):
+            md.append(f"| {l} | " + " | ".join(cells) + " |")
+    md += ["", "## Per seed (old / new / all)", ""]
+    for r in regs:
+        md += [f"### regime {r}", "", "| method | " + " | ".join(f"ds{s}" for s in seeds) + " |", "|---|" + "---|" * len(seeds)]
+        for l in want:
+            g = ps[(ps["label"] == l) & (ps["freeze_regime"] == r)].set_index("data_seed")
+            if len(g):
+                md.append(f"| {l} | " + " | ".join(f"{g.loc[s, 'acc_old']:.3f} / {g.loc[s, 'acc_new']:.3f} / {g.loc[s, 'acc_all']:.3f}" if s in g.index else "--" for s in seeds) + " |")
+        md.append("")
+    open(os.path.join(out_dir, "regime_table.md"), "w").write("\n".join(md) + "\n")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+    palette = plt.cm.tab20(np.linspace(0, 1, len(want)))
+    for ax, key, title in zip(axes, ("acc_all", "harm"), ("all-digit accuracy", "harmonic mean of old/new accuracy (post-hoc)")):
+        for i, l in enumerate(want):
+            ys, xs = [], []
+            for j, r in enumerate(regs):
+                g = ps[(ps["label"] == l) & (ps["freeze_regime"] == r)]
+                if len(g):
+                    xs.append(j); ys.append(g[key].mean())
+                    if l.startswith("LLM"):
+                        ax.scatter([j + 0.04 * (k - 1) for k in range(len(g))], g[key].values, color=CAT[1], s=22, zorder=5)
+            if xs:
+                ax.plot(xs, ys, marker="o" if not l.startswith("LLM") else "*", markersize=4 if not l.startswith("LLM") else 10,
+                        color=CAT[1] if l.startswith("LLM") else palette[i], linewidth=1.8 if l.startswith("LLM") else 1.0,
+                        label=l if key == "acc_all" else None)
+        ax.set_xticks(range(len(regs))); ax.set_xticklabels(["full fine-tune", "last conv + head", "head only"])
+        ax.set_title(title, fontsize=9, color=INK); ax.set_ylim(0, 1)
+    axes[0].set_ylabel("test accuracy")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, fontsize=6.5, loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, -0.02))
+    fig.suptitle("Merge under partial freezing of task-B training (seeds 0-2; Opus per-seed points)", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0.14, 1, 1)); fig.savefig(os.path.join(out_dir, "fig_regimes.png")); plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", nargs="*", default=INPUTS)
@@ -512,6 +583,7 @@ def main():
         llm_examples(df, a.out)
     methods_notes(df, a.out)
     loop_assets(a.out)
+    regime_assets(a.out)
     print("written to", a.out, ":", sorted(os.listdir(a.out)))
 
 

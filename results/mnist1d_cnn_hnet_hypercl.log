@@ -1,0 +1,6 @@
+10 runs in sweep 'mnist1d_cnn_hnet_hypercl', 0 already done, 10 to run -> results/mnist1d_cnn_hnet_hypercl/runs.csv
+[1/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds1-ms11  ACC=0.711 BWT=-0.070  all=0.705  
+[2/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds0-ms10  ACC=0.735 BWT=-0.163  all=0.737  
+[3/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds2-ms12  ACC=0.715 BWT=-0.482  all=0.713  
+[4/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds3-ms13  ACC=0.718 BWT=-0.140  all=0.722  
+[5/10] hnet_hypercl_mnist1d-class-T2-cnn1d-w16_ds4-ms14  ACC=0.713 BWT=-0.307  all=0.713  

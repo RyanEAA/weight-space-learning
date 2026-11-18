@@ -69,10 +69,13 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                 max_tokens: int = 32000, allow_blend: bool = True, repeat: int = 0,
                 sandbox: bool = False, session: Optional[EditSession] = None,
                 sandbox_strict: bool = False, informed: bool = False,
-                frozen: Optional[List[str]] = None) -> EpisodeResult:
+                frozen: Optional[List[str]] = None, wb_only: bool = False) -> EpisodeResult:
     """``repeat`` tags a repeated attempt on identical inputs (it is written into the first
     user message so that the reply cache does not replay the earlier attempt)."""
     assert condition in CONDITIONS, condition
+    if wb_only:
+        references = {}                      # ablation: the model sees W_B only
+        mode = "wb_only"
     t0 = time.time()
     usage = Usage()
     tr = Transcript(transcript_path)

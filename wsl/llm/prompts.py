@@ -40,6 +40,9 @@ MODE_TEXT = {
              "parameters after plain fine-tuning on the new task; accurate on it, has largely forgotten "
              "the old tasks). The 'working' model starts as a copy of 'new'. Combine, repair or rewrite "
              "it as you see fit.",
+    "wb_only": "You are given ONLY the 'working' model (no reference models). It was trained on the old task, then "
+               "fine-tuned on the new task with its feature layers frozen (only the output layer changed), and it now "
+               "forgets the old task: its old-class outputs no longer win. Repair it by editing the output layer.",
     "loop": "You are given the 'old' reference model (the parameters before any training on the new task) "
             "and the 'working' model, which is the network as it stands right now, part-way through training on "
             "the new task. Edit it and/or set a protection map for the training that follows (see below).",

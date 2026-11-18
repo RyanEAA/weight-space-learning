@@ -171,6 +171,8 @@ def main():
                 cond += " + sandbox, weights-only" if str(r.get("llm.sandbox_strict", "")).lower() == "true" else " + sandbox (fitting possible)"
             if str(r.get("llm.informed", "")).lower() == "true":
                 cond += " + informed prompt"
+            if str(r.get("llm.wb_only", "")).lower() == "true":
+                cond += ", W_B only"
             wb_old, wb_new, wb_all = wb_accuracy(r)
             rows.append({"episode": r["run_id"], "condition": cond, "repeat": int(r.get("repeat", 0) or 0),
                          "acc_old": r["acc_old"], "acc_new": r["acc_new"], "acc_all": r["acc_all"], "wb_all": wb_all,
