@@ -5,8 +5,9 @@ Test accuracy of the final model, mean ± 95 % t-interval over seeds. All-digit 
 | method | n | old (0-4) | new (5-9) | all digits | harmonic(old,new) [post-hoc] | min(old,new) [post-hoc] | forgetting | fwd passes | fwd examples |
 |---|---|---|---|---|---|---|---|---|---|
 | joint | 5 | 0.896 ± 0.039 | 0.869 ± 0.027 | 0.882 ± 0.028 | 0.882 ± 0.028 | 0.866 ± 0.024 | 0.011 ± 0.051 | training | 1295172 |
+| HNET+ENT (authors' hypercl code) | 10 | 0.780 ± 0.084 | 0.637 ± 0.091 | 0.708 ± 0.016 | 0.683 ± 0.024 | 0.586 ± 0.047 | 0.199 ± 0.084 | training | 864000 |
 | LLM C2 claude-opus-5-5 K=10 + sandbox (fitting possible) | 1 seeds, 3 episodes | 0.590 | 0.753 | 0.670 | 0.662 | 0.590 | 0.227 | 5 | 351 |
-| HNET+ENT (approx. reimpl.) | 5 | 0.665 ± 0.120 | 0.662 ± 0.078 | 0.664 ± 0.068 | 0.659 ± 0.072 | 0.617 ± 0.096 | 0.293 ± 0.126 | training | 864000 |
+| HNET+ENT (approx. reimpl., secondary) | 5 | 0.665 ± 0.120 | 0.662 ± 0.078 | 0.664 ± 0.068 | 0.659 ± 0.072 | 0.617 ± 0.096 | 0.293 ± 0.126 | training | 864000 |
 | scripted LLM recipe from W_B (fits) | 5 | 0.619 ± 0.091 | 0.697 ± 0.079 | 0.657 ± 0.064 | 0.653 ± 0.066 | 0.606 ± 0.079 | 0.288 ± 0.069 | 0 | 150000 |
 | linear-probe head (ORACLE: fit on the full training split) | 5 | 0.559 ± 0.024 | 0.755 ± 0.038 | 0.657 ± 0.028 | 0.642 ± 0.024 | 0.559 ± 0.024 | 0.348 ± 0.075 | 0 | 4800 |
 | scripted LLM recipe: distill+augment on probes from 0.5 avg (fits) | 5 | 0.671 ± 0.114 | 0.629 ± 0.078 | 0.650 ± 0.072 | 0.646 ± 0.069 | 0.613 ± 0.059 | 0.236 ± 0.061 | 0 | 150000 |

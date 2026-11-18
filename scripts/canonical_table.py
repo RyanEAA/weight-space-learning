@@ -37,7 +37,7 @@ from make_report_assets import label, load  # noqa: E402
 INPUTS = sorted(set(glob.glob("results/mnist1d_cnn_*/runs.csv") + glob.glob("results/pilot_opus/runs.csv")
                     + glob.glob("results/main_llm/runs.csv") + glob.glob("results/sandbox_*/runs.csv")
                     + glob.glob("results/informed_opus/runs.csv")))
-EXCLUDE = ("mnist1d_cnn_ewc_lambda", "mnist1d_cnn_hnet_beta")      # appendix sweeps
+EXCLUDE = ("mnist1d_cnn_ewc_lambda", "mnist1d_cnn_hnet_beta", "mnist1d_cnn_freeze")      # appendix / regime sweeps
 
 
 def harmonic(a, b):

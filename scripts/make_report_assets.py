@@ -38,7 +38,7 @@ from wsl.plots import CAT, INK, INK2  # noqa: E402
 
 OUT = "report_assets"
 INPUTS = ["results/mnist1d_cnn_baselines/runs.csv", "results/mnist1d_cnn_ewc_lambda/runs.csv",
-          "results/mnist1d_cnn_hnet/runs.csv", "results/pilot_opus/runs.csv", "results/main_llm/runs.csv",
+          "results/mnist1d_cnn_hnet/runs.csv", "results/mnist1d_cnn_hnet_hypercl/runs.csv", "results/pilot_opus/runs.csv", "results/main_llm/runs.csv",
           "results/controls_perm/runs.csv", "results/random_edit/runs.csv", "results/sandbox_opus/runs.csv",
           "results/mnist1d_cnn_recipe/runs.csv", "results/sandbox_strict_opus/runs.csv", "results/informed_opus/runs.csv"]
 LOOP_INPUTS = ["results/loop_baselines/runs.csv", "results/loop_baselines_probeold/runs.csv", "results/loop_opus/runs.csv",
@@ -75,7 +75,7 @@ def label(row: pd.Series) -> str:
         return f"ewc λ={row['grad.ewc_lambda']:g}"
     if m == "random_edit":
         return "random edit (control)"
-    return {"interp_oracle": "interp (ORACLE, test set)", "interp_harmonic_oracle": "interp, harmonic-chosen (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (ridge fit on the probe set)", "probe_head_oracle": "linear-probe head (ORACLE: fit on the full training split)", "recipe_distill": "scripted LLM recipe: distill+augment on probes from 0.5 avg (fits)", "recipe_distill_from_new": "scripted LLM recipe from W_B (fits)", "hnet_ent": "HNET+ENT (approx. reimpl.)"}.get(m, m)
+    return {"interp_oracle": "interp (ORACLE, test set)", "interp_harmonic_oracle": "interp, harmonic-chosen (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (ridge fit on the probe set)", "probe_head_oracle": "linear-probe head (ORACLE: fit on the full training split)", "recipe_distill": "scripted LLM recipe: distill+augment on probes from 0.5 avg (fits)", "recipe_distill_from_new": "scripted LLM recipe from W_B (fits)", "hnet_ent": "HNET+ENT (approx. reimpl., secondary)", "hnet_hypercl": "HNET+ENT (authors' hypercl code)"}.get(m, m)
 
 
 def load(paths):
@@ -371,7 +371,13 @@ def methods_notes(df, out_dir):
            "- Gradient methods (same optimiser/epochs): naive, joint (union of all data so far), EWC (diagonal Fisher from 1000 "
            "samples; λ=100; a sweep over λ ∈ {1e2, 1e3, 1e4, 1e5} on 5 seeds changed all-digit accuracy by < 1.5 points, "
            "`results/mnist1d_cnn_ewc_lambda`), SI (c=1, ξ=0.1), LwF (α=1, T=2), ER and A-GEM (class-balanced buffer, 10 per class).",
-           "- HNET+ENT (approximate re-implementation, wsl/baselines/hypernet.py): chunked task-conditioned hypernetwork generating all 2,986 CNN weights "
+           "- HNET+ENT, main row (wsl/baselines/hypernet_hypercl.py): the AUTHORS' hypercl components (ChunkedHyperNetworkHandler, "
+           "their regulariser with look-ahead, their entropy task inference, their init and two Adams at lr 1e-3, beta 0.01, "
+           "temb/cemb 96, hnet 10-10; one chunk of 2,986 since their chunk size exceeds our network; 60 epochs/task) generating our "
+           "1-D CNN; 35,174 hypernetwork parameters; adaptations in third_party/hypercl/CHANGES.md. Caveat: their entropy formula "
+           "yields NaN for underflowed probabilities under torch 2.x (argmin then picks the NaN entry); a NaN-free entropy gives "
+           "0.744 vs 0.708 (diagnostic column acc_all_stable_ent).",
+           "- HNET+ENT (approximate re-implementation, secondary, wsl/baselines/hypernet.py): chunked task-conditioned hypernetwork generating all 2,986 CNN weights "
            "(task emb 8, chunk emb 8, chunk 500, MLP 50-50, plus a learnable per-chunk offset initialised to a standard CNN "
            "init so that the generated network is trainable on every seed), output regulariser on stored targets (β chosen on "
            "5 seeds from {0.3, 1, 3, 10}, see `results/mnist1d_cnn_hnet_beta`), Adam lr 1e-3, 60 epochs per task, gradient "
@@ -497,7 +503,7 @@ def loop_assets(out_dir, paths=LOOP_INPUTS):
     fig.tight_layout(rect=(0, 0.1, 1, 1)); fig.savefig(os.path.join(out_dir, "fig_loop_curve.png")); plt.close(fig)
 
 
-REGIME_INPUTS = ["results/mnist1d_cnn_baselines/runs.csv", "results/mnist1d_cnn_hnet/runs.csv", "results/mnist1d_cnn_balance/runs.csv",
+REGIME_INPUTS = ["results/mnist1d_cnn_baselines/runs.csv", "results/mnist1d_cnn_hnet/runs.csv", "results/mnist1d_cnn_hnet_hypercl/runs.csv", "results/mnist1d_cnn_balance/runs.csv",
                  "results/main_llm/runs.csv", "results/mnist1d_cnn_freeze/runs.csv", "results/freeze_opus/runs.csv",
                  "results/freeze_random_edit/runs.csv"]
 
@@ -515,7 +521,7 @@ def regime_assets(out_dir, seeds=(0, 1, 2)):
     df = df[(df["dataset"] == "mnist1d") & (~df["perm"]) & (df["data_seed"].isin(seeds))]
     df["label"] = df.apply(label, axis=1)
     df["harm"] = 2 * df["acc_old"] * df["acc_new"] / (df["acc_old"] + df["acc_new"] + 1e-12)
-    want = ["joint", "er", "agem", "ewc λ=100", "HNET+ENT (approx. reimpl.)", "naive W_B", "weight_align", "bias_calib K=25",
+    want = ["joint", "er", "agem", "ewc λ=100", "HNET+ENT (authors' hypercl code)", "HNET+ENT (approx. reimpl., secondary)", "naive W_B", "weight_align", "bias_calib K=25",
             "splice_calibrate K=25", "interp_probe", "interp_harmonic K=25", "average", "cma_es K=25",
             "LLM C2 claude-opus-5-5 K=25", "LLM C2 claude-opus-5-5 K=25, W_B only", "probe-fitted head (ridge fit on the probe set)",
             "random edit (control)"]
