@@ -186,7 +186,7 @@ class EditSession:
 
     def _check_editable(self, layer: str):
         if layer in getattr(self, "frozen_layers", []):
-            raise ToolError(f"layer '{layer}' is frozen in this condition (identical in 'old' and 'new'); it cannot be edited")
+            raise ToolError(f"layer '{layer}' is frozen in this condition (it did not change during the fine-tuning); it cannot be edited")
 
     def set_weights(self, layer: str, values, row_start=None, row_end=None,
                     col_start=None, col_end=None) -> Dict[str, Any]:
