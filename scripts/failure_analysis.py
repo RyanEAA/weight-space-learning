@@ -173,6 +173,9 @@ def main():
                 cond += " + informed prompt"
             if str(r.get("llm.wb_only", "")).lower() == "true":
                 cond += ", W_B only"
+            reg = r.get("freeze_regime", "full")
+            if isinstance(reg, str) and reg != "full":
+                cond += f", freezing regime '{reg}' (task B trained {'conv3 + head' if reg == 'last' else 'head'} only; edits restricted to it)"
             wb_old, wb_new, wb_all = wb_accuracy(r)
             rows.append({"episode": r["run_id"], "condition": cond, "repeat": int(r.get("repeat", 0) or 0),
                          "acc_old": r["acc_old"], "acc_new": r["acc_new"], "acc_all": r["acc_all"], "wb_all": wb_all,

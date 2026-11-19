@@ -18,15 +18,30 @@ Seeds ds0, ds1, ds2; frozen layers are taken from W_A for every method. Cells: a
 | interp_harmonic K=25 | 0.432 (0.392) [0.49] n=3 | 0.485 (0.480) [0.65] n=3 | 0.487 (0.462) [0.72] n=3 |
 | average | 0.402 (0.124) [0.46] n=3 | 0.426 (0.049) [0.57] n=3 | 0.452 (0.052) [0.67] n=3 |
 | cma_es K=25 | 0.408 (0.106) [0.46] n=3 | 0.502 (0.466) [0.67] n=3 | 0.493 (0.392) [0.73] n=3 |
-| LLM C2 claude-opus-5-5 K=25 | 0.455 (0.447) [0.52] n=3 | -- | -- |
+| LLM C2 claude-opus-5-5 K=25 | 0.455 (0.447) [0.52] n=3 | 0.542 (0.506) [0.72] n=3 | 0.504 (0.422) [0.75] n=3 |
+| LLM C2 claude-opus-5-5 K=25, W_B only | -- | -- | 0.514 (0.508) [0.76] n=3 |
 | probe-fitted head (ridge fit on the probe set) | 0.368 (0.354) [0.42] n=3 | -- | -- |
+| random edit (control) | -- | 0.176 (0.041) [0.23] n=3 | 0.170 (0.090) [0.25] n=3 |
 
 ## C7 outcome (pre-registered paired comparison, all-digit accuracy)
 
 Criterion: in each regime Opus K=25 succeeds if its mean paired difference against the regime's best no-training method (fixed before the episodes: last = CMA-ES K=25, head = bias calibration K=25) is positive. Differences per seed, mean ± 95 % t-interval over seeds.
 
-- last: no Opus episodes yet
-- head: no Opus episodes yet
+- last: Opus K=25 minus cma_es K=25: ds0: +0.016, ds1: -0.008, ds2: +0.113; mean 0.040 ± 0.160 -> **criterion met**
+- last: Opus K=25 minus naive W_B: ds0: +0.059, ds1: +0.118, ds2: +0.164; mean 0.114 ± 0.131
+- last: Opus K=25 minus joint: ds0: -0.222, ds1: -0.236, ds2: -0.171; mean -0.209 ± 0.085
+- last: Opus K=25 all-digit 0.542 = 0.72 of the regime's joint ceiling (0.752)
+- head: Opus K=25 minus bias_calib K=25: ds0: +0.025, ds1: +0.028, ds2: -0.095; mean -0.014 ± 0.174 -> **criterion not met**
+- head: Opus K=25 minus naive W_B: ds0: +0.134, ds1: +0.171, ds2: +0.053; mean 0.119 ± 0.149
+- head: Opus K=25 minus joint: ds0: -0.104, ds1: -0.147, ds2: -0.257; mean -0.169 ± 0.196
+- head: Opus K=25 all-digit 0.504 = 0.75 of the regime's joint ceiling (0.673)
+
+### W_B-only ablation (head regime; the model sees only W_B and may edit only the output layer)
+
+- W_B-only Opus K=25 minus LLM C2 claude-opus-5-5 K=25: ds0: +0.038, ds1: +0.022, ds2: -0.030; mean 0.010 ± 0.088
+- W_B-only Opus K=25 minus weight_align: ds0: +0.173, ds1: +0.191, ds2: +0.041; mean 0.135 ± 0.204
+- W_B-only Opus K=25 minus bias_calib K=25: ds0: +0.062, ds1: +0.049, ds2: -0.125; mean -0.004 ± 0.260
+- W_B-only Opus K=25 minus naive W_B: ds0: +0.172, ds1: +0.192, ds2: +0.023; mean 0.129 ± 0.229
 
 ## Per seed (old / new / all)
 
@@ -67,6 +82,8 @@ Criterion: in each regime Opus K=25 succeeds if its mean paired difference again
 | interp_harmonic K=25 | 0.495 / 0.395 / 0.446 | 0.491 / 0.580 / 0.537 | 0.423 / 0.524 / 0.472 |
 | average | 0.699 / 0.032 / 0.372 | 0.930 / 0.011 / 0.458 | 0.854 / 0.032 / 0.448 |
 | cma_es K=25 | 0.384 / 0.551 / 0.466 | 0.471 / 0.669 / 0.573 | 0.650 / 0.280 / 0.468 |
+| LLM C2 claude-opus-5-5 K=25 | 0.281 / 0.690 / 0.482 | 0.529 / 0.597 / 0.564 | 0.692 / 0.466 / 0.581 |
+| random edit (control) | 0.003 / 0.194 / 0.097 | 0.000 / 0.612 / 0.314 | 0.107 / 0.128 / 0.117 |
 
 ### regime head
 
@@ -84,4 +101,7 @@ Criterion: in each regime Opus K=25 succeeds if its mean paired difference again
 | interp_harmonic K=25 | 0.366 / 0.543 / 0.453 | 0.584 / 0.505 / 0.543 | 0.622 / 0.302 / 0.464 |
 | average | 0.810 / 0.020 / 0.423 | 0.940 / 0.042 / 0.479 | 0.877 / 0.019 / 0.453 |
 | cma_es K=25 | 0.649 / 0.238 / 0.448 | 0.574 / 0.508 / 0.540 | 0.798 / 0.177 / 0.492 |
+| LLM C2 claude-opus-5-5 K=25 | 0.461 / 0.534 / 0.497 | 0.592 / 0.555 / 0.573 | 0.763 / 0.113 / 0.443 |
+| LLM C2 claude-opus-5-5 K=25, W_B only | 0.511 / 0.558 / 0.534 | 0.512 / 0.674 / 0.595 | 0.447 / 0.377 / 0.412 |
+| random edit (control) | 0.091 / 0.150 / 0.120 | 0.226 / 0.306 / 0.267 | 0.095 / 0.151 / 0.123 |
 

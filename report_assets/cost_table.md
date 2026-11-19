@@ -5,6 +5,7 @@ Means over seeds. Wall-clock is the whole run (for editing methods it includes p
 | method | n | wall-clock s | train examples | fwd examples | memory (floats) | tokens in (k) | tokens out (k) | tool calls | nominal $ |
 |---|---|---|---|---|---|---|---|---|---|
 | joint | 5 | 9.8 | 431724 | 1295172 | 95816 | -- | -- | -- | -- |
+| HNET+ENT (authors' code, NaN-free entropy; all-digit only) | 10 | 12.1 | 288000 | 864000 | 35174 | -- | -- | -- | -- |
 | HNET+ENT (authors' hypercl code) | 10 | 12.1 | 288000 | 864000 | 35174 | -- | -- | -- | -- |
 | LLM C2 claude-opus-5-5 K=10 + sandbox (fitting possible) | 3 | 871.4 | 0 | 351 | 9972 | 3815.9 | 106.9 | 38.7 | 3.830 |
 | HNET+ENT (approx. reimpl., secondary) | 5 | 10.1 | 288000 | 864000 | 31964 | -- | -- | -- | -- |
