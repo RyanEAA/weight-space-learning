@@ -362,8 +362,15 @@ per-chunk-offset fix that `wsl/baselines/hypernet.py` needed was **not** applied
   `acc_all_stable_ent` 0.744 ± 0.019 (task inference 0.751), i.e. the authors' formula costs
   ≈ 3.7 points on this problem under torch 2.15. We kept their formula for `acc_all` because the
   task was to replicate their test procedure; we could not check what torch 1.4 does on NaN input
-  (see "Possible torch-version-dependent behaviour" above). This did not occur in their own Split
-  MNIST runs (0 of 20,000 vectors, `diag_cl3_s1`).
+  (see "Possible torch-version-dependent behaviour" above). On their own Split MNIST setting a full NaN-free rerun of CL2/CL3 (10 seeds,
+  `scripts/blockA_stable_entropy.py`: `torch.log` clamped at the float32 minimum, source untouched) reproduces
+  every original per-seed number bit for bit (`report_assets/blockA_results_stable_entropy.csv`). Exact-zero
+  probabilities did occur there (222 CL2 / 404 CL3 per-sample softmax vectors over all test evaluations of the
+  10 seeds), but a single NaN entropy is selected by torch's NaN-propagating `argmin` and is also the most
+  confident head, so the prediction is unchanged; only an example with NaN for two or more heads changes
+  (`argmin` returns the first), which never happened on Split MNIST (2-way heads) and happens for 1-11 % of
+  MNIST-1D test examples (5-way heads saturate). The earlier `diag_cl3_s1` count (0 NaN vectors) was for seed 1
+  only, where indeed no zero probability occurred.
 * The hypernetwork here is 11.8x larger than the network it generates (one chunk, output layer
   10 → 2,986); the authors' setting is compressive (ratio 0.97). A chunked configuration closer
   to theirs (e.g. `chunk_size: 250`) was not run.
