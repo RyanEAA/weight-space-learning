@@ -5,6 +5,7 @@ Test accuracy of the final model, mean ± 95 % t-interval over seeds. All-digit 
 | method | n | old (0-4) | new (5-9) | all digits | harmonic(old,new) [post-hoc] | min(old,new) [post-hoc] | forgetting | fwd passes | fwd examples |
 |---|---|---|---|---|---|---|---|---|---|
 | joint | 5 | 0.896 ± 0.039 | 0.869 ± 0.027 | 0.882 ± 0.028 | 0.882 ± 0.028 | 0.866 ± 0.024 | 0.011 ± 0.051 | training | 1295172 |
+| HNET+ENT (authors' code, NaN-free entropy; all-digit only) | 10 | -- | -- | 0.744 ± 0.019 | -- | -- | -- | training | 864000 |
 | HNET+ENT (authors' hypercl code) | 10 | 0.780 ± 0.084 | 0.637 ± 0.091 | 0.708 ± 0.016 | 0.683 ± 0.024 | 0.586 ± 0.047 | 0.199 ± 0.084 | training | 864000 |
 | LLM C2 claude-opus-5-5 K=10 + sandbox (fitting possible) | 1 seeds, 3 episodes | 0.590 | 0.753 | 0.670 | 0.662 | 0.590 | 0.227 | 5 | 351 |
 | HNET+ENT (approx. reimpl., secondary) | 5 | 0.665 ± 0.120 | 0.662 ± 0.078 | 0.664 ± 0.068 | 0.659 ± 0.072 | 0.617 ± 0.096 | 0.293 ± 0.126 | training | 864000 |

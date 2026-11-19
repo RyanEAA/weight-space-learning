@@ -56,6 +56,8 @@ def per_seed(df: pd.DataFrame) -> pd.DataFrame:
 
 def fmt(v):
     m, h = mean_ci(v)
+    if m != m:
+        return "--"
     return f"{m:.3f}" if h != h else f"{m:.3f} ± {h:.3f}"
 
 
@@ -104,7 +106,7 @@ def main():
            "| method | " + " | ".join(f"ds{s} old / new / all" for s in a.seeds) + " |", "|---|" + "---|" * len(a.seeds)]
     for lab in t["method"]:
         g = ps[ps["label"] == lab].set_index("data_seed")
-        md2.append(f"| {lab} | " + " | ".join(f"{g.loc[s, 'acc_old']:.3f} / {g.loc[s, 'acc_new']:.3f} / {g.loc[s, 'acc_all']:.3f}" for s in a.seeds) + " |")
+        md2.append(f"| {lab} | " + " | ".join(f"{g.loc[s, 'acc_old']:.3f} / {g.loc[s, 'acc_new']:.3f} / {g.loc[s, 'acc_all']:.3f}".replace("nan", "--") for s in a.seeds) + " |")
     open(os.path.join(a.out, "canonical_per_seed.md"), "w").write("\n".join(md2) + "\n")
     # scatter old vs new with interpolation paths
     fig, ax = plt.subplots(figsize=(6.6, 6.2))
@@ -124,6 +126,8 @@ def main():
     fam_style = {"gradient": ("o", CAT[0]), "ws": ("s", CAT[2]), "search": ("^", CAT[3]), "llm": ("*", CAT[1]), "oracle": ("D", CAT[4])}
     done = set()
     for _, r in ps.iterrows():
+        if r["acc_old"] != r["acc_old"]:
+            continue
         fam = "oracle" if "ORACLE" in r["label"] else r["family"]
         mk, col = fam_style.get(fam, ("o", INK))
         if r["family"] == "llm" and "sandbox" in r["label"]:
@@ -135,6 +139,19 @@ def main():
             short = r["label"].replace("claude-opus-5-5 ", "").replace(" (fitting possible)", "").replace("LLM C2 ", "Opus ").replace("LLM C1 ", "Opus ")
             ax.annotate(short, (r["acc_old"], r["acc_new"]), xytext=(4, 3), textcoords="offset points", fontsize=5.5, color=col)
             done.add(r["label"])
+    # C7: the partial-freezing Opus episodes (regime in the marker; same seeds), overlaid for comparison
+    reg_marker = {"last": ("P", "Opus K=25, last conv + head trainable"), "head": ("X", "Opus K=25, head only trainable")}
+    fr = load([q for q in ("results/freeze_opus/runs.csv", "results/freeze_opus_wbonly/runs.csv") if os.path.exists(q) and os.path.getsize(q) > 0])
+    if not fr.empty and "freeze_regime" in fr:
+        fr = fr[(fr["method"] == "llm") & (fr["data_seed"].isin(a.seeds))]
+        for _, r in fr.iterrows():
+            reg = r.get("freeze_regime", "full"); wb = str(r.get("llm.wb_only", "")).lower() == "true"
+            mk, name = reg_marker.get(reg, ("*", f"Opus {reg}"))
+            col = CAT[4] if wb else CAT[1]
+            ax.scatter(r["acc_old"], r["acc_new"], marker=mk, color=col, s=60, alpha=0.9, edgecolor=INK, linewidth=0.5)
+            key = name + (", W_B only" if wb else "")
+            if key not in done:
+                ax.scatter([], [], marker=mk, color=col, edgecolor=INK, linewidth=0.5, label=key); done.add(key)
     for lv in (0.4, 0.6, 0.8):
         xs = np.linspace(0.01, 1, 200); ys = lv * xs / (2 * xs - lv + 1e-9); m = (ys > 0) & (ys <= 1)
         ax.plot(xs[m], ys[m], color="#dddddd", linewidth=0.6, zorder=0)

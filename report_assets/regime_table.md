@@ -1,24 +1,32 @@
 # Partial-freezing regimes (task B trains: full = all layers; last = conv3 + head; head = output layer only)
 
-Seeds ds0, ds1, ds2; frozen layers are taken from W_A for every method. Cells: all-digit accuracy (harmonic mean of old/new, post-hoc), mean over seeds.
+Seeds ds0, ds1, ds2; frozen layers are taken from W_A for every method. Cells: all-digit accuracy (harmonic mean of old/new, post-hoc) [fraction of the regime's joint ceiling = all-digit / all-digit of joint training with the same layers frozen], mean over seeds.
 
-| method | full | last | head |
+| method | full (ceiling 0.879) | last (ceiling 0.752) | head (ceiling 0.673) |
 |---|---|---|---|
-| joint | 0.879 (0.879) n=3 | 0.752 (0.751) n=3 | 0.673 (0.666) n=3 |
-| er | 0.589 (0.387) n=3 | 0.563 (0.439) n=3 | 0.543 (0.485) n=3 |
-| agem | 0.562 (0.294) n=3 | 0.426 (0.002) n=3 | 0.377 (0.001) n=3 |
-| ewc λ=100 | 0.402 (0.021) n=3 | 0.391 (0.004) n=3 | 0.383 (0.007) n=3 |
-| HNET+ENT (authors' hypercl code) | 0.718 (0.676) n=3 | -- | -- |
-| HNET+ENT (approx. reimpl., secondary) | 0.645 (0.642) n=3 | 0.534 (0.502) n=3 | 0.489 (0.355) n=3 |
-| naive W_B | 0.472 (0.000) n=3 | 0.428 (0.002) n=3 | 0.385 (0.001) n=3 |
-| weight_align | 0.472 (0.000) n=3 | 0.430 (0.001) n=3 | 0.379 (0.001) n=3 |
-| bias_calib K=25 | 0.489 (0.099) n=3 | 0.481 (0.431) n=3 | 0.518 (0.472) n=3 |
-| interp_probe | 0.467 (0.171) n=3 | 0.487 (0.445) n=3 | 0.494 (0.439) n=3 |
-| interp_harmonic K=25 | 0.432 (0.392) n=3 | 0.485 (0.480) n=3 | 0.487 (0.462) n=3 |
-| average | 0.402 (0.124) n=3 | 0.426 (0.049) n=3 | 0.452 (0.052) n=3 |
-| cma_es K=25 | 0.408 (0.106) n=3 | 0.502 (0.466) n=3 | 0.493 (0.392) n=3 |
-| LLM C2 claude-opus-5-5 K=25 | 0.455 (0.447) n=3 | -- | -- |
-| probe-fitted head (ridge fit on the probe set) | 0.368 (0.354) n=3 | -- | -- |
+| joint | 0.879 (0.879) [1.00] n=3 | 0.752 (0.751) [1.00] n=3 | 0.673 (0.666) [1.00] n=3 |
+| er | 0.589 (0.387) [0.67] n=3 | 0.563 (0.439) [0.75] n=3 | 0.543 (0.485) [0.81] n=3 |
+| agem | 0.562 (0.294) [0.64] n=3 | 0.426 (0.002) [0.57] n=3 | 0.377 (0.001) [0.56] n=3 |
+| ewc λ=100 | 0.402 (0.021) [0.46] n=3 | 0.391 (0.004) [0.52] n=3 | 0.383 (0.007) [0.57] n=3 |
+| HNET+ENT (authors' hypercl code) | 0.718 (0.676) [0.82] n=3 | -- | -- |
+| HNET+ENT (authors' code, NaN-free entropy; all-digit only) | 0.738 (--) [0.84] n=3 | -- | -- |
+| HNET+ENT (approx. reimpl., secondary) | 0.645 (0.642) [0.73] n=3 | 0.534 (0.502) [0.71] n=3 | 0.489 (0.355) [0.73] n=3 |
+| naive W_B | 0.472 (0.000) [0.54] n=3 | 0.428 (0.002) [0.57] n=3 | 0.385 (0.001) [0.57] n=3 |
+| weight_align | 0.472 (0.000) [0.54] n=3 | 0.430 (0.001) [0.57] n=3 | 0.379 (0.001) [0.56] n=3 |
+| bias_calib K=25 | 0.489 (0.099) [0.56] n=3 | 0.481 (0.431) [0.64] n=3 | 0.518 (0.472) [0.77] n=3 |
+| interp_probe | 0.467 (0.171) [0.53] n=3 | 0.487 (0.445) [0.65] n=3 | 0.494 (0.439) [0.73] n=3 |
+| interp_harmonic K=25 | 0.432 (0.392) [0.49] n=3 | 0.485 (0.480) [0.65] n=3 | 0.487 (0.462) [0.72] n=3 |
+| average | 0.402 (0.124) [0.46] n=3 | 0.426 (0.049) [0.57] n=3 | 0.452 (0.052) [0.67] n=3 |
+| cma_es K=25 | 0.408 (0.106) [0.46] n=3 | 0.502 (0.466) [0.67] n=3 | 0.493 (0.392) [0.73] n=3 |
+| LLM C2 claude-opus-5-5 K=25 | 0.455 (0.447) [0.52] n=3 | -- | -- |
+| probe-fitted head (ridge fit on the probe set) | 0.368 (0.354) [0.42] n=3 | -- | -- |
+
+## C7 outcome (pre-registered paired comparison, all-digit accuracy)
+
+Criterion: in each regime Opus K=25 succeeds if its mean paired difference against the regime's best no-training method (fixed before the episodes: last = CMA-ES K=25, head = bias calibration K=25) is positive. Differences per seed, mean ± 95 % t-interval over seeds.
+
+- last: no Opus episodes yet
+- head: no Opus episodes yet
 
 ## Per seed (old / new / all)
 
@@ -31,6 +39,7 @@ Seeds ds0, ds1, ds2; frozen layers are taken from W_A for every method. Cells: a
 | agem | 0.147 / 0.957 / 0.544 | 0.233 / 0.955 / 0.603 | 0.146 / 0.939 / 0.537 |
 | ewc λ=100 | 0.002 / 0.757 / 0.372 | 0.029 / 0.826 / 0.438 | 0.002 / 0.799 / 0.395 |
 | HNET+ENT (authors' hypercl code) | 0.801 / 0.670 / 0.737 | 0.920 / 0.502 / 0.705 | 0.500 / 0.931 / 0.713 |
+| HNET+ENT (authors' code, NaN-free entropy; all-digit only) | nan / nan / 0.724 | nan / nan / 0.782 | nan / nan / 0.708 |
 | HNET+ENT (approx. reimpl., secondary) | 0.680 / 0.690 / 0.685 | 0.610 / 0.680 / 0.646 | 0.535 / 0.676 / 0.604 |
 | naive W_B | 0.000 / 0.956 / 0.468 | 0.000 / 0.942 / 0.483 | 0.000 / 0.943 / 0.465 |
 | weight_align | 0.000 / 0.956 / 0.468 | 0.000 / 0.942 / 0.483 | 0.000 / 0.943 / 0.465 |

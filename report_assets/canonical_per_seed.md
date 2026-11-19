@@ -3,6 +3,7 @@
 | method | ds0 old / new / all | ds1 old / new / all | ds2 old / new / all |
 |---|---|---|---|
 | joint | 0.855 / 0.838 / 0.847 | 0.932 / 0.886 / 0.908 | 0.875 / 0.889 / 0.882 |
+| HNET+ENT (authors' code, NaN-free entropy; all-digit only) | -- / -- / 0.724 | -- / -- / 0.782 | -- / -- / 0.708 |
 | HNET+ENT (authors' hypercl code) | 0.801 / 0.670 / 0.737 | 0.920 / 0.502 / 0.705 | 0.500 / 0.931 / 0.713 |
 | scripted LLM recipe from W_B (fits) | 0.606 / 0.748 / 0.676 | 0.675 / 0.714 / 0.695 | 0.628 / 0.762 / 0.694 |
 | scripted LLM recipe: distill+augment on probes from 0.5 avg (fits) | 0.605 / 0.631 / 0.618 | 0.747 / 0.669 / 0.707 | 0.656 / 0.711 / 0.683 |

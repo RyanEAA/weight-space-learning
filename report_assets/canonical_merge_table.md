@@ -5,6 +5,7 @@ Repeats of an LLM condition are averaged within a seed; mean ± 95 % t-interval 
 | method | episodes | old (0-4) | new (5-9) | all digits | harmonic(old,new) [post-hoc] | min(old,new) [post-hoc] |
 |---|---|---|---|---|---|---|
 | joint | 3 | 0.887 ± 0.099 | 0.871 ± 0.070 | 0.879 ± 0.077 | 0.879 ± 0.077 | 0.867 ± 0.062 |
+| HNET+ENT (authors' code, NaN-free entropy; all-digit only) | 3 | -- | -- | 0.738 ± 0.097 | -- | -- |
 | HNET+ENT (authors' hypercl code) | 3 | 0.740 ± 0.537 | 0.701 ± 0.537 | 0.718 ± 0.041 | 0.676 ± 0.114 | 0.557 ± 0.243 |
 | scripted LLM recipe from W_B (fits) | 3 | 0.636 ± 0.087 | 0.741 ± 0.061 | 0.688 ± 0.027 | 0.684 ± 0.031 | 0.636 ± 0.087 |
 | scripted LLM recipe: distill+augment on probes from 0.5 avg (fits) | 3 | 0.669 ± 0.179 | 0.670 ± 0.100 | 0.669 ± 0.115 | 0.669 ± 0.114 | 0.643 ± 0.085 |

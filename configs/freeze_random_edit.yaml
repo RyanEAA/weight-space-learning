@@ -1,0 +1,21 @@
+# Random-edit control matched to each C7 regime episode's saved edit (results/freeze_opus/deltas):
+# same support size and value multiset, random positions within the editable layers' flat vector.
+# `name` must match the LLM sweep so the deltas are found; rows go to results/freeze_opus/runs.csv.
+name: freeze_opus
+base:
+  dataset: mnist1d
+  il_type: class
+  n_tasks: 2
+  classes_per_task: 5
+  arch: cnn1d
+  width: 16
+  grad: {epochs: 60, lr: 0.002, batch_size: 64}
+  method: random_edit
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+  forward_budget: 25
+  reference: {llm: {condition: C2, model: claude-opus-5-5, effort: high}, repeat: 0}
+grid:
+  freeze_regime: [last, head]
+seeds: {data: [0, 1, 2], model: [10, 11, 12]}

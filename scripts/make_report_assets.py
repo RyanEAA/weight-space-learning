@@ -75,13 +75,34 @@ def label(row: pd.Series) -> str:
         return f"ewc λ={row['grad.ewc_lambda']:g}"
     if m == "random_edit":
         return "random edit (control)"
-    return {"interp_oracle": "interp (ORACLE, test set)", "interp_harmonic_oracle": "interp, harmonic-chosen (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (ridge fit on the probe set)", "probe_head_oracle": "linear-probe head (ORACLE: fit on the full training split)", "recipe_distill": "scripted LLM recipe: distill+augment on probes from 0.5 avg (fits)", "recipe_distill_from_new": "scripted LLM recipe from W_B (fits)", "hnet_ent": "HNET+ENT (approx. reimpl., secondary)", "hnet_hypercl": "HNET+ENT (authors' hypercl code)"}.get(m, m)
+    return {"interp_oracle": "interp (ORACLE, test set)", "interp_harmonic_oracle": "interp, harmonic-chosen (ORACLE, test set)", "naive_ws": "naive W_B", "probe_head": "probe-fitted head (ridge fit on the probe set)", "probe_head_oracle": "linear-probe head (ORACLE: fit on the full training split)", "recipe_distill": "scripted LLM recipe: distill+augment on probes from 0.5 avg (fits)", "recipe_distill_from_new": "scripted LLM recipe from W_B (fits)", "hnet_ent": "HNET+ENT (approx. reimpl., secondary)", "hnet_hypercl": "HNET+ENT (authors' hypercl code)", "hnet_hypercl_stable": STABLE_LABEL}.get(m, m)
+
+
+STABLE_LABEL = "HNET+ENT (authors' code, NaN-free entropy; all-digit only)"
+
+
+def add_stable_hnet_rows(df):
+    """Second, labelled row for the authors' HNET+ENT evaluated with a NaN-free entropy on the same
+    trained models (column acc_all_stable_ent of results/mnist1d_cnn_hnet_hypercl; old/new not stored)."""
+    if "acc_all_stable_ent" not in df or "method" not in df:
+        return df
+    src = df[(df["method"] == "hnet_hypercl") & df["acc_all_stable_ent"].notna()]
+    if src.empty:
+        return df
+    dup = src.copy()
+    dup["method"] = "hnet_hypercl_stable"
+    dup["run_id"] = dup["run_id"].astype(str) + "_stable-ent"
+    dup["acc_all"] = dup["acc_all_stable_ent"]
+    for c in ("acc_old", "acc_new", "forgetting"):
+        if c in dup:
+            dup[c] = np.nan
+    return pd.concat([df, dup], ignore_index=True, sort=False)
 
 
 def load(paths):
     dfs = []
     for p in paths:
-        if os.path.exists(p):
+        if os.path.exists(p) and os.path.getsize(p) > 0:        # a running sweep may have created an empty file
             d = pd.read_csv(p)
             d["source"] = p
             dfs.append(d)
@@ -91,6 +112,7 @@ def load(paths):
         return pd.DataFrame()
     df = pd.concat(dfs, ignore_index=True, sort=False)
     df = df[df.get("errors", pd.Series([""] * len(df))).fillna("") == ""] if "errors" in df else df
+    df = add_stable_hnet_rows(df)
     df["label"] = df.apply(label, axis=1)
     df["perm"] = df["input_perm_control"].fillna(False).astype(bool) if "input_perm_control" in df else False
     return df
@@ -102,7 +124,12 @@ def _read_block_a(path):
     notebook (scenario 1/2/3, acc_after_mean). Returns a frame with columns scenario ('CLn'), acc."""
     if not os.path.exists(path):
         return None
-    d = pd.read_csv(path)
+    try:
+        d = pd.read_csv(path)
+    except pd.errors.EmptyDataError:
+        return None
+    if "scenario" not in d:
+        return None
     d["scenario"] = d["scenario"].astype(str).str.replace(r"^(\d)$", r"CL\1", regex=True)
     if "acc" not in d and "acc_after_mean" in d:
         d["acc"] = d["acc_after_mean"].astype(float)
@@ -116,9 +143,10 @@ def block_a_table(out_dir):
              "'local' = ported to Python 3.13 / torch 2.15 on CPU (scripts/run_blockA_local.py); "
              "'Colab' = original environment, Python 3.7 / torch 1.4.0 (notebooks/blockA_colab.ipynb). "
              "'compact' = our approximate re-implementation (wsl/baselines/hypernet.py) with hypercl's hyper-parameters.", "",
-             "| scenario | paper (n=20) | hypercl, local (torch 2.15, CPU) | hypercl, paper environment (torch 1.4, Colab) | approximate re-implementation (ours) |",
-             "|---|---|---|---|---|"]
+             "| scenario | paper (n=20) | hypercl, local (torch 2.15, CPU) | hypercl, local, NaN-free entropy | hypercl, paper environment (torch 1.4, Colab) | approximate re-implementation (ours) |",
+             "|---|---|---|---|---|---|"]
     local = _read_block_a("report_assets/blockA_results.csv")
+    stable = _read_block_a("report_assets/blockA_results_stable_entropy.csv")
     colab = _read_block_a("report_assets/blockA_results_colab.csv")
     ours = pd.read_csv("report_assets/hnet_validation.csv") if os.path.exists("report_assets/hnet_validation.csv") else None
 
@@ -132,9 +160,18 @@ def block_a_table(out_dir):
         return f"{g.mean():.2f} ± {sem:.2f} (n={len(g)})"
     for il, (name, m, s) in PAPER_T1.items():
         lines.append(f"| {name} ({il}-IL) | {m:.2f} ± {s:.2f} | {cell(local, 'acc', 'scenario', name)} | "
+                     f"{cell(stable, 'acc', 'scenario', name) if name != 'CL1' else 'n/a (no task inference)'} | "
                      f"{cell(colab, 'acc', 'scenario', name)} | {cell(ours, 'task_avg_acc', 'il_type', il)} |")
+    zero = ""
+    if stable is not None and "zero_prob_softmax_calls" in stable:
+        zero = " In those runs the authors' formula would have produced a NaN entropy in " + ", ".join(
+            f"{int(stable[stable['scenario'] == k]['zero_prob_softmax_calls'].sum())} (CL{k[-1]})" for k in ("CL2", "CL3")) + \
+            " of the per-sample test softmaxes (count of softmax vectors with an exact 0 over all test evaluations of the 10 seeds)."
     lines += ["", "The CL3 gap of the local run (62.3 vs 69.5, about 5 standard errors) is systematic, not seed noise; "
-              "the Colab column tests whether the torch version explains it. Sources: `report_assets/blockA_results.csv`, "
+              "the Colab column tests whether the torch version explains it. 'NaN-free entropy' = the same code with `torch.log` "
+              "clamped at the float32 minimum (scripts/blockA_stable_entropy.py; the only `torch.log` in the authors' MNIST code is "
+              "the entropy line), so that an underflowed probability contributes 0 instead of NaN to `-sum(p log p)`." + zero + " "
+              "Sources: `report_assets/blockA_results.csv`, `report_assets/blockA_results_stable_entropy.csv`, "
               "`report_assets/blockA_results_colab.csv`, `report_assets/hnet_validation.csv`."]
     open(os.path.join(out_dir, "blockA_table.md"), "w").write("\n".join(lines) + "\n")
 
@@ -391,7 +428,12 @@ def methods_notes(df, out_dir):
            "set), weight imprinting, Weight Aligning (Zhao et al. 2020), probe-calibrated bias correction (K candidates).",
            "- Search: random search, (1+1)-ES (σ = 0.1 × RMS of W_B − W_A), CMA-ES over 8 per-tensor interpolation "
            "coefficients + 10 bias offsets; exactly K fitness evaluations, fitness = task-balanced probe accuracy + 0.01 × mean log p.",
-           "- Random-edit control: same support size and value multiset as the LLM's saved edit, random positions and signs.", "",
+           "- Scripted 'splice + calibrate' (splice_calibrate): old-class output columns and biases from W_A, the rest from W_B, then "
+           "one scale and one offset for the old-class logits chosen on the probe set with a 5 x 5 grid (25 passes). Its own ceiling "
+           "(scale/offset fit on the test set) is 0.48-0.54 all-digit under head-only freezing because W_A's old-class logits are as "
+           "confident on new digits as on old ones (report_assets/splice_check.md); the grid was left as pre-registered.",
+           "- Random-edit control: same support size and value multiset as the LLM's saved edit, random positions and signs; under a "
+           "freezing regime the positions are drawn within the editable layers only.", "",
            "## LLM conditions", "",
            "One-shot (K=0) and with feedback (K=10, 25). Harness tools: describe_model, get_weights (≤2500 numbers per call), "
            "weight_stats, set_weights, add_low_rank, forward_pass (probe set only, 1 budget unit per call), checkpoint, revert, "
@@ -417,7 +459,7 @@ def methods_notes(df, out_dir):
 def loop_assets(out_dir, paths=LOOP_INPUTS):
     """Gate 4: loop_table.md (final accuracies, protected weights, cost per check-in) and
     fig_loop_curve.png (old/new/all accuracy during task-B training with check-ins marked)."""
-    dfs = [pd.read_csv(p).assign(source=p) for p in paths if os.path.exists(p)]
+    dfs = [pd.read_csv(p).assign(source=p) for p in paths if os.path.exists(p) and os.path.getsize(p) > 0]
     if not dfs:
         print("  loop_assets: no loop runs yet"); return
     df = pd.concat(dfs, ignore_index=True, sort=False)
@@ -505,40 +547,78 @@ def loop_assets(out_dir, paths=LOOP_INPUTS):
 
 REGIME_INPUTS = ["results/mnist1d_cnn_baselines/runs.csv", "results/mnist1d_cnn_hnet/runs.csv", "results/mnist1d_cnn_hnet_hypercl/runs.csv", "results/mnist1d_cnn_balance/runs.csv",
                  "results/main_llm/runs.csv", "results/mnist1d_cnn_freeze/runs.csv", "results/freeze_opus/runs.csv",
-                 "results/freeze_random_edit/runs.csv"]
+                 "results/freeze_opus_wbonly/runs.csv", "results/freeze_random_edit/runs.csv"]
+C7_COMPARATOR = {"last": "cma_es K=25", "head": "bias_calib K=25"}      # fixed in the README before the episodes
+OPUS25 = "LLM C2 claude-opus-5-5 K=25"
+OPUS25_WB = "LLM C2 claude-opus-5-5 K=25, W_B only"
 
 
 def regime_assets(out_dir, seeds=(0, 1, 2)):
     """C8: regime_table.md and fig_regimes.png: all-digit and harmonic accuracy vs. regime
     (full / last conv + head / head only), one line per method, Opus with per-seed points."""
-    dfs = [pd.read_csv(p).assign(source=p) for p in REGIME_INPUTS if os.path.exists(p)]
+    dfs = [pd.read_csv(p).assign(source=p) for p in REGIME_INPUTS if os.path.exists(p) and os.path.getsize(p) > 0]
     if not dfs:
         return
     df = pd.concat(dfs, ignore_index=True, sort=False)
     df = df[df.get("errors", pd.Series([""] * len(df))).fillna("") == ""] if "errors" in df else df
+    df = add_stable_hnet_rows(df)
     df["freeze_regime"] = df["freeze_regime"].fillna("full") if "freeze_regime" in df else "full"
     df["perm"] = df["input_perm_control"].fillna(False).astype(bool) if "input_perm_control" in df else False
     df = df[(df["dataset"] == "mnist1d") & (~df["perm"]) & (df["data_seed"].isin(seeds))]
     df["label"] = df.apply(label, axis=1)
     df["harm"] = 2 * df["acc_old"] * df["acc_new"] / (df["acc_old"] + df["acc_new"] + 1e-12)
-    want = ["joint", "er", "agem", "ewc λ=100", "HNET+ENT (authors' hypercl code)", "HNET+ENT (approx. reimpl., secondary)", "naive W_B", "weight_align", "bias_calib K=25",
+    want = ["joint", "er", "agem", "ewc λ=100", "HNET+ENT (authors' hypercl code)", STABLE_LABEL, "HNET+ENT (approx. reimpl., secondary)", "naive W_B", "weight_align", "bias_calib K=25",
             "splice_calibrate K=25", "interp_probe", "interp_harmonic K=25", "average", "cma_es K=25",
             "LLM C2 claude-opus-5-5 K=25", "LLM C2 claude-opus-5-5 K=25, W_B only", "probe-fitted head (ridge fit on the probe set)",
             "random edit (control)"]
     df = df[df["label"].isin(want)]
     ps = df.groupby(["label", "freeze_regime", "data_seed"], as_index=False)[["acc_old", "acc_new", "acc_all", "harm"]].mean()
     regs = ["full", "last", "head"]
+    ceiling = {r: ps[(ps["label"] == "joint") & (ps["freeze_regime"] == r)]["acc_all"].mean() for r in regs}
     md = ["# Partial-freezing regimes (task B trains: full = all layers; last = conv3 + head; head = output layer only)", "",
           f"Seeds {', '.join('ds' + str(s) for s in seeds)}; frozen layers are taken from W_A for every method. "
-          "Cells: all-digit accuracy (harmonic mean of old/new, post-hoc), mean over seeds.", "",
-          "| method | " + " | ".join(regs) + " |", "|---|" + "---|" * len(regs)]
+          "Cells: all-digit accuracy (harmonic mean of old/new, post-hoc) [fraction of the regime's joint ceiling = all-digit / "
+          "all-digit of joint training with the same layers frozen], mean over seeds.", "",
+          "| method | " + " | ".join(f"{r} (ceiling {ceiling[r]:.3f})" for r in regs) + " |", "|---|" + "---|" * len(regs)]
     for l in want:
         cells = []
         for r in regs:
             g = ps[(ps["label"] == l) & (ps["freeze_regime"] == r)]
-            cells.append(f"{g['acc_all'].mean():.3f} ({g['harm'].mean():.3f}) n={len(g)}" if len(g) else "--")
+            cells.append((f"{g['acc_all'].mean():.3f} ({g['harm'].mean():.3f}) [{g['acc_all'].mean() / ceiling[r]:.2f}] n={len(g)}").replace("(nan)", "(--)") if len(g) else "--")
         if any(c != "--" for c in cells):
             md.append(f"| {l} | " + " | ".join(cells) + " |")
+    # C7 outcome: pre-registered paired comparison per regime (README, "Partial-freezing regimes (C7)")
+    md += ["", "## C7 outcome (pre-registered paired comparison, all-digit accuracy)", "",
+           "Criterion: in each regime Opus K=25 succeeds if its mean paired difference against the regime's best no-training "
+           "method (fixed before the episodes: last = CMA-ES K=25, head = bias calibration K=25) is positive. "
+           "Differences per seed, mean ± 95 % t-interval over seeds.", ""]
+
+    def series(lab, r):
+        g = ps[(ps["label"] == lab) & (ps["freeze_regime"] == r)].set_index("data_seed")["acc_all"]
+        return g.reindex(list(seeds))
+    for r in ("last", "head"):
+        o = series(OPUS25, r)
+        if o.isna().all():
+            md.append(f"- {r}: no Opus episodes yet"); continue
+        for comp in (C7_COMPARATOR[r], "naive W_B", "joint"):
+            c = series(comp, r)
+            d = (o - c).dropna()
+            if len(d) == 0:
+                continue
+            m, h = mean_ci(d)
+            tag = ""
+            if comp == C7_COMPARATOR[r]:
+                tag = " -> **criterion met**" if (len(d) == len(seeds) and m > 0) else (" -> **criterion not met**" if len(d) == len(seeds) else " (incomplete)")
+            md.append(f"- {r}: Opus K=25 minus {comp}: " + ", ".join(f"ds{s}: {v:+.3f}" for s, v in d.items()) + f"; mean {fmt(m, h)}{tag}")
+        md.append(f"- {r}: Opus K=25 all-digit {o.mean():.3f} = {o.mean() / ceiling[r]:.2f} of the regime's joint ceiling ({ceiling[r]:.3f})")
+    wb = series(OPUS25_WB, "head")
+    if not wb.isna().all():
+        md += ["", "### W_B-only ablation (head regime; the model sees only W_B and may edit only the output layer)", ""]
+        for comp in (OPUS25, "weight_align", "bias_calib K=25", "probe-fitted head (ridge fit on the probe set)", "naive W_B"):
+            c = series(comp, "head"); d = (wb - c).dropna()
+            if len(d):
+                m, h = mean_ci(d)
+                md.append(f"- W_B-only Opus K=25 minus {comp}: " + ", ".join(f"ds{s}: {v:+.3f}" for s, v in d.items()) + f"; mean {fmt(m, h)}")
     md += ["", "## Per seed (old / new / all)", ""]
     for r in regs:
         md += [f"### regime {r}", "", "| method | " + " | ".join(f"ds{s}" for s in seeds) + " |", "|---|" + "---|" * len(seeds)]
