@@ -171,6 +171,9 @@ def block_a_table(out_dir):
               "the Colab column tests whether the torch version explains it. 'NaN-free entropy' = the same code with `torch.log` "
               "clamped at the float32 minimum (scripts/blockA_stable_entropy.py; the only `torch.log` in the authors' MNIST code is "
               "the entropy line), so that an underflowed probability contributes 0 instead of NaN to `-sum(p log p)`." + zero + " "
+              "A single NaN entry is selected by torch's NaN-propagating argmin and is also the most confident head, so the prediction "
+              "is unchanged; only an example with NaN entropy for two or more heads can change (argmin then returns the first head). "
+              "On MNIST-1D (5-way heads, tiny data, 60 epochs) that happens for 1-11 % of test examples, on Split MNIST essentially never. "
               "Sources: `report_assets/blockA_results.csv`, `report_assets/blockA_results_stable_entropy.csv`, "
               "`report_assets/blockA_results_colab.csv`, `report_assets/hnet_validation.csv`."]
     open(os.path.join(out_dir, "blockA_table.md"), "w").write("\n".join(lines) + "\n")
@@ -413,7 +416,12 @@ def methods_notes(df, out_dir):
            "temb/cemb 96, hnet 10-10; one chunk of 2,986 since their chunk size exceeds our network; 60 epochs/task) generating our "
            "1-D CNN; 35,174 hypernetwork parameters; adaptations in third_party/hypercl/CHANGES.md. Caveat: their entropy formula "
            "yields NaN for underflowed probabilities under torch 2.x (argmin then picks the NaN entry); a NaN-free entropy gives "
-           "0.744 vs 0.708 (diagnostic column acc_all_stable_ent).",
+           "0.744 vs 0.708 (column acc_all_stable_ent; second row in every table). Mechanism: with ONE NaN entry torch's "
+           "NaN-propagating argmin selects that head, which is also the most confident one, so the prediction equals the NaN-free "
+           "one; only examples whose entropies are NaN for BOTH heads differ (argmin returns head 0). On MNIST-1D these are 138 / 66 / "
+           "11 of 1,200 test examples for seeds 0-2 (5-way heads saturate on 2,400 examples x 60 epochs); on Split MNIST with the "
+           "authors' 2-way heads an underflow is rare and never affects two heads of the same example, so the NaN-free rerun of "
+           "Block A reproduces the original numbers (blockA_table.md).",
            "- HNET+ENT (approximate re-implementation, secondary, wsl/baselines/hypernet.py): chunked task-conditioned hypernetwork generating all 2,986 CNN weights "
            "(task emb 8, chunk emb 8, chunk 500, MLP 50-50, plus a learnable per-chunk offset initialised to a standard CNN "
            "init so that the generated network is trainable on every seed), output regulariser on stored targets (β chosen on "
