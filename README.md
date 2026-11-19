@@ -264,6 +264,28 @@ K: **not met at any K** (every LLM condition is below naive W_B). Decision: **no
 next are Opus on 3 seeds, the input-permutation control and the failure analysis
 (`report_assets/failure_analysis.md`). Nine episodes took 3.1 h and $45.32 nominal.
 
+### Partial-freezing regimes (C7): pre-registered criterion (written 2026-11-18, before the episodes)
+
+Opus 5.5, K = 25, harness only (no sandbox), under the two partial-freezing regimes of
+`wsl/freeze.py` (task B trains **last** = conv3 + output layer, or **head** = output layer only;
+frozen layers are identical in W_A and W_B and the harness refuses edits to them), 3 seeds
+(ds0-2) × 1 episode per regime = 6 episodes, plus the **W_B-only** ablation in the head regime
+(3 episodes; the model sees only W_B and may edit only the output layer). Every baseline of
+`configs/mnist1d_cnn_freeze.yaml` was run under the same freezing on the same seeds before
+these episodes.
+
+**Criterion.** In each regime, Opus K=25 *succeeds* if its paired difference (per seed, then
+mean over the 3 seeds) against the best no-training method of that regime on all-digit test
+accuracy is positive. The comparison methods are fixed now from the baseline table:
+**head regime: bias calibration K=25** (0.518); **last regime: CMA-ES K=25** (0.502). The paired
+difference with its 95 % t-interval over seeds is reported either way, together with old / new /
+all / harmonic per seed, the fraction of the regime's joint ceiling (joint training with the same
+layers frozen: last 0.752, head 0.673), and the random-edit control matched to each episode's
+edit. The W_B-only ablation is compared with the W_A + W_B episodes of the same regime and seeds
+and with the single-model baselines (Weight Aligning, bias calibration, probe-fitted head); no
+success criterion is attached to it. Outcome: see `report_assets/regime_table.md` (section
+"C7 outcome").
+
 ## Running
 
 One command per experiment. Every sweep resumes (runs whose id is already in

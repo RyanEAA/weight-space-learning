@@ -378,9 +378,17 @@ def _recipe_new(ctx):
 def splice_calibrate(ctx: EditContext) -> Params:
     """Scripted 'splice + calibrate': old-class output columns and biases from W_A, new-class
     ones from W_B (conv layers from W_B, i.e. the start model), then one scale and one offset
-    for the OLD-class logits relative to the new-class logits, chosen on the probe set with a
-    5 x 5 grid = exactly 25 forward passes (only the relative scale/offset between the two
-    groups matters for the arg-max). Reported as a scripted baseline."""
+    for the OLD-class logits relative to the new-class logits, logit_old' = a * (logit_old + c),
+    chosen on the probe set with a 5 x 5 grid = exactly 25 forward passes (only the relative
+    scale/offset between the two groups matters for the arg-max). Reported as a scripted baseline.
+
+    Grid (2026-11-18, after the regime check): a in geomspace(0.5, 8), c in [-c_max, c_max] with
+    c_max = 2 std of the spliced model's probe logits. The first version applied the offset after
+    the scale (a * logit + c), so at large a the offset range covered only c_max / a logit units;
+    offset-before-scale is better or equal on 8 of 9 (regime, seed) cells by 0.01-0.05. The
+    one-parameter family's own ceiling (a, c fit on the TEST set) is 0.48-0.54 all-digit in
+    the head regime, because W_A's old-class logits are as confident on new digits as on old
+    ones (see report_assets/splice_check.md)."""
     p = copy_params(ctx.start)
     if ctx.new is None or len(ctx.probe) == 0:
         return p
@@ -399,7 +407,7 @@ def splice_calibrate(ctx: EditContext) -> Params:
     def apply(a, c):
         q = copy_params(p)
         q[Wk][:, old_units] *= a
-        q[bk][old_units] = a * q[bk][old_units] + c
+        q[bk][old_units] = a * (q[bk][old_units] + c)
         return q
     for a in np.geomspace(0.5, 8.0, na):
         for c in np.linspace(-c_max, c_max, nc):
