@@ -1,0 +1,8 @@
+           mean   sem  count
+scenario                    
+CL2       85.53  0.62     10
+CL3       62.33  1.22     10
+scenario
+CL2    222
+CL3    404
+Name: zero_prob_softmax_calls, dtype: int64

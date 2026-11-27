@@ -1,0 +1,9 @@
+6 runs in sweep 'freeze_opus', 0 already done, 6 to run -> results/freeze_opus/runs.csv
+[LLM 1/6] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-last_ds0-ms10  ACC=0.486 BWT=-0.536  all=0.482 cost=$4.737 (sweep spent $4.74)  
+[LLM 2/6] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-last_ds1-ms11  ACC=0.563 BWT=-0.432  all=0.564 cost=$3.441 (sweep spent $8.18)  
+[LLM 3/6] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-last_ds2-ms12  ACC=0.579 BWT=-0.232  all=0.581 cost=$4.206 (sweep spent $12.38)  
+[LLM 4/6] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-head_ds0-ms10  ACC=0.497 BWT=-0.356  all=0.497 cost=$3.161 (sweep spent $15.54)  
+[LLM 5/6] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-head_ds1-ms11  ACC=0.574 BWT=-0.368  all=0.573 cost=$3.954 (sweep spent $19.50)  
+[LLM 6/6] llm-C2-claude-opus-5-5-high_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-head_ds2-ms12  ACC=0.438 BWT=-0.161  all=0.443 cost=$3.343 (sweep spent $22.84)  
+
+done in 4415.5s; results in results/freeze_opus/runs.csv

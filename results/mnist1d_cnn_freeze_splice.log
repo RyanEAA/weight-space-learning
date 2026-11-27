@@ -1,0 +1,12 @@
+87 runs in sweep 'mnist1d_cnn_freeze', 78 already done, 9 to run -> results/mnist1d_cnn_freeze/runs.csv
+[1/9] splice_calibrate_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-last_ds2-ms12  ACC=0.462 BWT=-0.742  all=0.458  
+[2/9] splice_calibrate_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-last_ds0-ms10  ACC=0.484 BWT=-0.592  all=0.479  
+[3/9] splice_calibrate_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-last_ds1-ms11  ACC=0.548 BWT=-0.630  all=0.553  
+[4/9] splice_calibrate_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-head_ds1-ms11  ACC=0.498 BWT=-0.113  all=0.488  
+[5/9] splice_calibrate_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-head_ds0-ms10  ACC=0.454 BWT=-0.034  all=0.461  
+[6/9] splice_calibrate_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_fz-head_ds2-ms12  ACC=0.506 BWT=-0.056  all=0.511  
+[7/9] splice_calibrate_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ds0-ms10  ACC=0.465 BWT=-0.766  all=0.457  
+[8/9] splice_calibrate_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ds1-ms11  ACC=0.418 BWT=-0.853  all=0.427  
+[9/9] splice_calibrate_mnist1d-class-T2-cnn1d-w16_merge-k10-o10-K25_ds2-ms12  ACC=0.524 BWT=-0.722  all=0.520  
+
+done in 18.0s; results in results/mnist1d_cnn_freeze/runs.csv

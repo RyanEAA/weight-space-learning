@@ -1,66 +1,136 @@
 # Weight-space programming vs. catastrophic forgetting
 
-Can a frontier LLM reduce catastrophic forgetting by **reading and editing a neural
-network's weights directly**, with no gradient descent? This repository is a
-standard-protocol continual-learning benchmark (van de Ven, Tuytelaars & Tolias 2022;
-Wang et al. 2024 review) in which the "learner" at every task boundary is either a
-classical method (EWC, replay, ...), a weight-space baseline given the same information
-as the LLM, a budget-matched gradient-free search, or an LLM acting through a strictly
-read/write tool API.
+**Advanced Deep Learning, final project (Texas State University, Fall 2026). Ryan Aparicio and Kory.**
+Report and code due 2026-12-01; presentation 2026-12-02.
 
-Everything is small on purpose: the model is a 49 → 32 → 10 MLP on 7×7 MNIST (1,930
-parameters), so the entire network fits in one prompt and every edit is inspectable.
+Can a frontier LLM reduce catastrophic forgetting by **reading and editing a neural
+network's weights directly**, with no gradient descent, no code execution and no access to the
+test set? This repository is a small, fully reproducible continual-learning benchmark
+(van de Ven, Tuytelaars & Tolias 2022; Wang et al. 2024 review) in which the "learner" at a task
+boundary is either a classical method (EWC, SI, LwF, replay, A-GEM), a task-conditioned
+hypernetwork (HNET+ENT, von Oswald et al. 2020, run with the authors' code), a weight-space
+baseline given the same information as the LLM, a budget-matched gradient-free search, or
+Claude Opus 5.5 acting through a strictly read/write tool harness.
+
+**Main setting:** MNIST-1D (Greydanus & Kobak 2020; 40-point signals, generated procedurally from
+the seed), a 2,986-parameter strided 1-D CNN, two tasks (digits 0-4, then 5-9),
+class-incremental, **Merge** protocol: the editor receives W_A (trained on 0-4), W_B (W_A
+fine-tuned on 5-9, which has forgotten 0-4) and 10 probe examples per class, and must return one
+network that is good on all ten digits. Everything is small on purpose: the whole network fits in
+a prompt and every edit is inspectable. A 49 → 32 → 10 MLP on 7×7 MNIST (`arch: mlp`) remains
+available for the earlier Split / Permuted MNIST sweeps.
+
+**Headline result** (details in "Results" below): the LLM with 25 forward passes reaches 0.449
+all-digit accuracy on the main setting, below naive W_B (0.470) and far below HNET+ENT (0.708)
+and joint training (0.882); when task B trains only the last layers (partial-freezing regimes) it
+becomes competitive with the best training-free calibration methods (0.542 vs 0.502, 0.504 vs
+0.518) but not better; given a numpy sandbox it writes its own training code and reaches 0.670.
+The pre-registered decision rules and the negative outcome are recorded below, unchanged.
 
 ## Contents
 
 ```
 wsl/                      the package
-  data.py                 datasets (Split/Permuted MNIST 7x7, MNIST-1D, optional CIFAR-10 features),
+  data.py                 datasets (MNIST-1D, Split/Permuted MNIST 7x7, optional CIFAR-10 features),
                           task-/domain-/class-IL scenarios, probe sets, contamination controls
-  model.py                the MLP as a dict of numpy arrays (+ torch mirror), hidden-unit shuffle
+  model.py                the networks as dicts of numpy arrays (+ torch mirror): cnn1d (main), mlp, mlp2
+  freeze.py               partial-freezing regimes for task B (full / last / head)
   metrics.py              accuracy matrix R, ACC, BWT, FWT, forgetting measure, edit statistics, CIs
+  loop.py                 "LLM in the loop" setting (check-ins during task-B training, protection maps)
   baselines/gradient.py   naive, joint, EWC, SI, LwF, experience replay, A-GEM (PyTorch)
-  baselines/weightspace.py naive_ws, weight averaging, interpolation (probe / ORACLE), imprinting, random-edit control
+  baselines/hypernet_hypercl.py  HNET+ENT built from the authors' hypercl code (main HNET row)
+  baselines/hypernet.py   compact approximate re-implementation of HNET+ENT (secondary)
+  baselines/weightspace.py naive_ws, weight averaging, interpolation (probe / ORACLE), Weight Aligning,
+                          bias calibration, splice + calibrate, imprinting, random-edit control
   baselines/search.py     random search, (1+1)-ES, CMA-ES with an exact forward-pass budget
+  baselines/recipe.py     scripted version of the recipe the LLM wrote in the sandbox (labelled "fits")
   llm/tools.py            the tool API the LLM uses (describe, get/set weights, stats, low-rank, blend,
                           forward_pass with budget, checkpoint/revert, submit)
   llm/prompts.py          system / user prompts, weight serialisation, one-shot reply parser
-  llm/client.py           Anthropic client (reply cache, hard caps, global ledger) and the mock client
+  llm/cli_backend.py      the claude-cli backend (one headless `claude -p` process per episode)
+  llm/mcp_server.py       the harness as an MCP server for that backend
+  llm/sandbox.py          the optional numpy-only analysis sandbox (run_python), OS + interpreter isolation
+  llm/client.py           Anthropic Messages-API client (reply cache, hard caps, ledger) and the mock client
   llm/conditions.py       episode runners for C0 (one-shot), C1 (agentic, no forward passes), C2 (agentic + K passes)
   llm/estimate.py         analytic token/cost model used by --dry-run
   runner.py               one (method, scenario, seeds) run -> one CSV row
   sweep.py                YAML sweeps, resume, dry-run, cost report
   plots.py                heatmaps, ACC/BWT bars with CIs, accuracy-vs-budget curves
-configs/                  the sweeps used in the report (see "Reproducing the figures")
-scripts/                  make_figures.py, estimate_cost.py
+configs/                  one YAML per sweep (see "Running")
+scripts/                  report assets, canonical tables, failure analysis, Block A drivers, checks
 tests/                    fast unit tests (no network, no data download)
-results/<sweep>/          runs.csv (one row per run), episodes/*.jsonl (full LLM transcripts), deltas/, ledger.json
-figures/                  generated figures and summary tables
+results/<sweep>/          runs.csv (one row per run), episodes/*.jsonl (full LLM transcripts), deltas/*.npz
+                          (the LLM's saved edits, used by the random-edit controls), ledger.json
+report_assets/            every table and figure of the report (committed; regenerated by scripts/)
+figures/                  figures of the earlier Split / Permuted MNIST sweeps
+third_party/hypercl/      von Oswald et al.'s code (Apache 2.0, LICENSE kept), ported to current PyTorch;
+                          every change is listed in third_party/hypercl/CHANGES.md
+notebooks/blockA_colab.ipynb  Block A in the paper's original environment (Python 3.7 / torch 1.4)
 ```
 
 ## Setup
 
+Tested on macOS (Apple M4, CPU only) with Python 3.13 and torch 2.15; Python 3.11+ and any
+torch ≥ 2.2 should work. Nothing needs a GPU.
+
 ```bash
-python3.13 -m venv .venv && source .venv/bin/activate   # 3.11+ works
+git clone <this repo> && cd weight-space-learning
+python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest -q tests                                 # 8 tests, < 1 s
+python -m pytest -q tests                                 # 18 tests, < 10 s, no downloads
 ```
 
-MNIST is downloaded once (through torchvision) and cached as `data/mnist_7x7.npz`.
-MNIST-1D is generated procedurally from the data seed (no download). The optional
-CIFAR-10 feature extraction (`dataset: cifar10_feats`) downloads CIFAR-10 and an
-ImageNet ResNet-18 and takes several minutes on CPU the first time.
+**Data.** Nothing has to be downloaded by hand; `data/` and `third_party/hypercl/datasets/` are
+git-ignored and filled on first use.
 
-LLM conditions have three backends (`llm.backend` in the YAML): `mock` (no model, for tests
-and dry runs), `api` (Anthropic Messages API; export `ANTHROPIC_API_KEY`, which is read by the
-SDK only and never stored or logged) and `claude-cli` (the backend used for every real run in
-the report: Claude Code in headless mode on a Claude subscription; needs the `claude` CLI
-installed and logged in, see "The claude-cli backend and its isolation" below).
+| dataset | used by | how it is obtained |
+|---|---|---|
+| MNIST-1D (main setting) | every `mnist1d_*` sweep and all LLM runs | generated procedurally by the `mnist1d` package from the data seed; no download |
+| MNIST (7×7, legacy MLP setting) | `baselines_split_mnist.yaml`, `baselines_other_datasets.yaml` | downloaded once through torchvision, cached as `data/mnist_7x7.npz` |
+| MNIST (Block A, authors' code) | `scripts/run_blockA_local.py`, `scripts/blockA_stable_entropy.py` | downloaded by hypercl through torchvision into `third_party/hypercl/datasets/` on first run |
+| CIFAR-10 features (optional) | `dataset: cifar10_feats` | torchvision CIFAR-10 + ImageNet ResNet-18, several minutes on CPU |
+
+**LLM runs.** LLM conditions have three backends (`llm.backend` in the YAML): `mock` (no model,
+for tests and dry runs), `api` (Anthropic Messages API; export `ANTHROPIC_API_KEY`, which is read
+by the SDK only and never stored or logged) and `claude-cli` (the backend used for every real run
+in the report: Claude Code in headless mode on a Claude subscription; needs the `claude` CLI
+installed and logged in, see "The claude-cli backend and its isolation" below). No key or
+credential is stored anywhere in this repository.
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...      # api backend only
 claude --version                          # claude-cli backend: 2.1.292 was used
 ```
+
+## Results
+
+Every number in the report comes from a file in `report_assets/`, regenerated by
+`python scripts/make_report_assets.py` and `python scripts/canonical_table.py --seeds 0 1 2`
+from the `results/<sweep>/runs.csv` files that are committed here.
+
+| what | file |
+|---|---|
+| **Canonical Merge table** (every method on the same three seeds; the comparison the report is built on) | `report_assets/canonical_merge_table.md` (+ `.csv`), per seed in `canonical_per_seed.md` |
+| Full Merge table (all seeds, every condition incl. sandbox and informed-prompt rows, forward-pass accounting) | `report_assets/merge_table.md` (+ `.csv`) |
+| Partial-freezing regimes (full / last / head) with the C7 outcome and the pre-registered verdict | `report_assets/regime_table.md`, `fig_regimes.png` |
+| Old-vs-new accuracy of every method and seed, with the W_A → W_B interpolation path | `report_assets/fig_old_vs_new.png` |
+| Block A: HNET+ENT on Split MNIST vs. the paper's Table 1 (authors' code, NaN-free entropy, our re-implementation) | `report_assets/blockA_table.md` |
+| Input-permutation control, accuracy vs forward-pass budget, in-the-loop forgetting curve | `fig_controls.png`, `fig_budget.png`, `fig_loop_curve.png`, `loop_table.md`, `loop_notes.md` |
+| What the LLM actually did, episode by episode (edits, assumptions, where it went wrong) | `report_assets/failure_analysis.md` (+ `.csv`), `llm_examples.md` |
+| Exactly what the model receives in each condition (prompts, tool schemas, data reach) | `report_assets/llm_prompts.md`, `sandbox_instructions.md` |
+| Settings, model sizing, harness rules, HNET entropy caveat, random-edit control | `report_assets/methods_notes.md` |
+| Cost and wall time of every LLM condition (nominal $ = API list price of the tokens used) | `report_assets/cost_table.md` |
+| Isolation checks of the claude-cli backend and of the sandbox | `report_assets/isolation_check.md`, `isolation_check_sandbox.md` |
+| Sanity checks of the Merge setting, splice + calibrate check | `report_assets/checks_merge.md`, `splice_check.md` |
+
+Headline numbers (all-digit test accuracy, mean ± 95 % t-interval; canonical seeds ds0-2 unless
+stated): joint 0.879 ± 0.077; HNET+ENT with the authors' code 0.718 ± 0.041 (10 seeds: 0.708 ±
+0.016; 0.744 ± 0.019 with a NaN-free entropy, reported as a labelled second row); ER 0.589 ±
+0.075; naive W_B 0.472 ± 0.024; Opus K=25 (harness only) 0.449 ± 0.114; Opus K=10 + numpy sandbox
+0.670 (one seed, it writes its own training code); scripted version of that recipe 0.688 ± 0.027.
+Under the partial-freezing regimes Opus K=25 reaches 0.542 (last; +0.040 ± 0.160 vs CMA-ES,
+criterion met) and 0.504 (head; −0.014 ± 0.174 vs bias calibration, criterion not met); the
+matched random-edit control is 0.17. Every episode transcript is in `results/<sweep>/episodes/`.
 
 ## Protocol
 
@@ -289,39 +359,65 @@ success criterion is attached to it. Outcome: see `report_assets/regime_table.md
 ## Running
 
 One command per experiment. Every sweep resumes (runs whose id is already in
-`results/<name>/runs.csv` are skipped) and writes one row per run; LLM sweeps also write one
-JSONL transcript per episode under `results/<name>/episodes/`.
+`results/<name>/runs.csv` are skipped, so re-running a command on this repository does nothing
+unless you delete the CSV) and writes one row per run; LLM sweeps also write one JSONL
+transcript per episode under `results/<name>/episodes/` and the edit under `deltas/`.
+LLM commands are subscription-billed through the `claude` CLI and take 10-60 min per episode;
+everything else runs on CPU in minutes. Times are for an M4 laptop.
 
 ```bash
-# --- main setting: MNIST-1D, 3k 1-D CNN, two-task Merge -------------------------------------
-python -m wsl.sweep configs/mnist1d_cnn_baselines.yaml   # every non-LLM method, 5 seeds (~15 min, 4 workers)
-python -m wsl.sweep configs/mnist1d_cnn_hnet.yaml        # HNET+ENT (approximate re-implementation), 5 seeds (~1 min)
-python -m wsl.sweep configs/mnist1d_cnn_hnet_beta.yaml   # its beta grid (appendix)
-python -m wsl.sweep configs/mnist1d_cnn_ewc_lambda.yaml  # EWC lambda sweep (appendix)
+# --- main setting: MNIST-1D, 3k 1-D CNN, two-task Merge; non-LLM methods ---------------------
+python -m wsl.sweep configs/mnist1d_cnn_baselines.yaml    # every non-LLM method, 5 seeds (~3 min with 4 workers)
+python -m wsl.sweep configs/mnist1d_cnn_hnet_hypercl.yaml # HNET+ENT with the authors' hypercl code, 10 seeds (~1 min)
+python -m wsl.sweep configs/mnist1d_cnn_hnet.yaml         # HNET+ENT, approximate re-implementation, 5 seeds (~1 min)
+python -m wsl.sweep configs/mnist1d_cnn_hnet_beta.yaml    # its beta grid (appendix)
+python -m wsl.sweep configs/mnist1d_cnn_ewc_lambda.yaml   # EWC lambda sweep (appendix)
+python -m wsl.sweep configs/mnist1d_cnn_balance.yaml      # balance-matched baselines (alpha / CMA-ES chosen for the harmonic mean)
+python -m wsl.sweep configs/mnist1d_cnn_recipe.yaml       # scripted version of the LLM's sandbox recipe ("fits"), 5 seeds
+python -m wsl.sweep configs/mnist1d_cnn_freeze.yaml       # partial-freezing regimes (last / head): every baseline, 3 seeds (~3 min)
+python scripts/checks_merge.py                            # sanity checks of the Merge setting -> report_assets/checks_merge.md
+python scripts/splice_check.py                            # splice + calibrate under freezing, oracle calibration -> splice_check.md
 
-# --- LLM runs (claude-cli backend, subscription-billed; see the decision rule) ---------------
-python -m wsl.sweep configs/smoke_cli.yaml               # one smoke episode (Sonnet, ~30 s)
-python -m wsl.sweep configs/pilot_opus.yaml              # pilot: Opus, 1 seed, K=0/10/25 x 3 repeats (9 episodes, ~1.5 h)
-python -m wsl.sweep configs/random_edit.yaml             # random-edit control matched to the pilot's edits (needs the pilot)
-python -m wsl.sweep configs/main_llm.yaml                # Opus, 3 seeds, K=0/10/25
-python -m wsl.sweep configs/controls_perm.yaml           # input-permutation control: LLM + nearest baselines, 3 seeds
-python scripts/isolation_check.py --model claude-sonnet-5-5   # the isolation check (report_assets/isolation_check.md)
+# --- LLM runs (claude-cli backend; see the pre-registered rules above) ------------------------
+python -m wsl.sweep configs/smoke_cli.yaml                # one smoke episode (Sonnet, ~30 s)
+python scripts/isolation_check.py --model claude-sonnet-5-5   # isolation check -> report_assets/isolation_check.md
+python -m wsl.sweep configs/pilot_opus.yaml               # pilot: Opus, 1 seed, K=0/10/25 x 3 repeats (9 episodes, ~3 h)
+python -m wsl.sweep configs/random_edit.yaml              # random-edit control matched to the pilot's edits (needs the pilot)
+python -m wsl.sweep configs/main_llm.yaml                 # Opus, 3 seeds, K=0/10/25 (9 episodes)
+python -m wsl.sweep configs/controls_perm.yaml            # input-permutation control: LLM + nearest baselines, 3 seeds
+python -m wsl.sweep configs/sandbox_opus.yaml             # Gate 3: Opus K=10 + numpy sandbox (3 episodes, seed 0)
+python -m wsl.sweep configs/sandbox_strict_opus.yaml      # weights-only sandbox variant (3 episodes)
+python -m wsl.sweep configs/informed_opus.yaml            # K=25 with the diagnosis sentence in the prompt (3 seeds)
+python -m wsl.sweep configs/freeze_opus.yaml              # C7: Opus K=25 under the last / head regimes (6 episodes)
+python -m wsl.sweep configs/freeze_opus_wbonly.yaml       # C7 ablation: W_B only, head regime (3 episodes)
+python -m wsl.sweep configs/freeze_random_edit.yaml       # random-edit controls matched to the C7 edits
+python -m wsl.sweep configs/freeze_random_edit_wbonly.yaml
 
-# --- Block A: HNET+ENT on Split MNIST with the authors' code ---------------------------------
-python scripts/run_blockA_local.py --seeds 10 --workers 3     # ported hypercl, CPU (~50 min with 3 workers)
+# --- "LLM in the loop" (Gate 4): baselines only (the LLM pilot was not run, see loop_notes.md) --
+python -m wsl.sweep configs/loop_baselines.yaml           # check-ins at steps 0/10/38, new-digit probes
+python -m wsl.sweep configs/loop_baselines_probeold.yaml  # labelled variant with old-digit probes
+
+# --- Block A: HNET+ENT on Split MNIST with the authors' code -----------------------------------
+python scripts/run_blockA_local.py --seeds 10 --workers 3       # ported hypercl, CPU (~50 min with 3 workers)
+python scripts/blockA_stable_entropy.py --seeds 10 --workers 3  # CL2/CL3 again with a NaN-free entropy
 #   notebooks/blockA_colab.ipynb: same grid in the original Python 3.7 / torch 1.4 environment on Colab;
 #   save its blockA_results.csv as report_assets/blockA_results_colab.csv to add the column to the table.
 python scripts/validate_hnet_split_mnist.py --seeds 3 --epochs 21 --width 400 --arch mlp2 \
        --chunk 42000 --hidden 10,10 --emb 96 --batch 128 --beta 0.01   # our re-implementation vs. the paper (~8 min)
 
-# --- report ---------------------------------------------------------------------------------
-python scripts/make_report_assets.py                     # every table and figure -> report_assets/
-python scripts/failure_analysis.py results/pilot_opus results/main_llm   # transcript analysis of the LLM episodes
+# --- report assets (everything in report_assets/) ------------------------------------------------
+python scripts/make_report_assets.py                      # merge / regime / Block A / cost / loop tables, fig_budget, fig_controls,
+                                                          #   fig_regimes, fig_loop_curve, methods_notes, llm_examples
+python scripts/canonical_table.py --seeds 0 1 2           # canonical tables, per-seed table, fig_old_vs_new.png
+python scripts/failure_analysis.py results/pilot_opus results/main_llm results/sandbox_opus \
+       results/sandbox_strict_opus results/informed_opus results/freeze_opus results/freeze_opus_wbonly
 
-# --- legacy MLP setting (Split / Permuted MNIST, 5 tasks) -----------------------------------
+# --- legacy MLP setting (Split / Permuted MNIST, 5 tasks) -------------------------------------
 python -m wsl.sweep configs/baselines_split_mnist.yaml
-python -m wsl.sweep configs/mock_e2e.yaml --dry-run      # mock LLM end to end + cost estimate (no model calls)
-python scripts/estimate_cost.py configs/llm_full.yaml     # API-backend cost estimate for any sweep
+python -m wsl.sweep configs/baselines_other_datasets.yaml
+python -m wsl.sweep configs/budget_curves.yaml
+python -m wsl.sweep configs/mock_e2e.yaml --dry-run       # mock LLM end to end + cost estimate (no model calls)
+python scripts/estimate_cost.py configs/llm_full.yaml      # API-backend cost estimate for any sweep
 python scripts/make_figures.py results/baselines_split_mnist/runs.csv figures/baselines
 ```
 
@@ -331,13 +427,17 @@ client). API-backend replies are cached under `cache/llm/` by a hash of the full
 
 | output | produced by |
 |---|---|
+| `report_assets/canonical_merge_table.md` / `.csv`, `canonical_per_seed.md`, `fig_old_vs_new.png` | `canonical_table.py --seeds 0 1 2` |
+| `report_assets/merge_table.md` / `.csv` | `make_report_assets.py` from the `mnist1d_cnn_*`, `pilot_opus`, `main_llm`, `sandbox_*`, `informed_opus` sweeps |
+| `report_assets/regime_table.md`, `fig_regimes.png` | `make_report_assets.py` from `mnist1d_cnn_freeze`, `freeze_opus*` |
 | `report_assets/blockA_table.md` | `make_report_assets.py` from `blockA_results*.csv`, `hnet_validation.csv` |
-| `report_assets/merge_table.md` / `.csv` | `make_report_assets.py` from the MNIST-1D sweeps |
-| `report_assets/fig_budget.png` | same (curves from `results/<sweep>/curves/*.json`) |
-| `report_assets/cost_table.md` | same |
-| `report_assets/fig_controls.png` | same, once `results/controls_perm` exists |
-| `report_assets/llm_examples.md`, `failure_analysis.md` | `make_report_assets.py`, `failure_analysis.py` from the transcripts |
-| `report_assets/methods_notes.md` | `make_report_assets.py` (settings, sizing table, harness rules) |
+| `report_assets/fig_budget.png` | `make_report_assets.py` (curves from `results/<sweep>/curves/*.json`) |
+| `report_assets/fig_controls.png` | `make_report_assets.py` from `results/controls_perm` |
+| `report_assets/fig_loop_curve.png`, `loop_table.md`, `forgetting_curve.csv` | `make_report_assets.py` from `results/loop_baselines*` |
+| `report_assets/cost_table.md`, `methods_notes.md`, `llm_examples.md` | `make_report_assets.py` |
+| `report_assets/failure_analysis.md` / `.csv` | `failure_analysis.py` from the episode transcripts |
+| `report_assets/splice_check.md`, `checks_merge.md` | `splice_check.py`, `checks_merge.py` |
+| `report_assets/isolation_check*.md` | `isolation_check.py` (with and without `--sandbox`) |
 
 ### Budget safety
 
@@ -364,7 +464,7 @@ The pilot (`configs/llm_pilot.yaml`: C0 and C2 K=10, one seed) is about $5. The
 one-seed grid of `configs/mock_e2e.yaml` (72 runs) is about $260 and the full five-seed
 grid in `configs/llm_full.yaml` (360 runs) about $1,290; prune the grid before running it.
 
-## Reproducing each figure
+## Reproducing the legacy Split / Permuted MNIST figures
 
 | figure | command |
 |---|---|

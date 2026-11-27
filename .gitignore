@@ -3,11 +3,13 @@ __pycache__/
 *.pyc
 /data/
 cache/
-results/*/episodes/
-results/*/deltas/
 results/*_dryrun/
+results/mock_e2e/
+# episode transcripts (results/*/episodes/*.jsonl) and saved edits (results/*/deltas/*.npz) of the
+# real runs ARE committed (38 MB); only the mock / dry-run sweeps above are ignored
 .pytest_cache/
 *.npz
+!results/*/deltas/*.npz
 *.pt
 *.pth
 .env
