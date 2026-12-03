@@ -290,10 +290,11 @@ def finetune_cost(task: Task, cfg: GradConfig) -> Dict[str, int]:
 
 
 def finetune(params: Params, task: Task, scenario: Scenario, cfg: GradConfig, model_seed: int,
-             trainable: Optional[List[str]] = None) -> Params:
+             trainable: Optional[List[str]] = None, epoch_callback=None) -> Params:
     """Plain fine-tuning of ``params`` on one task (used to produce the 'after' model
     that the weight-space methods and the LLM merge). ``trainable`` restricts the layers
-    that change (partial-freezing regimes)."""
+    that change (partial-freezing regimes). ``epoch_callback(epoch, torch_model)`` is called
+    after every epoch (used by the extension's size search; it must not change the model)."""
     torch.manual_seed(int(model_seed) * 1000 + task.id)
     rng = np.random.default_rng([int(model_seed), 7, task.id])
     model = to_torch(params)
@@ -309,5 +310,10 @@ def finetune(params: Params, task: Task, scenario: Scenario, cfg: GradConfig, mo
             opt.zero_grad()
             _masked_ce(model(X[bi]), Y[bi], TI[bi], scenario).backward()
             opt.step()
+        if epoch_callback is not None:
+            model.eval()
+            with torch.no_grad():
+                epoch_callback(_, model)
+            model.train()
     model.eval()
     return from_torch(model)

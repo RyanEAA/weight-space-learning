@@ -1,0 +1,167 @@
+{
+ "fashion14": {
+  "chosen": {
+   "cnn": {
+    "dataset": "fashion14",
+    "label": "cnn2d c=32 k=3/3/3",
+    "arch": "cnn2d",
+    "width": 32,
+    "spec": "{\"channels\": [32, 32, 32], \"kernels\": [3, 3, 3]}",
+    "n_params": 20106,
+    "val": 0.8965666666666667,
+    "val_sd": 0.0002516611478423821,
+    "lr": 0.001,
+    "epochs": 20,
+    "family": "cnn",
+    "passes_val": false
+   },
+   "mlp": {
+    "dataset": "fashion14",
+    "label": "mlp2 H=80",
+    "arch": "mlp2",
+    "width": 80,
+    "spec": NaN,
+    "n_params": 23050,
+    "val": 0.8908,
+    "val_sd": 0.0012124355652981997,
+    "lr": 0.001,
+    "epochs": 30,
+    "family": "mlp",
+    "passes_val": false
+   }
+  },
+  "matching_note": ""
+ },
+ "fashion7": {
+  "chosen": {
+   "cnn": {
+    "dataset": "fashion7",
+    "label": "cnn2d c=32 k=3/3/3",
+    "arch": "cnn2d",
+    "width": 32,
+    "spec": "{\"channels\": [32, 32, 32], \"kernels\": [3, 3, 3]}",
+    "n_params": 19146,
+    "val": 0.8794666666666666,
+    "val_sd": 0.000907377172587765,
+    "lr": 0.001,
+    "epochs": 30,
+    "family": "cnn",
+    "passes_val": false
+   },
+   "mlp": {
+    "dataset": "fashion7",
+    "label": "mlp2 H=112",
+    "arch": "mlp2",
+    "width": 112,
+    "spec": NaN,
+    "n_params": 19386,
+    "val": 0.8794333333333334,
+    "val_sd": 0.0027006172134038586,
+    "lr": 0.001,
+    "epochs": 30,
+    "family": "mlp",
+    "passes_val": false
+   }
+  },
+  "matching_note": ""
+ },
+ "mnist1d": {
+  "chosen": {
+   "cnn": {
+    "dataset": "mnist1d",
+    "label": "cnn1d c=16 k=5/5/3",
+    "arch": "cnn1d",
+    "width": 16,
+    "spec": "{\"channels\": [16, 16, 16], \"kernels\": [5, 5, 3]}",
+    "n_params": 2986,
+    "val": 0.9269633333333335,
+    "val_sd": 0.01030815373058303,
+    "lr": 0.01,
+    "epochs": 100,
+    "family": "cnn",
+    "passes_val": true
+   },
+   "mlp": {
+    "dataset": "mnist1d",
+    "label": "mlp3 H=96",
+    "arch": "mlp3",
+    "width": 96,
+    "spec": NaN,
+    "n_params": 23530,
+    "val": 0.6763766666666666,
+    "val_sd": 0.006810171314536328,
+    "lr": 0.003,
+    "epochs": 60,
+    "family": "mlp",
+    "passes_val": false
+   }
+  },
+  "matching_note": ""
+ },
+ "sklearn_digits": {
+  "chosen": {
+   "cnn": {
+    "dataset": "sklearn_digits",
+    "label": "cnn2d c=8 k=3/3/3",
+    "arch": "cnn2d",
+    "width": 8,
+    "spec": "{\"channels\": [8, 8, 8], \"kernels\": [3, 3, 3]}",
+    "n_params": 1338,
+    "val": 0.9526433333333334,
+    "val_sd": 0.01276465562924961,
+    "lr": 0.003,
+    "epochs": 100,
+    "family": "cnn",
+    "passes_val": true
+   },
+   "mlp": {
+    "dataset": "sklearn_digits",
+    "label": "mlp2 H=16",
+    "arch": "mlp2",
+    "width": 16,
+    "spec": NaN,
+    "n_params": 1482,
+    "val": 0.9656433333333334,
+    "val_sd": 0.0016050337483471623,
+    "lr": 0.01,
+    "epochs": 50,
+    "family": "mlp",
+    "passes_val": true
+   }
+  },
+  "matching_note": "count ratio 1.11 (within +-25 %)"
+ },
+ "synthetic": {
+  "chosen": {
+   "cnn": {
+    "dataset": "synthetic",
+    "label": "cnn1d c=16 k=5/5/3",
+    "arch": "cnn1d",
+    "width": 16,
+    "spec": "{\"channels\": [16, 16, 16], \"kernels\": [5, 5, 3]}",
+    "n_params": 2986,
+    "val": 0.9240733333333333,
+    "val_sd": 0.004881519572155111,
+    "lr": 0.003,
+    "epochs": 150,
+    "family": "cnn",
+    "passes_val": true
+   },
+   "mlp": {
+    "dataset": "synthetic",
+    "label": "mlp2 H=32",
+    "arch": "mlp2",
+    "width": 32,
+    "spec": NaN,
+    "n_params": 2698,
+    "val": 0.9550899999999999,
+    "val_sd": 0.0056118446165231975,
+    "lr": 0.003,
+    "epochs": 60,
+    "family": "mlp",
+    "passes_val": true
+   }
+  },
+  "matching_note": "mlp moved from the smallest passing size (mlp2 H=16) to mlp2 H=32 to match cnn (2986 weights) within +-25 %; count ratio 1.11 (within +-25 %)"
+ }
+}

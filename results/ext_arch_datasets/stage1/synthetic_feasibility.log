@@ -1,0 +1,19 @@
+                               settings              label    lr  best_val  best_epoch
+{"class_sep": 2.0, "n_informative": 10} cnn1d c=48 k=5/5/3 0.003  0.875000         140
+{"class_sep": 2.0, "n_informative": 10} cnn1d c=48 k=9/5/3 0.003  0.897223         120
+{"class_sep": 2.0, "n_informative": 10}         mlp2 H=128 0.003  0.925000          18
+{"class_sep": 2.0, "n_informative": 20} cnn1d c=48 k=5/5/3 0.003  0.922683          69
+{"class_sep": 2.0, "n_informative": 20} cnn1d c=48 k=9/5/3 0.003  0.916667         137
+{"class_sep": 2.0, "n_informative": 20}         mlp2 H=128 0.003  0.945837         114
+{"class_sep": 2.5, "n_informative": 10} cnn1d c=48 k=5/5/3 0.003  0.942130         148
+{"class_sep": 2.5, "n_informative": 10} cnn1d c=48 k=9/5/3 0.003  0.952313          59
+{"class_sep": 2.5, "n_informative": 10}         mlp2 H=128 0.003  0.968980          48
+{"class_sep": 2.5, "n_informative": 20} cnn1d c=48 k=5/5/3 0.003  0.971297          33
+{"class_sep": 2.5, "n_informative": 20} cnn1d c=48 k=9/5/3 0.003  0.975923         127
+{"class_sep": 2.5, "n_informative": 20}         mlp2 H=128 0.003  0.984720         111
+{"class_sep": 3.0, "n_informative": 10} cnn1d c=48 k=5/5/3 0.003  0.976853          94
+{"class_sep": 3.0, "n_informative": 10} cnn1d c=48 k=9/5/3 0.003  0.976853         115
+{"class_sep": 3.0, "n_informative": 10}         mlp2 H=128 0.003  0.986110          41
+{"class_sep": 3.0, "n_informative": 20} cnn1d c=48 k=5/5/3 0.010  0.987037          76
+{"class_sep": 3.0, "n_informative": 20} cnn1d c=48 k=9/5/3 0.003  0.987500          19
+{"class_sep": 3.0, "n_informative": 20}         mlp2 H=128 0.003  0.997220          57

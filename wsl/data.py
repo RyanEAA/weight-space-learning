@@ -87,6 +87,107 @@ def load_mnist1d(data_seed: int, num_samples: int = 6000, train_split: float = 0
     }
 
 
+def load_fashion_mnist(side: int = 7) -> Dict[str, np.ndarray]:
+    """Fashion-MNIST (Xiao et al. 2017), average-pooled from 28x28 to ``side`` x ``side`` (7 -> 49
+    inputs, 14 -> 196) and scaled to [0, 1]. Downloaded once through torchvision, cached in DATA_DIR."""
+    assert 28 % side == 0, "side must divide 28"
+    path = os.path.join(DATA_DIR, f"fashion_{side}x{side}.npz")
+    if os.path.exists(path):
+        d = np.load(path)
+        return {k: d[k] for k in d.files}
+    os.makedirs(DATA_DIR, exist_ok=True)
+    from torchvision.datasets import FashionMNIST
+
+    out = {}
+    for split, train in (("train", True), ("test", False)):
+        ds = FashionMNIST(os.path.join(DATA_DIR, "fashion_raw"), train=train, download=True)
+        x = ds.data.numpy().astype(np.float32) / 255.0
+        f = 28 // side
+        x = x.reshape(-1, side, f, side, f).mean(axis=(2, 4)).reshape(-1, side * side)
+        out[f"x_{split}"] = x.astype(np.float32)
+        out[f"y_{split}"] = ds.targets.numpy().astype(np.int64)
+    np.savez_compressed(path, **out)
+    return out
+
+
+def load_sklearn_digits() -> Dict[str, np.ndarray]:
+    """sklearn's 8x8 digits (1,797 images, ships with scikit-learn), scaled to [0, 1] (/16).
+    Returns the whole set as x_all / y_all; the split is made by ``_ext_split``."""
+    from sklearn.datasets import load_digits
+    d = load_digits()
+    return {"x_all": (d.data / 16.0).astype(np.float32), "y_all": d.target.astype(np.int64)}
+
+
+SYNTHETIC_DEFAULTS: Dict[str, object] = {
+    # sklearn.datasets.make_classification settings; every key is recorded in the scenario notes.
+    "n_samples": 6000, "n_features": 40, "n_informative": 20, "n_redundant": 0, "n_repeated": 0,
+    "n_classes": 10, "n_clusters_per_class": 2, "weights": None, "flip_y": 0.0, "class_sep": 1.5,
+    "hypercube": True, "shift": 0.0, "scale": 1.0, "shuffle": True, "random_state": 2026,
+}
+
+
+def load_synthetic(settings: Optional[Dict[str, object]] = None) -> Dict[str, np.ndarray]:
+    """``make_classification`` with a fixed generator seed (the same data for every data seed;
+    data seeds still change probes, buffers and initialisations)."""
+    from sklearn.datasets import make_classification
+    kw = {**SYNTHETIC_DEFAULTS, **(settings or {})}
+    x, y = make_classification(**kw)
+    return {"x_all": x.astype(np.float32), "y_all": y.astype(np.int64)}
+
+
+def _stratified_split(y: np.ndarray, frac: float, rng: np.random.Generator):
+    """Indices (keep, held) with ``frac`` of every class held out."""
+    held = []
+    for c in np.unique(y):
+        pool = np.flatnonzero(y == c)
+        held.extend(rng.choice(pool, int(round(frac * len(pool))), replace=False).tolist())
+    held = np.array(sorted(held), dtype=np.int64)
+    keep = np.setdiff1d(np.arange(len(y)), held)
+    return keep, held
+
+
+EXT_DATASETS = ("sklearn_digits", "fashion_mnist", "synthetic")
+
+
+def _ext_split(dataset: str, data_seed: int, mnist_side: int, synthetic: Optional[Dict[str, object]]):
+    """Train / validation / test splits of the extension (2026-12). Returns (raw dict with x_train,
+    y_train, x_val, y_val, x_test, y_test, notes).
+
+      mnist1d        : the loader's own train/test split of the data seed; 15 % of every training
+                       class held out as validation (stream [data_seed, 4242])
+      sklearn_digits : one FIXED stratified split (seed 0): 20 % test, then 20 % of the whole set
+                       as validation, the rest training
+      fashion_mnist  : the official 60k / 10k split; a fixed stratified 1/6 of the training set
+                       (10,000 images, seed 0) is validation
+      synthetic      : fixed generator seed; fixed stratified 20 % test (seed 0), then 15 % of the
+                       remaining training data as validation (seed 1)
+    """
+    if dataset == "mnist1d":
+        r = load_mnist1d(data_seed)
+        keep, held = _stratified_split(r["y_train"], 0.15, np.random.default_rng([int(data_seed), 4242]))
+        return ({"x_train": r["x_train"][keep], "y_train": r["y_train"][keep], "x_val": r["x_train"][held],
+                 "y_val": r["y_train"][held], "x_test": r["x_test"], "y_test": r["y_test"]},
+                "MNIST-1D, loader split of the data seed; 15 % of train held out as validation")
+    if dataset == "fashion_mnist":
+        r = load_fashion_mnist(mnist_side)
+        keep, held = _stratified_split(r["y_train"], 1 / 6, np.random.default_rng(0))
+        return ({"x_train": r["x_train"][keep], "y_train": r["y_train"][keep], "x_val": r["x_train"][held],
+                 "y_val": r["y_train"][held], "x_test": r["x_test"], "y_test": r["y_test"]},
+                f"Fashion-MNIST average-pooled to {mnist_side}x{mnist_side}; official test split; fixed 1/6 of train as validation")
+    if dataset in ("sklearn_digits", "synthetic"):
+        r = load_sklearn_digits() if dataset == "sklearn_digits" else load_synthetic(synthetic)
+        x, y = r["x_all"], r["y_all"]
+        rest, te = _stratified_split(y, 0.2, np.random.default_rng(0))
+        vfrac = 0.25 if dataset == "sklearn_digits" else 0.15       # digits: 20 % of the whole set
+        k2, v2 = _stratified_split(y[rest], vfrac, np.random.default_rng(1))
+        tr, va = rest[k2], rest[v2]
+        note = ("sklearn digits 8x8, fixed stratified split" if dataset == "sklearn_digits" else
+                "make_classification " + ", ".join(f"{k}={v}" for k, v in {**SYNTHETIC_DEFAULTS, **(synthetic or {})}.items())
+                + "; fixed stratified split")
+        return ({"x_train": x[tr], "y_train": y[tr], "x_val": x[va], "y_val": y[va], "x_test": x[te], "y_test": y[te]}, note)
+    raise ValueError(dataset)
+
+
 def load_cifar10_features(n_components: int = 64) -> Dict[str, np.ndarray]:
     """Optional: CIFAR-10 passed through a frozen ImageNet ResNet-18, then PCA to
     ``n_components`` dims so that a 64 -> 32 -> 10 head is still inspectable.
@@ -156,6 +257,8 @@ class Task:
     y_test: np.ndarray
     active_outputs: List[int]
     perm: Optional[np.ndarray] = None  # pixel permutation (permuted MNIST)
+    x_val: Optional[np.ndarray] = None  # validation split (extension datasets / val=True only)
+    y_val: Optional[np.ndarray] = None
 
 
 @dataclass
@@ -198,10 +301,16 @@ def _subsample(x: np.ndarray, y: np.ndarray, n: Optional[int], rng: np.random.Ge
 def make_scenario(dataset: str, il_type: str, data_seed: int, n_tasks: int = 5,
                   classes_per_task: int = 2, train_per_task: Optional[int] = None,
                   input_perm_control: bool = False, mnist_side: int = 7,
-                  mnist1d_samples: int = 6000, standardize: bool = True) -> Scenario:
+                  mnist1d_samples: int = 6000, standardize: bool = True, val: bool = False,
+                  synthetic: Optional[Dict[str, object]] = None) -> Scenario:
     """Build a task sequence.
 
-    dataset: 'split_mnist' | 'permuted_mnist' | 'mnist1d' | 'cifar10_feats'
+    dataset: 'split_mnist' | 'permuted_mnist' | 'mnist1d' | 'cifar10_feats', and for the 2026-12
+        extension 'sklearn_digits' | 'fashion_mnist' (``mnist_side`` 7 or 14) | 'synthetic'
+    val: hold out a validation split (always on for the extension datasets; see ``_ext_split``).
+        Standardisation then uses the remaining training data only, and every Task carries
+        x_val / y_val. With val=False the scenario is exactly as before.
+    synthetic: overrides of SYNTHETIC_DEFAULTS (make_classification settings)
     il_type: 'task' | 'domain' | 'class'   (permuted_mnist is domain-IL only)
     input_perm_control: apply a fixed secret permutation of the input features to all
         data (train, test, probes). It preserves everything an MLP can learn but destroys
@@ -212,7 +321,15 @@ def make_scenario(dataset: str, il_type: str, data_seed: int, n_tasks: int = 5,
         units by the last task, which would confound every weight-space comparison.
     """
     rng = np.random.default_rng([int(data_seed), 1234])
-    if dataset in ("split_mnist", "permuted_mnist"):
+    ext_note = ""
+    if dataset in EXT_DATASETS or (val and dataset == "mnist1d"):
+        raw, ext_note = _ext_split(dataset, data_seed, mnist_side, synthetic)
+        names = {i: str(i) for i in range(10)}
+        if dataset == "fashion_mnist":
+            names = dict(enumerate(["T-shirt/top", "Trouser", "Pullover", "Dress", "Coat", "Sandal", "Shirt",
+                                    "Sneaker", "Bag", "Ankle boot"]))
+        val = True
+    elif dataset in ("split_mnist", "permuted_mnist"):
         raw = load_mnist(mnist_side)
         names = {i: str(i) for i in range(10)}
     elif dataset == "mnist1d":
@@ -226,15 +343,16 @@ def make_scenario(dataset: str, il_type: str, data_seed: int, n_tasks: int = 5,
         raise ValueError(dataset)
 
     n_inputs = raw["x_train"].shape[1]
+    split_keys = ("x_train", "x_val", "x_test") if val else ("x_train", "x_test")
     if standardize:
         mu, sd = float(raw["x_train"].mean()), float(raw["x_train"].std())
-        for k in ("x_train", "x_test"):
+        for k in split_keys:
             raw[k] = ((raw[k] - mu) / sd).astype(np.float32)
     input_perm = None
     if input_perm_control:
         # drawn from a separate stream so that it does not shift the other draws
         input_perm = np.random.default_rng([int(data_seed), 9999]).permutation(n_inputs)
-        for k in ("x_train", "x_test"):
+        for k in split_keys:
             raw[k] = raw[k][:, input_perm]
 
     tasks: List[Task] = []
@@ -257,6 +375,10 @@ def make_scenario(dataset: str, il_type: str, data_seed: int, n_tasks: int = 5,
             te = np.isin(raw["y_test"], cls)
             xtr, ytr = _subsample(raw["x_train"][tr], raw["y_train"][tr], train_per_task, rng)
             xte, yte = raw["x_test"][te], raw["y_test"][te]
+            xva = yva = None
+            if val:
+                va = np.isin(raw["y_val"], cls)
+                xva, yva = raw["x_val"][va], raw["y_val"][va]
             if il_type == "domain":
                 remap = {c: i for i, c in enumerate(cls)}
                 ytr = np.vectorize(remap.get)(ytr)
@@ -264,8 +386,8 @@ def make_scenario(dataset: str, il_type: str, data_seed: int, n_tasks: int = 5,
                 active = list(range(classes_per_task))
             else:
                 active = list(cls)
-            tasks.append(Task(t, "+".join(names[c] for c in cls), cls, xtr, ytr, xte, yte, active))
-        notes = f"{classes_per_task} classes per task, fixed class order"
+            tasks.append(Task(t, "+".join(names[c] for c in cls), cls, xtr, ytr, xte, yte, active, x_val=xva, y_val=yva))
+        notes = f"{classes_per_task} classes per task, fixed class order" + (f"; {ext_note}" if ext_note else "")
     return Scenario(f"{dataset}/{il_type}", dataset, il_type, n_inputs, n_out, tasks, names, input_perm, notes)
 
 
