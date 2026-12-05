@@ -1,0 +1,4 @@
+seed,check,value,threshold,pass
+0,a_single_task_eval_acc,0.977,>= 0.90,True
+0,b_hnet_minus_single_points,-0.20000000000000018,>= -5,True
+0,c_match_pair_acc_val,0.98875,>= 0.95,True

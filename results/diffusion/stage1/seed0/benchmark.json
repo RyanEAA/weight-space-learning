@@ -1,0 +1,22 @@
+{
+ "device": "mps",
+ "device_name": "Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)",
+ "torch": "2.15.0",
+ "s_per_step_2d_bs128": 0.10315745989481608,
+ "s_per_step_2d_bs256": 0.20577492237091063,
+ "s_per_step_2d_bs384": 0.3107523727416992,
+ "s_per_step_1d_bs128": 0.016533748308817545,
+ "s_per_step_1d_bs256": 0.03145432631174723,
+ "s_per_step_hnet_task0_bs128": 0.11918864727020263,
+ "s_per_step_hnet_task3_reg_bs128": 0.0789340877532959,
+ "s_per_step_hnet_embed_only_bs128": 0.07651695410410563,
+ "s_per_step_match_bs128": 0.0055695676803588865,
+ "s_per_1000_samples_2d_cfg_steps10": 4.539671897888184,
+ "s_per_1000_samples_2d_cfg_steps25": 11.273696422576904,
+ "s_per_1000_samples_2d_cfg_steps50": 22.53189754486084,
+ "nfe_per_s_2d": 4435.102572025012,
+ "s_per_1000_samples_1d_cfg_steps10": 1.5569543838500977,
+ "s_per_1000_samples_1d_cfg_steps25": 3.8946661949157715,
+ "s_per_1000_samples_1d_cfg_steps50": 7.786717891693115,
+ "nfe_per_s_1d": 12838.070709441463
+}

@@ -1,0 +1,52 @@
+[23:55:25] device mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)), torch 2.15.0
+[23:55:25] task 0 classes (0, 1): {'train': 11399, 'val': 1266, 'test': 2115, 'evalnet_train_all': 54001, 'evalnet_val_all': 5999}
+[23:55:32]   eval-classifier epoch 0: val acc 0.9753
+[23:55:36]   eval-classifier epoch 1: val acc 0.9823
+[23:55:42]   eval-classifier epoch 2: val acc 0.9850
+[23:55:49]   eval-classifier epoch 3: val acc 0.9878
+[23:55:55]   eval-classifier epoch 4: val acc 0.9865
+[23:55:55] evaluation classifier: {'val_acc': 0.9878313052175363, 'test_acc_all_classes': 0.9884, 'train_s': 29.7, 'n_params': 421642}
+[23:55:55] real-data reference: {'eval_acc_val_real': 0.9881516587677726, 'fid_val_vs_train_real': 2.080342629407255}
+[23:55:55] (a) training single-task denoiser: 756769 params
+[23:56:48]   step 500/4000 loss 0.0517 (53s)
+[23:57:41]   step 1000/4000 loss 0.0244 (106s)
+[23:58:34]   step 1500/4000 loss 0.0253 (158s)
+[23:59:26]   step 2000/4000 loss 0.0220 (211s)
+[00:00:19]   step 2500/4000 loss 0.0226 (264s)
+[00:01:12]   step 3000/4000 loss 0.0204 (316s)
+[00:02:04]   step 3500/4000 loss 0.0188 (369s)
+[00:02:57]   step 4000/4000 loss 0.0196 (422s)
+[00:03:07]   single w=0.0 25 steps: {'eval_acc': 0.976, 'fid_val': 9.950699858734993, 'fid_test': 12.191503954860309}
+[00:03:18]   single w=1.0 25 steps: {'eval_acc': 0.579, 'fid_val': 186.2291653207751, 'fid_test': 192.23504977976904}
+[00:03:29]   single w=2.0 25 steps: {'eval_acc': 0.102, 'fid_val': 334.0300503904631, 'fid_test': 335.1607701016677}
+[00:03:41]   single w=3.0 25 steps: {'eval_acc': 0.016, 'fid_val': 250.42047972997307, 'fid_test': 251.10256257270078}
+[00:03:43]   single w=0.0 10 steps: {'eval_acc': 0.98, 'fid_val': 14.016299231303378, 'fid_test': 15.910245705757461}
+[00:04:00]   single w=0.0 50 steps: {'eval_acc': 0.973, 'fid_val': 10.774587604067051, 'fid_test': 13.501080575238007}
+[00:04:00] (a) {'guidance': 0.0, 'steps': 25, 'eval_acc': 0.976, 'fid_val': 9.950699858734993, 'fid_test': 12.191503954860309, 'pass': True, 'train': {'train_s': 421.83431124687195, 'steps': 4000, 'batch': 128, 'final_loss': 0.019588169176131487}, 'n_params': 756769}
+Constructed hypernetwork with 117824 parameters (117664 network weights + 160 task embedding weights).
+The hypernetwork has a total of 1152 outputs.
+[00:04:00] (b) training hnet-conditioned denoiser: backbone 756385, hnet 117824 params
+[00:05:00]   [hnet t0] step 500/4000 loss 0.0476 (60s)
+[00:05:59]   [hnet t0] step 1000/4000 loss 0.0249 (119s)
+[00:06:59]   [hnet t0] step 1500/4000 loss 0.0259 (179s)
+[00:07:59]   [hnet t0] step 2000/4000 loss 0.0222 (239s)
+[00:08:58]   [hnet t0] step 2500/4000 loss 0.0228 (298s)
+[00:09:58]   [hnet t0] step 3000/4000 loss 0.0205 (358s)
+[00:10:58]   [hnet t0] step 3500/4000 loss 0.0189 (418s)
+[00:11:57]   [hnet t0] step 4000/4000 loss 0.0196 (477s)
+[00:12:08]   hnet w=0.0 25 steps: {'eval_acc': 0.967, 'fid_val': 7.816193274831676, 'fid_test': 9.971399569106893}
+[00:12:21]   hnet w=1.0 25 steps: {'eval_acc': 0.678, 'fid_val': 139.1537114774992, 'fid_test': 144.9863324874599}
+[00:12:34]   hnet w=2.0 25 steps: {'eval_acc': 0.199, 'fid_val': 368.27129442687976, 'fid_test': 373.2861220148434}
+[00:12:47]   hnet w=3.0 25 steps: {'eval_acc': 0.039, 'fid_val': 289.912730622196, 'fid_test': 291.9288490427484}
+[00:12:50]   hnet w=0.0 10 steps: {'eval_acc': 0.974, 'fid_val': 8.933165247329612, 'fid_test': 10.46425557223995}
+[00:13:09]   hnet w=0.0 50 steps: {'eval_acc': 0.958, 'fid_val': 9.264080850388154, 'fid_test': 12.084071109791012}
+[00:13:09] (b) {'guidance': 0.0, 'steps': 25, 'eval_acc': 0.967, 'fid_val': 7.816193274831676, 'fid_test': 9.971399569106893, 'diff_vs_a_points': -0.9000000000000008, 'pass': True, 'train': {'train_s': 477.3315029144287, 'steps': 4000, 'batch': 128, 'final_loss': 0.019552083779126407}, 'eval_acc_at_a_setting': 0.967}
+[00:13:52]   match step 500: loss 0.1051
+[00:14:03]   match step 1000: loss 0.0935
+[00:14:13]   match step 1500: loss 0.0654
+[00:14:24]   match step 2000: loss 0.0083
+[00:14:34]   match step 2500: loss 0.0037
+[00:14:45]   match step 3000: loss 0.0391
+[00:14:45] (c) {'pair_acc_val': 0.986, 'pair_acc_test': 0.98875, 'n_params': 420769, 'train': {'train_s': 62.93557929992676, 'steps': 3000, 'batch': 128}, 'candidates': 'hnet generator, w=0, 25 DDIM steps; train pool 2000/class, eval pool 500/class (disjoint seeds)', 'pass': True}
+[00:14:54] exploratory within-task val accuracy: {'match_max_N1': 0.998, 'match_max_N4': 0.996, 'match_max_N16': 0.996, 'diffusion_classifier_nt32': 0.996}
+[00:14:54] done

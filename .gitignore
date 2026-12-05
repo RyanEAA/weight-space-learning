@@ -20,3 +20,6 @@ third_party/hypercl/out/
 third_party/hypercl/datasets/
 !third_party/hypercl/data/
 notebooks/.ipynb_checkpoints/
+
+# diffusion checkpoints are reproducible from fixed seeds (cl_diffusion); not committed
+results/diffusion/**/*.pt

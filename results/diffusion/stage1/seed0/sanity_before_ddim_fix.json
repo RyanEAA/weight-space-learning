@@ -1,0 +1,88 @@
+{
+ "seed": 0,
+ "device": "mps",
+ "device_name": "Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)",
+ "task": 0,
+ "timings_s": {
+  "train_single_task": 421.83431124687195,
+  "sampling_100_single": {
+   "10": 0.464,
+   "25": 1.137,
+   "50": 2.272
+  },
+  "train_hnet_task": 477.3315029144287,
+  "sampling_100_hnet": {
+   "10": 0.524,
+   "25": 1.308,
+   "50": 2.621
+  },
+  "generate_candidate_pools": 32.5,
+  "train_match": 62.93557929992676
+ },
+ "split_sizes": {
+  "train": 11399,
+  "val": 1266,
+  "test": 2115,
+  "evalnet_train_all": 54001,
+  "evalnet_val_all": 5999
+ },
+ "evalnet": {
+  "val_acc": 0.9878313052175363,
+  "test_acc_all_classes": 0.9884,
+  "train_s": 29.7,
+  "n_params": 421642
+ },
+ "real_reference": {
+  "eval_acc_val_real": 0.9881516587677726,
+  "fid_val_vs_train_real": 2.080342629407255
+ },
+ "a": {
+  "guidance": 0.0,
+  "steps": 25,
+  "eval_acc": 0.976,
+  "fid_val": 9.950699858734993,
+  "fid_test": 12.191503954860309,
+  "pass": true,
+  "train": {
+   "train_s": 421.83431124687195,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.019588169176131487
+  },
+  "n_params": 756769
+ },
+ "b": {
+  "guidance": 0.0,
+  "steps": 25,
+  "eval_acc": 0.967,
+  "fid_val": 7.816193274831676,
+  "fid_test": 9.971399569106893,
+  "diff_vs_a_points": -0.9000000000000008,
+  "pass": true,
+  "train": {
+   "train_s": 477.3315029144287,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.019552083779126407
+  },
+  "eval_acc_at_a_setting": 0.967
+ },
+ "c": {
+  "pair_acc_val": 0.986,
+  "pair_acc_test": 0.98875,
+  "n_params": 420769,
+  "train": {
+   "train_s": 62.93557929992676,
+   "steps": 3000,
+   "batch": 128
+  },
+  "candidates": "hnet generator, w=0, 25 DDIM steps; train pool 2000/class, eval pool 500/class (disjoint seeds)",
+  "pass": true
+ },
+ "exploratory_within_task_val": {
+  "match_max_N1": 0.998,
+  "match_max_N4": 0.996,
+  "match_max_N16": 0.996,
+  "diffusion_classifier_nt32": 0.996
+ }
+}

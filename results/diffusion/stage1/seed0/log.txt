@@ -1,0 +1,29 @@
+[00:25:49] device mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)), torch 2.15.0
+[00:25:50] task 0 classes (0, 1): {'train': 11399, 'val': 1266, 'test': 2115, 'evalnet_train_all': 54001, 'evalnet_val_all': 5999}
+[00:25:50] evaluation classifier loaded: {'val_acc': 0.9878313052175363, 'test_acc_all_classes': 0.9884, 'train_s': 29.7, 'n_params': 421642}
+[00:25:50] real-data reference: {'eval_acc_val_real': 0.9881516587677726, 'fid_val_vs_train_real': 2.080342629407255}
+[00:25:50] single-task model loaded from checkpoint
+[00:25:59]   single w=0.0 25 steps: {'eval_acc': 0.977, 'fid_val': 11.721005640471162, 'fid_test': 13.68247186496933}
+[00:26:11]   single w=1.0 25 steps: {'eval_acc': 0.999, 'fid_val': 16.818334039416982, 'fid_test': 18.954908842247733}
+[00:26:22]   single w=2.0 25 steps: {'eval_acc': 0.999, 'fid_val': 25.208719061538318, 'fid_test': 28.387844430386053}
+[00:26:33]   single w=3.0 25 steps: {'eval_acc': 0.996, 'fid_val': 33.0608472766113, 'fid_test': 37.21160761802571}
+[00:26:36]   single w=0.0 10 steps: {'eval_acc': 0.977, 'fid_val': 15.43079067337851, 'fid_test': 17.185989339909497}
+[00:26:52]   single w=0.0 50 steps: {'eval_acc': 0.977, 'fid_val': 11.8184984162408, 'fid_test': 13.938022257941611}
+[00:26:52] (a) {'guidance': 0.0, 'steps': 25, 'eval_acc': 0.977, 'fid_val': 11.721005640471162, 'fid_test': 13.68247186496933, 'pass': True, 'train': {'train_s': 421.83431124687195, 'steps': 4000, 'batch': 128, 'final_loss': 0.019588169176131487}, 'n_params': 756769}
+[00:26:53] hnet denoiser loaded from checkpoint
+[00:27:04]   hnet w=0.0 25 steps: {'eval_acc': 0.975, 'fid_val': 7.454061048448352, 'fid_test': 9.1329242549848}
+[00:27:17]   hnet w=1.0 25 steps: {'eval_acc': 0.998, 'fid_val': 14.387293149201923, 'fid_test': 15.654919156304686}
+[00:27:30]   hnet w=2.0 25 steps: {'eval_acc': 0.998, 'fid_val': 21.81542634874438, 'fid_test': 23.538850816492527}
+[00:27:43]   hnet w=3.0 25 steps: {'eval_acc': 0.999, 'fid_val': 26.985952326929464, 'fid_test': 29.443682748816173}
+[00:27:45]   hnet w=0.0 10 steps: {'eval_acc': 0.974, 'fid_val': 9.327831767289126, 'fid_test': 10.741042065611282}
+[00:28:05]   hnet w=0.0 50 steps: {'eval_acc': 0.972, 'fid_val': 7.557037940705527, 'fid_test': 9.541169831978323}
+[00:28:05] (b) {'guidance': 0.0, 'steps': 25, 'eval_acc': 0.975, 'fid_val': 7.454061048448352, 'fid_test': 9.1329242549848, 'diff_vs_a_points': -0.20000000000000018, 'pass': True, 'train': {'train_s': 477.3315029144287, 'steps': 4000, 'batch': 128, 'final_loss': 0.019552083779126407}, 'eval_acc_at_a_setting': 0.975}
+[00:28:48]   match step 500: loss 0.1064
+[00:28:59]   match step 1000: loss 0.0769
+[00:29:10]   match step 1500: loss 0.0737
+[00:29:21]   match step 2000: loss 0.0038
+[00:29:32]   match step 2500: loss 0.0062
+[00:29:42]   match step 3000: loss 0.0024
+[00:29:43] (c) {'pair_acc_val': 0.98875, 'pair_acc_test': 0.989, 'n_params': 420769, 'train': {'train_s': 64.65720105171204, 'steps': 3000, 'batch': 128}, 'candidates': 'hnet generator, w=0, 25 DDIM steps; train pool 2000/class, eval pool 500/class (disjoint seeds)', 'pass': True}
+[00:29:52] exploratory within-task val accuracy: {'match_max_N1': 0.998, 'match_max_N4': 1.0, 'match_max_N16': 0.998, 'diffusion_classifier_nt32': 0.996}
+[00:29:52] done

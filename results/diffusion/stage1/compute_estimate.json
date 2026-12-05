@@ -1,0 +1,5 @@
+{
+ "Stage 2 (pilot, seed 0)": 0.7761819721151281,
+ "Stage 3 (Split MNIST, 3 seeds + seed-0 sweeps)": 23.118798053176317,
+ "Stage 4 (MNIST-1D, 3 seeds + sweeps)": 2.4340125492591214
+}
