@@ -29,6 +29,27 @@ def ci(v):
     return f"{m:.3f} ± {h:.3f}"
 
 
+# Stage 1 gate decisions (user, 2026-12-04). 0.92 is a reporting threshold from now on: every cell of the
+# grid is run and the ones below it are labelled in every table and figure.
+DECISIONS = [
+    "**MNIST-1D MLP**: kept as a labelled below-bar cell (0.687). Run in every experiment, including the loop, "
+    "but excluded from the architecture criterion. No extra data, no dataset change.",
+    "**Synthetic CNN**: the pre-chosen 2,986-weight CNN is kept, labelled below bar (0.897). No switch to a larger "
+    "CNN, because that choice would be informed by the test set.",
+    "**Fashion-MNIST**: 14x14 is kept with both families labelled below bar (CNN 0.892, MLP 0.881). The cap is not "
+    "raised and 28x28 is not used; the 7x7 rows below are search history only and are not used later.",
+    "**Bar**: 0.92 becomes a reporting threshold; every cell is run and cells below it carry the label "
+    "'below 0.92' in every table and figure.",
+]
+GRID_DATASETS = ("mnist1d", "sklearn_digits", "synthetic", "fashion14")     # fashion7: not used after stage 1
+
+
+def status(dkey, passes):
+    if dkey not in GRID_DATASETS:
+        return "not used (14x14 kept)"
+    return "**>= 0.92**" if passes else "**below 0.92** (kept, labelled)"
+
+
 def main():
     sel = json.load(open(os.path.join(OUT, "selection.json")))
     conf = pd.read_csv(os.path.join(OUT, "confirm_per_seed.csv"))
@@ -39,6 +60,7 @@ def main():
           f"Bar: mean joint accuracy >= {BAR:.2f} (all 10 classes, trained jointly from scratch); cap {CAP:,} trainable weights. "
           f"Training: Adam, batch 64, learning rate in {LRS}, epochs from a per-dataset candidate list; one setting per "
           "dataset x family, frozen for every later method.", ""]
+    md += ["## Stage 1 gate decisions (2026-12-04)", ""] + [f"- {d}" for d in DECISIONS] + [""]
     # datasets
     md += ["## Datasets and splits", "", "| dataset | input to the model | train | val | test | split |", "|---|---|---|---|---|---|"]
     for dkey in DATASETS:
@@ -55,7 +77,7 @@ def main():
            "Inputs are standardised with one global mean / std of the training split (as in the main experiment).", ""]
     # chosen
     md += ["## Chosen architectures", "",
-           "| dataset | family | architecture | layer shapes | weights | lr | epochs | val (search) | **joint test, 5 seeds** | >= 0.92 |",
+           "| dataset | family | architecture | layer shapes | weights | lr | epochs | val (search) | **joint test, 5 seeds** | status |",
            "|---|---|---|---|---|---|---|---|---|---|"]
     for dkey, v in sel.items():
         for fam, c in sorted(v["chosen"].items()):
@@ -65,12 +87,41 @@ def main():
             g = conf[(conf["dataset"] == dkey) & (conf["label"] == c["label"])]
             jt = g["joint_test"].mean()
             md.append(f"| {NAMES[dkey]} | {fam.upper()} | {c['label']} | {shapes} + biases | {sum(param_counts(p).values()):,} | {c['lr']:g} | "
-                      f"{int(c['epochs'])} | {c['val']:.3f} | {ci(g['joint_test'])} | {'**yes**' if jt >= BAR and c['passes_val'] else '**no**'} |")
+                      f"{int(c['epochs'])} | {c['val']:.3f} | {ci(g['joint_test'])} | {status(dkey, jt >= BAR and c['passes_val'])} |")
         if v["matching_note"]:
             md.append(f"| | | *{v['matching_note']}* | | | | | | | |")
     ref = conf[conf["row"].str.startswith("reference")]
     if len(ref):
         md.append(f"| MNIST-1D | reference | existing 3k CNN, lr 0.002, 60 epochs (labelled reference only) | conv 16/16/16, k 5/5/3 | 2,986 | 0.002 | 60 | -- | {ci(ref['joint_test'])} | -- |")
+    # validation -> test drop
+    md += ["", "## Validation-to-test drop", "",
+           "Mean joint accuracy on the search validation split (seeds 0-2) vs. on test (seeds 0-4) of the chosen configurations. "
+           "Both Synthetic families drop by about 3 points, which suggests the fixed Synthetic test split is harder than "
+           "its validation split; the Synthetic CNN crosses the bar on validation (0.924) but not on test (0.897).", "",
+           "| dataset | family | val (search) | joint val (confirm, 5 seeds) | joint test (5 seeds) | test - val (search) |",
+           "|---|---|---|---|---|---|"]
+    for dkey, v in sel.items():
+        if dkey not in GRID_DATASETS:
+            continue
+        for fam, c in sorted(v["chosen"].items()):
+            g = conf[(conf["dataset"] == dkey) & (conf["label"] == c["label"])]
+            md.append(f"| {NAMES[dkey]} | {fam.upper()} | {c['val']:.3f} | {g['joint_val'].mean():.3f} | {g['joint_test'].mean():.3f} | "
+                      f"{g['joint_test'].mean() - c['val']:+.3f} |")
+    gap = os.path.join(OUT, "cnn_gap.md")
+    if os.path.exists(gap):
+        md += ["", "## Why the new MNIST-1D CNN reaches 0.927 and the 3k reference 0.835 (same split)", "",
+               "The two rows are the **same architecture** (cnn1d 16/16/16, kernels 5/5/3, stride 2, 2,986 weights), the same "
+               "initialisation, optimiser (Adam, batch 64) and data; neither uses augmentation. They differ only in the training "
+               "settings: the reference keeps the main experiment's lr 0.002 / 60 epochs, the extension chose lr 0.01 / 100 epochs "
+               "on validation. Crossing the factors (`scripts/ext_cnn_gap.py`, diagnostic run after selection):", ""]
+        md += [l for l in open(gap).read().splitlines() if l.startswith("|")]
+        md += ["", "- **Learning rate** explains most of the gap: lr 0.01 instead of 0.002 adds about 7 points at 60 epochs (0.835 -> 0.907).",
+               "- **Epochs** add about 2 points at either learning rate (60 -> 100).",
+               "- **Split** (15 % of train held out for validation) costs about 2 points at the old settings (0.856 -> 0.835) and nothing "
+               "at the new ones (0.921 vs. 0.927).",
+               "- **Architecture and augmentation** play no part (identical architecture, no augmentation in either).",
+               "- Implication, noted but not acted on: the main experiment's CNN (lr 0.002, 60 epochs) was under-trained relative to "
+               "what this architecture can reach. Old results are unchanged and stay as they are."]
     # W_A / W_B
     md += ["", "## W_A and naive W_B (test accuracy, mean ± 95 % CI over 5 seeds)", "",
            "W_A = trained on task A (classes 0-4) from the same initialisation; W_B = W_A fine-tuned on task B (5-9), "

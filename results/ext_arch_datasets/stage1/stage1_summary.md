@@ -2,6 +2,13 @@
 
 Selection on **validation** accuracy only (mean over search seeds [0, 1, 2]); the test set was evaluated only in the confirmation run of the chosen configurations (seeds [0, 1, 2, 3, 4], data seed k with model seed k+10). Bar: mean joint accuracy >= 0.92 (all 10 classes, trained jointly from scratch); cap 25,000 trainable weights. Training: Adam, batch 64, learning rate in [0.001, 0.003, 0.01], epochs from a per-dataset candidate list; one setting per dataset x family, frozen for every later method.
 
+## Stage 1 gate decisions (2026-12-04)
+
+- **MNIST-1D MLP**: kept as a labelled below-bar cell (0.687). Run in every experiment, including the loop, but excluded from the architecture criterion. No extra data, no dataset change.
+- **Synthetic CNN**: the pre-chosen 2,986-weight CNN is kept, labelled below bar (0.897). No switch to a larger CNN, because that choice would be informed by the test set.
+- **Fashion-MNIST**: 14x14 is kept with both families labelled below bar (CNN 0.892, MLP 0.881). The cap is not raised and 28x28 is not used; the 7x7 rows below are search history only and are not used later.
+- **Bar**: 0.92 becomes a reporting threshold; every cell is run and cells below it carry the label 'below 0.92' in every table and figure.
+
 ## Datasets and splits
 
 | dataset | input to the model | train | val | test | split |
@@ -16,21 +23,57 @@ Synthetic generator (sklearn `make_classification`): `n_samples=6000`, `n_featur
 
 ## Chosen architectures
 
-| dataset | family | architecture | layer shapes | weights | lr | epochs | val (search) | **joint test, 5 seeds** | >= 0.92 |
+| dataset | family | architecture | layer shapes | weights | lr | epochs | val (search) | **joint test, 5 seeds** | status |
 |---|---|---|---|---|---|---|---|---|---|
-| Fashion-MNIST 14x14 | CNN | cnn2d c=32 k=3/3/3 | conv1.W (32, 1, 3, 3), conv2.W (32, 32, 3, 3), conv3.W (32, 32, 3, 3), head.W (128, 10) + biases | 20,106 | 0.001 | 20 | 0.897 | 0.892 ± 0.003 | **no** |
-| Fashion-MNIST 14x14 | MLP | mlp2 H=80 | W1 (196, 80), W2 (80, 80), W3 (80, 10) + biases | 23,050 | 0.001 | 30 | 0.891 | 0.881 ± 0.004 | **no** |
-| Fashion-MNIST 7x7 | CNN | cnn2d c=32 k=3/3/3 | conv1.W (32, 1, 3, 3), conv2.W (32, 32, 3, 3), conv3.W (32, 32, 3, 3), head.W (32, 10) + biases | 19,146 | 0.001 | 30 | 0.879 | 0.868 ± 0.003 | **no** |
-| Fashion-MNIST 7x7 | MLP | mlp2 H=112 | W1 (49, 112), W2 (112, 112), W3 (112, 10) + biases | 19,386 | 0.001 | 30 | 0.879 | 0.868 ± 0.003 | **no** |
-| MNIST-1D | CNN | cnn1d c=16 k=5/5/3 | conv1.W (16, 1, 5), conv2.W (16, 16, 5), conv3.W (16, 16, 3), head.W (80, 10) + biases | 2,986 | 0.01 | 100 | 0.927 | 0.927 ± 0.008 | **yes** |
-| MNIST-1D | MLP | mlp3 H=96 | W1 (40, 96), W2 (96, 96), W3 (96, 96), W4 (96, 10) + biases | 23,530 | 0.003 | 60 | 0.676 | 0.687 ± 0.013 | **no** |
-| sklearn Digits | CNN | cnn2d c=8 k=3/3/3 | conv1.W (8, 1, 3, 3), conv2.W (8, 8, 3, 3), conv3.W (8, 8, 3, 3), head.W (8, 10) + biases | 1,338 | 0.003 | 100 | 0.953 | 0.965 ± 0.012 | **yes** |
-| sklearn Digits | MLP | mlp2 H=16 | W1 (64, 16), W2 (16, 16), W3 (16, 10) + biases | 1,482 | 0.01 | 50 | 0.966 | 0.974 ± 0.005 | **yes** |
+| Fashion-MNIST 14x14 | CNN | cnn2d c=32 k=3/3/3 | conv1.W (32, 1, 3, 3), conv2.W (32, 32, 3, 3), conv3.W (32, 32, 3, 3), head.W (128, 10) + biases | 20,106 | 0.001 | 20 | 0.897 | 0.892 ± 0.003 | **below 0.92** (kept, labelled) |
+| Fashion-MNIST 14x14 | MLP | mlp2 H=80 | W1 (196, 80), W2 (80, 80), W3 (80, 10) + biases | 23,050 | 0.001 | 30 | 0.891 | 0.881 ± 0.004 | **below 0.92** (kept, labelled) |
+| Fashion-MNIST 7x7 | CNN | cnn2d c=32 k=3/3/3 | conv1.W (32, 1, 3, 3), conv2.W (32, 32, 3, 3), conv3.W (32, 32, 3, 3), head.W (32, 10) + biases | 19,146 | 0.001 | 30 | 0.879 | 0.868 ± 0.003 | not used (14x14 kept) |
+| Fashion-MNIST 7x7 | MLP | mlp2 H=112 | W1 (49, 112), W2 (112, 112), W3 (112, 10) + biases | 19,386 | 0.001 | 30 | 0.879 | 0.868 ± 0.003 | not used (14x14 kept) |
+| MNIST-1D | CNN | cnn1d c=16 k=5/5/3 | conv1.W (16, 1, 5), conv2.W (16, 16, 5), conv3.W (16, 16, 3), head.W (80, 10) + biases | 2,986 | 0.01 | 100 | 0.927 | 0.927 ± 0.008 | **>= 0.92** |
+| MNIST-1D | MLP | mlp3 H=96 | W1 (40, 96), W2 (96, 96), W3 (96, 96), W4 (96, 10) + biases | 23,530 | 0.003 | 60 | 0.676 | 0.687 ± 0.013 | **below 0.92** (kept, labelled) |
+| sklearn Digits | CNN | cnn2d c=8 k=3/3/3 | conv1.W (8, 1, 3, 3), conv2.W (8, 8, 3, 3), conv3.W (8, 8, 3, 3), head.W (8, 10) + biases | 1,338 | 0.003 | 100 | 0.953 | 0.965 ± 0.012 | **>= 0.92** |
+| sklearn Digits | MLP | mlp2 H=16 | W1 (64, 16), W2 (16, 16), W3 (16, 10) + biases | 1,482 | 0.01 | 50 | 0.966 | 0.974 ± 0.005 | **>= 0.92** |
 | | | *count ratio 1.11 (within +-25 %)* | | | | | | | |
-| Synthetic | CNN | cnn1d c=16 k=5/5/3 | conv1.W (16, 1, 5), conv2.W (16, 16, 5), conv3.W (16, 16, 3), head.W (80, 10) + biases | 2,986 | 0.003 | 150 | 0.924 | 0.897 ± 0.007 | **no** |
-| Synthetic | MLP | mlp2 H=32 | W1 (40, 32), W2 (32, 32), W3 (32, 10) + biases | 2,698 | 0.003 | 60 | 0.955 | 0.920 ± 0.003 | **yes** |
+| Synthetic | CNN | cnn1d c=16 k=5/5/3 | conv1.W (16, 1, 5), conv2.W (16, 16, 5), conv3.W (16, 16, 3), head.W (80, 10) + biases | 2,986 | 0.003 | 150 | 0.924 | 0.897 ± 0.007 | **below 0.92** (kept, labelled) |
+| Synthetic | MLP | mlp2 H=32 | W1 (40, 32), W2 (32, 32), W3 (32, 10) + biases | 2,698 | 0.003 | 60 | 0.955 | 0.920 ± 0.003 | **>= 0.92** |
 | | | *mlp moved from the smallest passing size (mlp2 H=16) to mlp2 H=32 to match cnn (2986 weights) within +-25 %; count ratio 1.11 (within +-25 %)* | | | | | | | |
 | MNIST-1D | reference | existing 3k CNN, lr 0.002, 60 epochs (labelled reference only) | conv 16/16/16, k 5/5/3 | 2,986 | 0.002 | 60 | -- | 0.835 ± 0.022 | -- |
+
+## Validation-to-test drop
+
+Mean joint accuracy on the search validation split (seeds 0-2) vs. on test (seeds 0-4) of the chosen configurations. Both Synthetic families drop by about 3 points, which suggests the fixed Synthetic test split is harder than its validation split; the Synthetic CNN crosses the bar on validation (0.924) but not on test (0.897).
+
+| dataset | family | val (search) | joint val (confirm, 5 seeds) | joint test (5 seeds) | test - val (search) |
+|---|---|---|---|---|---|
+| Fashion-MNIST 14x14 | CNN | 0.897 | 0.896 | 0.892 | -0.005 |
+| Fashion-MNIST 14x14 | MLP | 0.891 | 0.891 | 0.881 | -0.010 |
+| MNIST-1D | CNN | 0.927 | 0.926 | 0.927 | -0.000 |
+| MNIST-1D | MLP | 0.676 | 0.682 | 0.687 | +0.011 |
+| sklearn Digits | CNN | 0.953 | 0.945 | 0.965 | +0.013 |
+| sklearn Digits | MLP | 0.966 | 0.964 | 0.974 | +0.008 |
+| Synthetic | CNN | 0.924 | 0.924 | 0.897 | -0.027 |
+| Synthetic | MLP | 0.955 | 0.953 | 0.920 | -0.035 |
+
+## Why the new MNIST-1D CNN reaches 0.927 and the 3k reference 0.835 (same split)
+
+The two rows are the **same architecture** (cnn1d 16/16/16, kernels 5/5/3, stride 2, 2,986 weights), the same initialisation, optimiser (Adam, batch 64) and data; neither uses augmentation. They differ only in the training settings: the reference keeps the main experiment's lr 0.002 / 60 epochs, the extension chose lr 0.01 / 100 epochs on validation. Crossing the factors (`scripts/ext_cnn_gap.py`, diagnostic run after selection):
+
+| split | train examples | lr | epochs | joint test |
+|---|---|---|---|---|
+| new (val held out) | 4079 | 0.002 | 60 | 0.835 ± 0.022 |
+| new (val held out) | 4079 | 0.002 | 100 | 0.851 ± 0.016 |
+| new (val held out) | 4079 | 0.01 | 60 | 0.907 ± 0.014 |
+| new (val held out) | 4079 | 0.01 | 100 | 0.927 ± 0.008 |
+| old (no val) | 4800 | 0.002 | 60 | 0.856 ± 0.029 |
+| old (no val) | 4800 | 0.002 | 100 | 0.874 ± 0.023 |
+| old (no val) | 4800 | 0.01 | 60 | 0.909 ± 0.016 |
+| old (no val) | 4800 | 0.01 | 100 | 0.921 ± 0.008 |
+
+- **Learning rate** explains most of the gap: lr 0.01 instead of 0.002 adds about 7 points at 60 epochs (0.835 -> 0.907).
+- **Epochs** add about 2 points at either learning rate (60 -> 100).
+- **Split** (15 % of train held out for validation) costs about 2 points at the old settings (0.856 -> 0.835) and nothing at the new ones (0.921 vs. 0.927).
+- **Architecture and augmentation** play no part (identical architecture, no augmentation in either).
+- Implication, noted but not acted on: the main experiment's CNN (lr 0.002, 60 epochs) was under-trained relative to what this architecture can reach. Old results are unchanged and stay as they are.
 
 ## W_A and naive W_B (test accuracy, mean ± 95 % CI over 5 seeds)
 

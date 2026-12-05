@@ -356,6 +356,49 @@ and with the single-model baselines (Weight Aligning, bias calibration, probe-fi
 success criterion is attached to it. Outcome: see `report_assets/regime_table.md` (section
 "C7 outcome").
 
+## Extension (2026-12): architecture ablation, three new datasets, LLM in the loop: pre-registered criteria
+
+Setting: two tasks per dataset (classes 0-4, then 5-9; one shared 10-way head; no task label at
+test) on MNIST-1D, sklearn Digits (8×8), Fashion-MNIST average-pooled to 14×14 and a fixed
+Synthetic `make_classification` dataset, each with a CNN and an MLP chosen on validation accuracy
+under a 25,000-weight cap (stage 1: `results/ext_arch_datasets/stage1/stage1_summary.md`). All
+results of the extension go to `results/ext_arch_datasets/`. **No Opus episode of the extension
+had been run when the criteria and the amendment below were written and committed.**
+
+**Criteria as first specified (2026-12-03, before stage 1).**
+
+- *Full regime:* Opus must beat both CMA-ES and the best output-layer fix by ≥ 5 points (same gate as before).
+- *Partial regimes (last, head):* Opus's paired difference against the regime's best training-free baseline is positive.
+- *Seeds:* every criterion is judged over the same 5 seeds (0-4).
+- *Architecture question (exploratory):* the MLP helps if the Opus − best-baseline paired difference
+  is higher for the MLP than for the CNN in at least 3 of 4 datasets (full regime), reported with CIs.
+- *LLM in the loop:* the Opus controller beats the best non-LLM controller (excluding ER) by ≥ 5
+  points of all-class accuracy, or keeps old-class accuracy ≥ 10 points higher at equal new-class
+  accuracy (within 2 points).
+
+### Amendment 1 (2026-12-04, before any LLM result of the extension was seen)
+
+1. **Architecture criterion.** *Reason: "Stage 1 showed only 4 of 8 cells reach 92% under the
+   cap; amended before any LLM results were seen."* New criterion (exploratory): on the datasets
+   where the CNN's and the MLP's mean joint accuracies are within 5 points (sklearn Digits,
+   Synthetic, Fashion-MNIST 14×14), the MLP helps if the Opus − best-training-free-baseline paired
+   difference (full regime) is higher for the MLP than for the CNN in **at least 2 of 3**, reported
+   with CIs. MNIST-1D (CNN 0.927 vs. MLP 0.687) is reported separately and is not part of the
+   criterion.
+2. **Seeds.** *Reason: "reduced from 5 to 3 seeds for cost and time, decided before any LLM
+   results were seen."* Every experiment and every method from stage 2 on (merge, partial
+   freezing, LLM in the loop, joint and naive references, linear probes, Opus included) uses seeds
+   **0, 1, 2** (model seed = data seed + 10), so all comparisons stay paired over the same 3 seeds.
+   Every criterion above is judged over these 3 seeds. Result files are per seed, so seeds 3 and 4
+   can be added later without rerunning anything. The stage 1 architecture confirmations keep
+   their 5 seeds. With 3 seeds the 95 % t-interval uses t = 4.30, so a CI excluding zero requires a
+   large, consistent effect.
+3. **The 0.92 joint-accuracy bar** becomes a reporting threshold. Every cell is run; the four
+   cells below it (MNIST-1D MLP 0.687, Synthetic CNN 0.897, Fashion-MNIST 14×14 CNN 0.892 and MLP
+   0.881) carry the label "below 0.92" in every table and figure.
+
+All other criteria stay unchanged.
+
 ## Running
 
 One command per experiment. Every sweep resumes (runs whose id is already in
