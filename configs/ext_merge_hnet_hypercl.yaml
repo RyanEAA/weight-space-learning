@@ -1,0 +1,13 @@
+# Extension stage 3: HNET+ENT with the authors' hypercl code, full regime, every cell, seeds 0-2.
+# Epochs = the cell's training epochs (wsl/ext_cells.py); other settings as in configs/mnist1d_cnn_hnet_hypercl.yaml.
+name: ext_merge_hnet_hypercl
+out_dir: results/ext_arch_datasets/merge_baselines
+base:
+  method: hnet_hypercl
+  hnet: {lr: 0.001, beta: 0.01, batch_size: 64, chunk_size: 42000, temb_size: 96, cemb_size: 96,
+         hnet_arch: [10, 10], lookahead: true, grad_clip: 0.0}
+grid:
+  ext_cell: [mnist1d/mlp, mnist1d/cnn, sklearn_digits/mlp, sklearn_digits/cnn, synthetic/mlp, synthetic/cnn,
+             fashion14/mlp, fashion14/cnn]
+seeds: {data: [0, 1, 2], model: [10, 11, 12]}
+workers: 4

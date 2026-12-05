@@ -204,7 +204,7 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
                         text, err = session.dispatch(block["name"], block.get("input") or {})
                         stats["tool_errors"] += int(err)
                         tr.write("tool_call", name=block["name"], input=block.get("input"), error=err,
-                                 result=text if len(text) < 20000 else text[:20000] + "...[truncated in log]")
+                                 result=text if len(text) < 200000 else text[:200000] + "...[truncated in log]", result_chars=len(text))
                         results.append({"type": "tool_result", "tool_use_id": block["id"], "content": text,
                                         **({"is_error": True} if err else {})})
                     messages.append({"role": "user", "content": results})

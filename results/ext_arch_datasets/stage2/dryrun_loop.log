@@ -1,0 +1,18 @@
+12 runs in sweep 'ext_loop_opus', 0 already done, 12 to run -> results/ext_arch_datasets/loop_opus_dryrun/runs.csv
+[mock LLM 1/12] loop-llm-claude-opus-5-5-high_ext-sklearn_digits-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds0-ms10  all=0.493  
+[mock LLM 2/12] loop-llm-claude-opus-5-5-high_ext-sklearn_digits-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds1-ms11  all=0.490  
+[mock LLM 3/12] loop-llm-claude-opus-5-5-high_ext-sklearn_digits-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds2-ms12  all=0.493  
+[mock LLM 4/12] loop-llm-claude-opus-5-5-high_ext-synthetic-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds1-ms11  all=0.482  
+[mock LLM 5/12] loop-llm-claude-opus-5-5-high_ext-synthetic-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds0-ms10  all=0.485  
+[mock LLM 6/12] loop-llm-claude-opus-5-5-high_ext-synthetic-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds2-ms12  all=0.481  
+[mock LLM 7/12] loop-llm-claude-opus-5-5-high_ext-mnist1d-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds1-ms11  all=0.403  
+[mock LLM 8/12] loop-llm-claude-opus-5-5-high_ext-mnist1d-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds2-ms12  all=0.399  
+[mock LLM 9/12] loop-llm-claude-opus-5-5-high_ext-mnist1d-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds0-ms10  all=0.416  
+[mock LLM 10/12] loop-llm-claude-opus-5-5-high_ext-fashion14-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds0-ms10  all=0.486  
+[mock LLM 11/12] loop-llm-claude-opus-5-5-high_ext-fashion14-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds1-ms11  all=0.485  
+[mock LLM 12/12] loop-llm-claude-opus-5-5-high_ext-fashion14-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds2-ms12  all=0.481  
+
+done in 11.3s; results in results/ext_arch_datasets/loop_opus_dryrun/runs.csv
+
+=== DRY-RUN COST ESTIMATE (mock LLM; no API calls were made) ===
+no LLM runs in this sweep

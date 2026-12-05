@@ -1,0 +1,17 @@
+# Extension stage 3: non-LLM controllers in the loop, MLP cells, full regime, seeds 0-2. Same check-ins,
+# probe set (10 new + 10 old per class) and total budget K=25 as ext_loop_opus.yaml. ER replays the 50
+# old-class probe examples (upper reference; it uses data the LLM never sees as inputs).
+name: ext_loop_baselines
+out_dir: results/ext_arch_datasets/loop_baselines
+base:
+  experiment: loop
+  grad: {ewc_lambda: 100.0}
+  loop: {checkins: [0, 5, 10, 20, 40, e1, e3], forward_budget: 25, budget_mode: total, probe_per_class: 10, probe_old: true}
+grids:
+  - ext_cell: &mlps [mnist1d/mlp, sklearn_digits/mlp, synthetic/mlp, fashion14/mlp]
+    loop.method: [naive, ewc, er, cma_es, headnew_mask]
+  - ext_cell: *mlps
+    loop.method: [random_mask, magnitude_mask, fisher_mask]
+    loop.protect_frac: [0.1, 0.25, 0.5, 0.9]
+seeds: {data: [0, 1, 2], model: [10, 11, 12]}
+workers: 8

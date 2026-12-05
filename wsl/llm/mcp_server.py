@@ -74,7 +74,7 @@ def serve(state_path: str, log_path: str, with_forward: bool, with_blend: bool, 
         save_session(session, state_path)
         with open(log_path, "a") as f:
             f.write(json.dumps({"t": t0, "kind": "tool_call", "name": name, "input": args, "error": err,
-                                "result": text if len(text) < 20000 else text[:20000] + "...[truncated in log]",
+                                "result": text if len(text) < 200000 else text[:200000] + "...[truncated in log]", "result_chars": len(text),
                                 "dt": round(time.time() - t0, 4)}, default=str) + "\n")
         return types.CallToolResult(content=[types.TextContent(type="text", text=text)], isError=bool(err))
 

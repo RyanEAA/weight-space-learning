@@ -68,7 +68,7 @@ def format_examples(probe: ProbeSet, scenario: Scenario, decimals: int = 2, max_
     if len(pr) == 0:
         return "(no labelled examples of the new task are provided in this condition)"
     side = int(round(np.sqrt(scenario.n_inputs)))
-    grid = scenario.dataset in ("split_mnist", "permuted_mnist") and side * side == scenario.n_inputs \
+    grid = scenario.dataset in ("split_mnist", "permuted_mnist", "sklearn_digits", "fashion_mnist") and side * side == scenario.n_inputs \
         and scenario.input_perm is None
     lines = []
     for i in range(min(len(pr), max_items)):

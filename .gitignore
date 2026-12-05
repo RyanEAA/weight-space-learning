@@ -4,6 +4,7 @@ __pycache__/
 /data/
 cache/
 results/*_dryrun/
+results/*/*_dryrun/
 results/mock_e2e/
 # episode transcripts (results/*/episodes/*.jsonl) and saved edits (results/*/deltas/*.npz) of the
 # real runs ARE committed (38 MB); only the mock / dry-run sweeps above are ignored

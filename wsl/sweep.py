@@ -81,6 +81,13 @@ def _worker(cfg):
         return {"run_id": make_run_id(cfg), "errors": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()}
 
 
+def _worker_dry(cfg):
+    try:
+        return run_one(cfg, dry_run=True)
+    except Exception as e:
+        return {"run_id": make_run_id(cfg), "errors": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()}
+
+
 def append_row(path: str, row: Dict[str, Any]):
     df_new = pd.DataFrame([row])
     if os.path.exists(path):
@@ -142,7 +149,7 @@ def main(argv=None):
     runs = expand(sweep)
     if args.max_runs:
         runs = runs[: args.max_runs]
-    out_dir = os.path.join("results", sweep["name"] + ("_dryrun" if args.dry_run else ""))
+    out_dir = sweep.get("out_dir", os.path.join("results", sweep["name"])) + ("_dryrun" if args.dry_run else "")
     os.makedirs(out_dir, exist_ok=True)
     for c in runs:
         c["out_dir"] = out_dir
@@ -176,6 +183,20 @@ def main(argv=None):
                       f"BWT={row.get('BWT', float('nan')):+.3f}  all={row.get('acc_all', float('nan')):.3f}  "
                       f"{row.get('errors', '') or ''}")
 
+    if llm_runs and args.dry_run and sweep.get("dry_run_parallel"):
+        # mock client only: no spend, so the episodes may run in parallel (one mock client per run)
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(_worker_dry, c): c for c in llm_runs}
+            for i, fut in enumerate(as_completed(futs), 1):
+                row = fut.result()
+                rows[row["run_id"]] = row
+                append_row(csv_path, row)
+                print(f"[mock LLM {i}/{len(llm_runs)}] {row['run_id']}  all={row.get('acc_all', float('nan')):.3f}  "
+                      f"{row.get('errors', '') or ''}", flush=True)
+        llm_runs_done = llm_runs
+        llm_runs = []
+    else:
+        llm_runs_done = None
     if llm_runs:
         from .llm.client import Ledger
         from .runner import make_client
@@ -204,6 +225,7 @@ def main(argv=None):
 
     print(f"\ndone in {time.time() - t0:.1f}s; results in {csv_path}")
     if args.dry_run:
+        llm_runs = llm_runs_done or llm_runs
         dry_run_report(sweep, llm_runs, [rows[make_run_id(c)] for c in llm_runs if make_run_id(c) in rows])
 
 

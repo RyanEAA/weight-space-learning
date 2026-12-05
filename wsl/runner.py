@@ -67,11 +67,19 @@ DEFAULTS: Dict[str, Any] = {
     "out_dir": "results/default",
     "save_deltas": True,
     "save_curves": True,
+    # 2026-12 extension (wsl.ext_cells): a cell name fills the fields below; old configs are unaffected
+    "ext_cell": None, "arch_spec": None, "val": False, "mnist_side": 7, "synthetic": None,
 }
 
 
 def merge_cfg(cfg: Dict[str, Any]) -> Dict[str, Any]:
     out = copy.deepcopy(DEFAULTS)
+    if cfg.get("ext_cell"):
+        from .ext_cells import cell_cfg
+        cell = cell_cfg(cfg["ext_cell"])
+        cfg = {**cell, **cfg, "grad": {**cell["grad"], **cfg.get("grad", {})}}
+        if str(cfg.get("method", "")).startswith("hnet"):         # hypernetwork trains as long as the cell does
+            cfg["hnet"] = {"epochs": cell["grad"]["epochs"], **cfg.get("hnet", {})}
     for k, v in cfg.items():
         if isinstance(v, dict) and isinstance(out.get(k), dict):
             out[k] = {**out[k], **v}
@@ -85,6 +93,15 @@ def merge_cfg(cfg: Dict[str, Any]) -> Dict[str, Any]:
     if out["method"] != "llm" and not (out.get("experiment") == "loop" and out["loop"].get("method") == "llm"):
         out["repeat"] = 0
     return out
+
+
+def scenario_for(cfg: Dict[str, Any]):
+    """The scenario of a merged config (extension cells add the validation split, side and generator)."""
+    kw = {}
+    if cfg.get("val") or cfg.get("ext_cell"):
+        kw = {"val": True, "mnist_side": cfg.get("mnist_side", 7), "synthetic": cfg.get("synthetic")}
+    return make_scenario(cfg["dataset"], cfg["il_type"], cfg["data_seed"], cfg["n_tasks"],
+                         cfg["classes_per_task"], cfg["train_per_task"], cfg["input_perm_control"], **kw)
 
 
 def method_family(method: str) -> str:
@@ -108,7 +125,10 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
             m = f"llm-{cfg['llm']['model']}-{cfg['llm']['effort']}" + ("-sb" if cfg["llm"].get("sandbox") else "")
         if lp.get("n_protect"):
             m += f"-n{lp['n_protect']}"
-        parts = [f"loop-{m}", f"{cfg['dataset']}-{cfg['il_type']}-T{cfg['n_tasks']}-{cfg['arch']}-w{cfg['width']}",
+        if lp.get("protect_frac"):
+            m += f"-f{lp['protect_frac']:g}"
+        parts = [f"loop-{m}", (f"ext-{cfg['ext_cell'].replace('/', '-')}" if cfg.get("ext_cell") else
+                                f"{cfg['dataset']}-{cfg['il_type']}-T{cfg['n_tasks']}-{cfg['arch']}-w{cfg['width']}"),
                  "ck" + "-".join(str(c) for c in lp["checkins"]) + f"-K{lp['forward_budget']}-p{lp['probe_per_class']}"
                  + ("-pold" if lp.get("probe_old") else "")]
         if cfg["input_perm_control"]:
@@ -145,7 +165,10 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
             parts[0] += "-" + "-".join(f"{k}{v}" if not isinstance(v, list) else f"{k}{'x'.join(map(str, v))}"
                                        for k, v in sorted(diffs.items()))
     arch = "" if cfg["arch"] == "mlp" else f"{cfg['arch']}-"
-    parts.append(f"{cfg['dataset']}-{cfg['il_type']}-T{cfg['n_tasks']}-{arch}w{cfg['width']}")
+    if cfg.get("ext_cell"):
+        parts.append(f"ext-{cfg['ext_cell'].replace('/', '-')}")
+    else:
+        parts.append(f"{cfg['dataset']}-{cfg['il_type']}-T{cfg['n_tasks']}-{arch}w{cfg['width']}")
     if fam != "gradient":
         parts.append(f"{cfg['ws_mode']}-k{cfg['k_examples']}-o{cfg['probe_old_per_class']}-K{cfg['forward_budget']}")
     if fam == "llm" and cfg["llm"].get("sandbox"):
@@ -210,11 +233,10 @@ def run_one(cfg_in: Dict[str, Any], client=None, ledger=None, dry_run: bool = Fa
         return run_loop(cfg, client=client, ledger=ledger)
     run_id = make_run_id(cfg)
     t_start = time.time()
-    sc = make_scenario(cfg["dataset"], cfg["il_type"], cfg["data_seed"], cfg["n_tasks"],
-                       cfg["classes_per_task"], cfg["train_per_task"], cfg["input_perm_control"])
+    sc = scenario_for(cfg)
     T = sc.n_tasks
     gcfg = gradient.GradConfig(**cfg["grad"])
-    p0 = init_params(sc.n_inputs, cfg["width"], sc.n_outputs, cfg["model_seed"], cfg["arch"])
+    p0 = init_params(sc.n_inputs, cfg["width"], sc.n_outputs, cfg["model_seed"], cfg["arch"], spec=cfg.get("arch_spec"))
     b = eval_all(p0, sc)                     # random-init accuracies for FWT
     fam = method_family(cfg["method"])
     regime = cfg.get("freeze_regime", "full")

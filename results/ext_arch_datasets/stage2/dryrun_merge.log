@@ -1,0 +1,153 @@
+72 runs in sweep 'ext_merge_opus', 0 already done, 72 to run -> results/ext_arch_datasets/merge_opus_dryrun/runs.csv
+[mock LLM 1/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ds0-ms10  all=0.336  
+[mock LLM 2/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ds1-ms11  all=0.357  
+[mock LLM 3/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ds1-ms11  all=0.345  
+[mock LLM 4/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ds2-ms12  all=0.358  
+[mock LLM 5/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ds0-ms10  all=0.365  
+[mock LLM 6/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds1-ms11  all=0.395  
+[mock LLM 7/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds2-ms12  all=0.399  
+[mock LLM 8/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds0-ms10  all=0.406  
+[mock LLM 9/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ds2-ms12  all=0.347  
+[mock LLM 10/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ds0-ms10  all=0.398  
+[mock LLM 11/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ds1-ms11  all=0.468  
+[mock LLM 12/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ds2-ms12  all=0.438  
+[mock LLM 13/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ds0-ms10  all=0.444  
+[mock LLM 14/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds0-ms10  all=0.487  
+[mock LLM 15/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds1-ms11  all=0.479  
+[mock LLM 16/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds2-ms12  all=0.482  
+[mock LLM 17/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-last_ds0-ms10  all=0.387  
+[mock LLM 18/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-last_ds1-ms11  all=0.398  
+[mock LLM 19/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-last_ds2-ms12  all=0.379  
+[mock LLM 20/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-head_ds0-ms10  all=0.312  
+[mock LLM 21/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-head_ds1-ms11  all=0.345  
+[mock LLM 22/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-head_ds2-ms12  all=0.315  
+[mock LLM 23/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ds1-ms11  all=0.399  
+[mock LLM 24/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds2-ms12  all=0.476  
+[mock LLM 25/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds1-ms11  all=0.496  
+[mock LLM 26/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds0-ms10  all=0.472  
+[mock LLM 27/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_ds0-ms10  all=0.471  
+[mock LLM 28/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-last_ds0-ms10  all=0.396  
+[mock LLM 29/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_ds1-ms11  all=0.476  
+[mock LLM 30/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_ds2-ms12  all=0.476  
+[mock LLM 31/72] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds0-ms10  all=0.485  
+[mock LLM 32/72] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds1-ms11  all=0.478  
+[mock LLM 33/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-head_ds1-ms11  all=0.365  
+[mock LLM 34/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-head_ds2-ms12  all=0.365  
+[mock LLM 35/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-head_ds0-ms10  all=0.384  
+[mock LLM 36/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-last_ds1-ms11  all=0.337  
+[mock LLM 37/72] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-last_ds2-ms12  all=0.451  
+[mock LLM 38/72] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds2-ms12  all=0.482  
+[mock LLM 39/72] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-last_ds0-ms10  all=0.470  
+[mock LLM 40/72] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-head_ds0-ms10  all=0.416  
+[mock LLM 41/72] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-last_ds1-ms11  all=0.474  
+[mock LLM 42/72] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-last_ds2-ms12  all=0.471  
+[mock LLM 43/72] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-head_ds1-ms11  all=0.431  
+[mock LLM 44/72] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-head_ds2-ms12  all=0.425  
+[mock LLM 45/72] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ds2-ms12  all=0.378  
+[mock LLM 46/72] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-head_ds0-ms10  all=0.461  
+[mock LLM 47/72] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-last_ds0-ms10  all=0.473  
+[mock LLM 48/72] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-last_ds1-ms11  all=0.488  
+[mock LLM 49/72] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-last_ds2-ms12  all=0.482  
+[mock LLM 50/72] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-head_ds1-ms11  all=0.468  
+[mock LLM 51/72] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds2-ms12  all=0.480  
+[mock LLM 52/72] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds0-ms10  all=0.477  
+[mock LLM 53/72] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds1-ms11  all=0.472  
+[mock LLM 54/72] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds2-ms12  all=0.485  
+[mock LLM 55/72] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds0-ms10  all=0.485  
+[mock LLM 56/72] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds1-ms11  all=0.484  
+[mock LLM 57/72] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds0-ms10  all=0.473  
+[mock LLM 58/72] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-head_ds2-ms12  all=0.457  
+[mock LLM 59/72] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-head_ds0-ms10  all=0.454  
+[mock LLM 60/72] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds1-ms11  all=0.475  
+[mock LLM 61/72] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds2-ms12  all=0.475  
+[mock LLM 62/72] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-head_ds2-ms12  all=0.453  
+[mock LLM 63/72] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-head_ds1-ms11  all=0.455  
+[mock LLM 64/72] llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-last_ds0-ms10  all=0.484  
+[mock LLM 65/72] llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-head_ds0-ms10  all=0.467  
+[mock LLM 66/72] llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-head_ds1-ms11  all=0.469  
+[mock LLM 67/72] llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-last_ds1-ms11  all=0.483  
+[mock LLM 68/72] llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-last_ds2-ms12  all=0.483  
+[mock LLM 69/72] llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_ds0-ms10  all=0.486  
+[mock LLM 70/72] llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_ds1-ms11  all=0.487  
+[mock LLM 71/72] llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_ds2-ms12  all=0.486  
+[mock LLM 72/72] llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-head_ds2-ms12  all=0.469  
+
+done in 164.6s; results in results/ext_arch_datasets/merge_opus_dryrun/runs.csv
+
+=== DRY-RUN COST ESTIMATE (mock LLM; no API calls were made) ===
+run_id                                                                 cond  K   eps  in/ep(k)  out/ep(k)  $/run
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds0-ms10 C2   25  1        3791      24.0    2.41
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds1-ms11 C2   25  1        3800      24.0    2.42
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds2-ms12 C2   25  1        3788      24.0    2.41
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ C2   25  1        3792      24.0    2.41
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ C2   25  1        3799      24.0    2.42
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ C2   25  1        3790      24.0    2.41
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ C2   25  1        3778      24.0    2.40
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ C2   25  1        3789      24.0    2.41
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ C2   25  1        3776      24.0    2.40
+llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds0-ms10 C2   25  1        1467      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds1-ms11 C2   25  1        1466      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds2-ms12 C2   25  1        1466      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ C2   25  1        1469      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ C2   25  1        1468      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ C2   25  1        1469      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ C2   25  1        1468      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ C2   25  1        1467      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ C2   25  1        1467      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_d C2   25  1        1395      24.0    1.15
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_d C2   25  1        1395      24.0    1.15
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_d C2   25  1        1396      24.0    1.15
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_f C2   25  1        1398      24.0    1.15
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_f C2   25  1        1399      24.0    1.15
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_f C2   25  1        1399      24.0    1.15
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_f C2   25  1        1398      24.0    1.15
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_f C2   25  1        1398      24.0    1.15
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_f C2   25  1        1398      24.0    1.15
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_d C2   25  1        1381      24.0    1.14
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_d C2   25  1        1381      24.0    1.14
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_d C2   25  1        1382      24.0    1.14
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_f C2   25  1        1384      24.0    1.14
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_f C2   25  1        1385      24.0    1.14
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_f C2   25  1        1385      24.0    1.14
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_f C2   25  1        1384      24.0    1.14
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_f C2   25  1        1384      24.0    1.14
+llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_f C2   25  1        1385      24.0    1.14
+llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds0-ms C2   25  1        1423      24.0    1.18
+llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds1-ms C2   25  1        1424      24.0    1.18
+llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds2-ms C2   25  1        1424      24.0    1.18
+llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-las C2   25  1        1426      24.0    1.18
+llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-las C2   25  1        1426      24.0    1.18
+llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-las C2   25  1        1427      24.0    1.18
+llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-hea C2   25  1        1425      24.0    1.18
+llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-hea C2   25  1        1425      24.0    1.18
+llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-hea C2   25  1        1426      24.0    1.18
+llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds0-ms C2   25  1        1462      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds1-ms C2   25  1        1462      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds2-ms C2   25  1        1461      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-las C2   25  1        1464      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-las C2   25  1        1464      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-las C2   25  1        1464      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-hea C2   25  1        1463      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-hea C2   25  1        1463      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-hea C2   25  1        1464      24.0    1.20
+llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds0-ms C2   25  1        4332      24.0    2.60
+llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds1-ms C2   25  1        4331      24.0    2.60
+llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds2-ms C2   25  1        4334      24.0    2.60
+llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-las C2   25  1        4333      24.0    2.60
+llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-las C2   25  1        4335      24.0    2.60
+llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-las C2   25  1        4335      24.0    2.60
+llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-hea C2   25  1        4329      24.0    2.60
+llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-hea C2   25  1        4331      24.0    2.60
+llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-hea C2   25  1        4331      24.0    2.60
+llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_ds0-ms C2   25  1        4001      24.0    2.43
+llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_ds1-ms C2   25  1        4001      24.0    2.43
+llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_ds2-ms C2   25  1        4002      24.0    2.43
+llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-las C2   25  1        4004      24.0    2.43
+llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-las C2   25  1        4002      24.0    2.43
+llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-las C2   25  1        4008      24.0    2.43
+llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-hea C2   25  1        4004      24.0    2.43
+llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-hea C2   25  1        3999      24.0    2.42
+llm-C2-claude-opus-5-5-high_ext-fashion14-cnn_merge-k10-o10-K25_fz-hea C2   25  1        4005      24.0    2.43
+
+ESTIMATED TOTAL for 72 LLM runs: $119.79  (assumptions: defaults; see wsl/llm/estimate.py)
+global cap in config: $600.00  ->  OK

@@ -1,0 +1,21 @@
+6 runs in sweep 'ext_merge_opus_budget', 0 already done, 6 to run -> results/ext_arch_datasets/merge_opus_dryrun/runs.csv
+[mock LLM 1/6] llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds1-ms11  all=0.395  
+[mock LLM 2/6] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds0-ms10  all=0.406  
+[mock LLM 3/6] llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds2-ms12  all=0.399  
+[mock LLM 4/6] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds2-ms12  all=0.399  
+[mock LLM 5/6] llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds0-ms10  all=0.406  
+[mock LLM 6/6] llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds1-ms11  all=0.395  
+
+done in 5.3s; results in results/ext_arch_datasets/merge_opus_dryrun/runs.csv
+
+=== DRY-RUN COST ESTIMATE (mock LLM; no API calls were made) ===
+run_id                                                                 cond  K   eps  in/ep(k)  out/ep(k)  $/run
+llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds0-ms10  C1   0   1        2292      16.0    1.84
+llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds1-ms11  C1   0   1        2298      16.0    1.84
+llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds2-ms12  C1   0   1        2291      16.0    1.84
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds0-ms10 C2   10  1        3791      24.0    2.41
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds1-ms11 C2   10  1        3800      24.0    2.42
+llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds2-ms12 C2   10  1        3788      24.0    2.41
+
+ESTIMATED TOTAL for 6 LLM runs: $12.76  (assumptions: defaults; see wsl/llm/estimate.py)
+global cap in config: $100.00  ->  OK

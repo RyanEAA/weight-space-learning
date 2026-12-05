@@ -1,0 +1,1 @@
+( .venv/bin/python -m wsl.sweep configs/ext_merge_opus.yaml --dry-run  8 >  2)  56.07s user 6.41s system 33% cpu 3:05.10 total

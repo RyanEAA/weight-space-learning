@@ -97,6 +97,17 @@ class ProtectionMap:
 # the controlled training loop
 # ----------------------------------------------------------------------------------------
 
+def resolve_checkins(spec, steps_per_epoch: int) -> List[int]:
+    """Check-ins as gradient steps; entries 'eN' mean the end of epoch N (= N * steps_per_epoch)."""
+    out = []
+    for c in spec:
+        if isinstance(c, str) and c.startswith("e"):
+            out.append(int(c[1:]) * steps_per_epoch)
+        else:
+            out.append(int(c))
+    return sorted(set(out))
+
+
 def make_loop_probe(scenario: Scenario, data_seed: int, per_class: int, include_old: bool) -> ProbeSet:
     rng = np.random.default_rng([int(data_seed), 555])
     xs, ys, ts, news = [], [], [], []
@@ -131,14 +142,19 @@ def run_loop(cfg: Dict[str, Any], client=None, ledger=None) -> Dict[str, Any]:
     from .runner import make_run_id
     t_start = time.time()
     run_id = make_run_id(cfg)
-    sc = make_scenario(cfg["dataset"], cfg["il_type"], cfg["data_seed"], cfg["n_tasks"], cfg["classes_per_task"],
-                       cfg["train_per_task"], cfg["input_perm_control"])
+    from .runner import scenario_for
+    sc = scenario_for(cfg)
     gcfg = gradient.GradConfig(**cfg["grad"])
     loop = cfg["loop"]
     method = loop["method"]
-    checkins = list(loop.get("checkins", CHECKINS_DEFAULT))
+    steps_per_epoch_b = int(np.ceil(len(sc.tasks[1].x_train) / gcfg.batch_size))
+    checkins = resolve_checkins(loop.get("checkins", CHECKINS_DEFAULT), steps_per_epoch_b)
     K = int(loop.get("forward_budget", 10))
-    p0 = init_params(sc.n_inputs, cfg["width"], sc.n_outputs, cfg["model_seed"], cfg["arch"])
+    # budget_mode 'per_checkin' (Gate 4, default): K forward passes at every check-in;
+    # 'total' (2026-12 extension): K forward passes in total, shared across all check-ins
+    budget_total = loop.get("budget_mode", "per_checkin") == "total"
+    remaining = [K]
+    p0 = init_params(sc.n_inputs, cfg["width"], sc.n_outputs, cfg["model_seed"], cfg["arch"], spec=cfg.get("arch_spec"))
     w_a = gradient.finetune(p0, sc.tasks[0], sc, gcfg, cfg["model_seed"])
     probe = make_loop_probe(sc, cfg["data_seed"], int(loop.get("probe_per_class", 10)), bool(loop.get("probe_old", False)))
     task = sc.tasks[1]
@@ -162,6 +178,8 @@ def run_loop(cfg: Dict[str, Any], client=None, ledger=None) -> Dict[str, Any]:
         f = gradient._diag_fisher(m_a, sc.tasks[0], sc, gcfg.ewc_fisher_samples, np.random.default_rng([cfg["model_seed"], 7]))
         fisher = _torch_fisher_to_params(f, w_a)          # dict layout (linear weights transposed back)
     n_protect = int(loop.get("n_protect", 0))
+    if loop.get("protect_frac"):                     # extension: mask size as a fraction of all weights
+        n_protect = int(round(float(loop["protect_frac"]) * flatten(w_a).size))
     if method in ("random_mask", "magnitude_mask", "fisher_mask") and n_protect > 0:
         flat_a = flatten(w_a)
         if method == "random_mask":
@@ -191,10 +209,19 @@ def run_loop(cfg: Dict[str, Any], client=None, ledger=None) -> Dict[str, Any]:
         nonlocal params
         start = copy_params(params)
         st: Dict[str, Any] = {"checkin": idx, "step": int(step), "epoch": int(epoch)}
-        state = LoopState(sc, w_a, params, checkpoints, probe, step, epoch, total_steps, pmap, K)
+        if budget_total:
+            # the LLM sees (and may spend) everything that is left; CMA-ES spreads what is left evenly
+            # over the remaining check-ins
+            k_here = remaining[0] if method == "llm" else remaining[0] // (len(checkins) - idx)
+        else:
+            k_here = K
+        state = LoopState(sc, w_a, params, checkpoints, probe, step, epoch, total_steps, pmap, k_here)
+        state.checkins = checkins
         t0 = time.time()
-        if method == "cma_es":
-            ctx = EditContext(sc, 1, w_a, params, probe, K, rng, {"search_sigma_rel": cfg["search_sigma_rel"]})
+        if method == "cma_es" and k_here <= 0:
+            st.update(forward_passes=0, forward_examples=0)
+        elif method == "cma_es":
+            ctx = EditContext(sc, 1, w_a, params, probe, k_here, rng, {"search_sigma_rel": cfg["search_sigma_rel"]})
             params = search.cma_es(ctx)
             st.update(forward_passes=ctx.extra.get("forward_passes_used", 0),
                       forward_examples=ctx.extra.get("forward_examples_used", 0))
@@ -205,6 +232,9 @@ def run_loop(cfg: Dict[str, Any], client=None, ledger=None) -> Dict[str, Any]:
                 pmap.scales = {k: np.asarray(v, dtype=np.float32) for k, v in ep.session.pmap.scales.items()}
             st.update({k: v for k, v in ep.stats.items() if isinstance(v, (int, float, str, bool))})
         # masks / naive / ewc / er: nothing to do at the check-in (their action is continuous)
+        remaining[0] -= int(st.get("forward_passes", 0) or 0)
+        st["forward_budget_offered"] = int(k_here)
+        st["forward_budget_left"] = int(remaining[0])
         st.update({"edit_" + k: v for k, v in edit_stats(start, params).items()})
         st["map"] = pmap.summary()["total"]
         st["wall_time_s"] = round(time.time() - t0, 2)
@@ -221,6 +251,7 @@ def run_loop(cfg: Dict[str, Any], client=None, ledger=None) -> Dict[str, Any]:
     step = 0
     examples_seen = 0
     ck_set = set(checkins)
+    eval_steps = set(EVAL_STEPS_EPOCH1) | {40, steps_per_epoch_b} if budget_total else set(EVAL_STEPS_EPOCH1)
     for epoch in range(gcfg.epochs):
         order = torch.from_numpy(order_rng.permutation(n))
         for s in range(0, n, gcfg.batch_size):
@@ -232,7 +263,7 @@ def run_loop(cfg: Dict[str, Any], client=None, ledger=None) -> Dict[str, Any]:
                 opt = _rebuild_opt(opt, model, gcfg.lr)
                 evaluate(step, epoch, label=f"after check-in {checkins.index(step)}")
                 ck_set.discard(step)
-            if epoch == 0 and step in EVAL_STEPS_EPOCH1 and step not in checkins:
+            if epoch == 0 and step in eval_steps and step not in checkins:
                 params = from_torch(model); evaluate(step, epoch)
             bi = order[s:s + gcfg.batch_size]
             xb, yb = X[bi], Y[bi]
@@ -332,7 +363,7 @@ def _llm_checkin(cfg, sc, state: LoopState, client, run_id, idx):
                               max_tool_calls=caps.max_tool_calls, output_unit_names=unit_names,
                               sandbox_enabled=bool(llm.get("sandbox", False)), pmap=state.pmap,
                               loop_info={"checkin_index": idx, "gradient_step": state.step, "epoch": state.epoch,
-                                         "total_steps": state.total_steps, "checkins": cfg["loop"].get("checkins", CHECKINS_DEFAULT),
+                                         "total_steps": state.total_steps, "checkins": getattr(state, "checkins", None) or cfg["loop"].get("checkins", CHECKINS_DEFAULT),
                                          "n_checkpoints": len(state.checkpoints)},
                               checkpoints_prior=state.checkpoints)
     tpath = os.path.join(cfg["out_dir"], "episodes", f"{run_id}_checkin{idx}.jsonl")

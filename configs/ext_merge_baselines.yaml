@@ -1,0 +1,27 @@
+# Extension stage 3: every non-LLM merge method, every dataset x architecture cell (wsl/ext_cells.py) x regime,
+# seeds 0-2 (Amendment 1). Training settings per cell are frozen from stage 1. ER / A-GEM buffer: 10 examples per
+# old class (= 50, as in the main experiment). HNET+ENT: the authors' hypercl code in the full regime
+# (hnet_hypercl, configs/ext_merge_hnet_hypercl.yaml), our approximate reimplementation (hnet_ent, labelled) in the frozen regimes.
+name: ext_merge_baselines
+out_dir: results/ext_arch_datasets/merge_baselines
+base:
+  ws_mode: merge
+  k_examples: 10
+  probe_old_per_class: 10
+  grad: {ewc_lambda: 100.0, si_c: 1.0, lwf_alpha: 1.0, buffer_per_class: 10}
+  hnet: {emb_size: 8, chunk_emb_size: 8, chunk_size: 500, hidden: [50, 50], beta: 0.3, lr: 0.001, batch_size: 64, grad_clip: 1.0}
+grids:
+  - ext_cell: &cells [mnist1d/mlp, mnist1d/cnn, sklearn_digits/mlp, sklearn_digits/cnn, synthetic/mlp, synthetic/cnn,
+                      fashion14/mlp, fashion14/cnn]
+    freeze_regime: [full, last, head]
+    method: [naive, joint, ewc, si, lwf, er, agem, naive_ws, interp_probe, weight_align, probe_head]
+  - ext_cell: *cells
+    freeze_regime: [full, last, head]
+    method: [bias_calib, splice_calibrate, cma_es, random_search]
+    forward_budget: [25]
+  - ext_cell: *cells
+    freeze_regime: [last, head]
+    method: [hnet_ent]
+seeds: {data: [0, 1, 2], model: [10, 11, 12]}
+seed_mode: paired
+workers: 8
