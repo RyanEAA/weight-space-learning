@@ -127,15 +127,19 @@ class _FunctionalMain:
 
     def __call__(self, vec: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
         p = self.unpack(vec)
-        if self.is_mlp2:
-            h = torch.relu(torch.relu(x @ p["W1"] + p["b1"]) @ p["W2"] + p["b2"])
-            return h @ p["W3"] + p["b3"]
-        if not self.is_cnn:
-            h = torch.relu(x @ p["W1"] + p["b1"])
-            return h @ p["W2"] + p["b2"]
-        h = x.unsqueeze(1)
+        if not self.is_cnn:                    # mlp / mlp2 / mlp3: every dense layer W1..Wn, ReLU between
+            n = sum(1 for k in p if k.startswith("W") and k[1:].isdigit())
+            h = x
+            for i in range(1, n):
+                h = torch.relu(h @ p[f"W{i}"] + p[f"b{i}"])
+            return h @ p[f"W{n}"] + p[f"b{n}"]
+        if p["conv1.W"].ndim == 3:
+            h, conv = x.unsqueeze(1), F.conv1d
+        else:                                  # 2-D CNN (extension cells): square images
+            side = int(round(x.shape[1] ** 0.5))
+            h, conv = x.view(x.shape[0], 1, side, side), F.conv2d
         for s in self.convs:
-            h = torch.relu(F.conv1d(h, p[f"{s.name}.W"], p[f"{s.name}.b"], stride=s.stride, padding=s.pad))
+            h = torch.relu(conv(h, p[f"{s.name}.W"], p[f"{s.name}.b"], stride=s.stride, padding=s.pad))
         h = h.flatten(1)
         return h @ p["head.W"] + p["head.b"]
 

@@ -85,6 +85,11 @@ class HypercLConfig:
     soft_temp: float = 1.0            # --soft_temp (softmax temperature of the entropy)
 
 
+def _dense_w(k: str) -> bool:
+    """Dense weight matrices are (in, out) in wsl.model and (out, in) in torch."""
+    return k == "head.W" or (k.startswith("W") and k[1:].isdigit())
+
+
 class Cnn1dMainNet(nn.Module, MainNetInterface):
     """The ``wsl.model`` 1-D CNN as a hypercl main network without internal weights: all eight
     tensors (conv1.W, conv1.b, conv2.W, conv2.b, conv3.W, conv3.b, head.W, head.b) are passed to
@@ -99,7 +104,7 @@ class Cnn1dMainNet(nn.Module, MainNetInterface):
         shapes = []
         for k in self.keys:
             s = list(like[k].shape)
-            if k == "head.W":
+            if _dense_w(k):
                 s = [s[1], s[0]]                      # (in, out) -> torch (out, in)
             shapes.append(s)
         self._param_shapes = shapes
@@ -118,9 +123,18 @@ class Cnn1dMainNet(nn.Module, MainNetInterface):
 
     def forward(self, x, weights=None, distilled_params=None, condition=None):
         assert weights is not None and len(weights) == len(self.param_shapes)
-        h = x.unsqueeze(1)                            # (N, 1, 40)
+        if not self.convs:                            # MLP (extension cells): dense layers, ReLU between
+            h = x
+            for i in range(0, len(weights) - 2, 2):
+                h = torch.relu(F.linear(h, weights[i], weights[i + 1]))
+            return F.linear(h, weights[-2], weights[-1])
+        if self.like["conv1.W"].ndim == 3:
+            h, conv = x.unsqueeze(1), F.conv1d        # (N, 1, 40)
+        else:                                         # 2-D CNN (extension cells): square images
+            side = int(round(x.shape[1] ** 0.5))
+            h, conv = x.view(x.shape[0], 1, side, side), F.conv2d
         for i, s in enumerate(self.convs):
-            h = torch.relu(F.conv1d(h, weights[2 * i], weights[2 * i + 1], stride=s.stride, padding=s.pad))
+            h = torch.relu(conv(h, weights[2 * i], weights[2 * i + 1], stride=s.stride, padding=s.pad))
         h = h.flatten(1)                              # index = channel * L + position (as wsl.model)
         return F.linear(h, weights[-2], weights[-1])
 
@@ -128,7 +142,7 @@ class Cnn1dMainNet(nn.Module, MainNetInterface):
         out: Params = {}
         for k, w in zip(self.keys, weights):
             a = w.detach().cpu().numpy().astype(np.float32)
-            out[k] = a.T.copy() if k == "head.W" else a.copy()
+            out[k] = a.T.copy() if _dense_w(k) else a.copy()
         return out
 
 

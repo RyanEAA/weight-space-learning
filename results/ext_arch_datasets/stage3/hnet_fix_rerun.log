@@ -1,0 +1,96 @@
+1128 runs in sweep 'ext_merge_baselines', 1116 already done, 18 to run -> results/ext_arch_datasets/merge_baselines/runs.csv
+[1/18] hnet_ent-beta0.3_ext-mnist1d-mlp_fz-head_ds2-ms12  ACC=0.387 BWT=-0.003  all=0.392  
+[2/18] hnet_ent-beta0.3_ext-mnist1d-mlp_fz-head_ds1-ms11  ACC=0.381 BWT=-0.007  all=0.372  
+[3/18] hnet_ent-beta0.3_ext-mnist1d-mlp_fz-head_ds0-ms10  ACC=0.380 BWT=-0.010  all=0.387  
+[4/18] hnet_ent-beta0.3_ext-mnist1d-mlp_fz-last_ds0-ms10  ACC=0.403 BWT=-0.010  all=0.409  
+[5/18] hnet_ent-beta0.3_ext-mnist1d-mlp_fz-last_ds2-ms12  ACC=0.421 BWT=-0.015  all=0.425  
+[6/18] hnet_ent-beta0.3_ext-mnist1d-mlp_fz-last_ds1-ms11  ACC=0.390 BWT=-0.019  all=0.382  
+[7/18] hnet_ent-beta0.3_ext-sklearn_digits-cnn_fz-last_ds0-ms10  ACC=0.763 BWT=-0.022  all=0.763  
+[8/18] hnet_ent-beta0.3_ext-sklearn_digits-cnn_fz-head_ds1-ms11  ACC=0.550 BWT=+0.000  all=0.552  
+[9/18] hnet_ent-beta0.3_ext-sklearn_digits-cnn_fz-last_ds1-ms11  ACC=0.704 BWT=-0.022  all=0.705  
+[10/18] hnet_ent-beta0.3_ext-sklearn_digits-cnn_fz-head_ds2-ms12  ACC=0.514 BWT=-0.011  all=0.515  
+[11/18] hnet_ent-beta0.3_ext-sklearn_digits-cnn_fz-head_ds0-ms10  ACC=0.531 BWT=-0.006  all=0.532  
+[12/18] hnet_ent-beta0.3_ext-sklearn_digits-cnn_fz-last_ds2-ms12  ACC=0.751 BWT=-0.006  all=0.752  
+[13/18] hnet_ent-beta0.3_ext-fashion14-cnn_fz-head_ds1-ms11  ACC=0.607 BWT=-0.346  all=0.607  
+[14/18] hnet_ent-beta0.3_ext-fashion14-cnn_fz-head_ds0-ms10  ACC=0.618 BWT=-0.389  all=0.618  
+[15/18] hnet_ent-beta0.3_ext-fashion14-cnn_fz-head_ds2-ms12  ACC=0.678 BWT=-0.318  all=0.678  
+[16/18] hnet_ent-beta0.3_ext-fashion14-cnn_fz-last_ds0-ms10  ACC=0.627 BWT=-0.475  all=0.627  
+[17/18] hnet_ent-beta0.3_ext-fashion14-cnn_fz-last_ds1-ms11  ACC=0.610 BWT=-0.455  all=0.610  
+[18/18] hnet_ent-beta0.3_ext-fashion14-cnn_fz-last_ds2-ms12  ACC=0.625 BWT=-0.428  all=0.625  
+
+done in 191.6s; results in results/ext_arch_datasets/merge_baselines/runs.csv
+24 runs in sweep 'ext_merge_hnet_hypercl', 1134 already done, 18 to run -> results/ext_arch_datasets/merge_baselines/runs.csv
+Constructed hypernetwork with 18630 parameters (18438 network weights + 192 task embedding weights).
+The hypernetwork has a total of 1482 outputs.
+[hnet_hypercl] main net 1482 weights in 6 tensors; chunk size 1482 (requested 42000) -> 1 chunk(s); hnet params 18630; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 17046 parameters (16854 network weights + 192 task embedding weights).
+The hypernetwork has a total of 1338 outputs.
+[hnet_hypercl] main net 1338 weights in 8 tensors; chunk size 1338 (requested 42000) -> 1 chunk(s); hnet params 17046; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 32006 parameters (31814 network weights + 192 task embedding weights).
+The hypernetwork has a total of 2698 outputs.
+[hnet_hypercl] main net 2698 weights in 6 tensors; chunk size 2698 (requested 42000) -> 1 chunk(s); hnet params 32006; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 255878 parameters (255686 network weights + 192 task embedding weights).
+The hypernetwork has a total of 23050 outputs.
+[hnet_hypercl] main net 23050 weights in 6 tensors; chunk size 23050 (requested 42000) -> 1 chunk(s); hnet params 255878; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 261158 parameters (260966 network weights + 192 task embedding weights).
+The hypernetwork has a total of 23530 outputs.
+[hnet_hypercl] main net 23530 weights in 8 tensors; chunk size 23530 (requested 42000) -> 1 chunk(s); hnet params 261158; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 223494 parameters (223302 network weights + 192 task embedding weights).
+The hypernetwork has a total of 20106 outputs.
+[hnet_hypercl] main net 20106 weights in 8 tensors; chunk size 20106 (requested 42000) -> 1 chunk(s); hnet params 223494; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 261158 parameters (260966 network weights + 192 task embedding weights).
+The hypernetwork has a total of 23530 outputs.
+[hnet_hypercl] main net 23530 weights in 8 tensors; chunk size 23530 (requested 42000) -> 1 chunk(s); hnet params 261158; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 223494 parameters (223302 network weights + 192 task embedding weights).
+The hypernetwork has a total of 20106 outputs.
+[hnet_hypercl] main net 20106 weights in 8 tensors; chunk size 20106 (requested 42000) -> 1 chunk(s); hnet params 223494; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 18630 parameters (18438 network weights + 192 task embedding weights).
+The hypernetwork has a total of 1482 outputs.
+[hnet_hypercl] main net 1482 weights in 6 tensors; chunk size 1482 (requested 42000) -> 1 chunk(s); hnet params 18630; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 17046 parameters (16854 network weights + 192 task embedding weights).
+The hypernetwork has a total of 1338 outputs.
+[hnet_hypercl] main net 1338 weights in 8 tensors; chunk size 1338 (requested 42000) -> 1 chunk(s); hnet params 17046; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 32006 parameters (31814 network weights + 192 task embedding weights).
+The hypernetwork has a total of 2698 outputs.
+[hnet_hypercl] main net 2698 weights in 6 tensors; chunk size 2698 (requested 42000) -> 1 chunk(s); hnet params 32006; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 255878 parameters (255686 network weights + 192 task embedding weights).
+The hypernetwork has a total of 23050 outputs.
+[hnet_hypercl] main net 23050 weights in 6 tensors; chunk size 23050 (requested 42000) -> 1 chunk(s); hnet params 255878; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 18630 parameters (18438 network weights + 192 task embedding weights).
+The hypernetwork has a total of 1482 outputs.
+[hnet_hypercl] main net 1482 weights in 6 tensors; chunk size 1482 (requested 42000) -> 1 chunk(s); hnet params 18630; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 17046 parameters (16854 network weights + 192 task embedding weights).
+The hypernetwork has a total of 1338 outputs.
+[hnet_hypercl] main net 1338 weights in 8 tensors; chunk size 1338 (requested 42000) -> 1 chunk(s); hnet params 17046; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 32006 parameters (31814 network weights + 192 task embedding weights).
+The hypernetwork has a total of 2698 outputs.
+[hnet_hypercl] main net 2698 weights in 6 tensors; chunk size 2698 (requested 42000) -> 1 chunk(s); hnet params 32006; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 255878 parameters (255686 network weights + 192 task embedding weights).
+The hypernetwork has a total of 23050 outputs.
+[hnet_hypercl] main net 23050 weights in 6 tensors; chunk size 23050 (requested 42000) -> 1 chunk(s); hnet params 255878; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 261158 parameters (260966 network weights + 192 task embedding weights).
+The hypernetwork has a total of 23530 outputs.
+[hnet_hypercl] main net 23530 weights in 8 tensors; chunk size 23530 (requested 42000) -> 1 chunk(s); hnet params 261158; temb 96, cemb 96, arch [10, 10]
+Constructed hypernetwork with 223494 parameters (223302 network weights + 192 task embedding weights).
+The hypernetwork has a total of 20106 outputs.
+[hnet_hypercl] main net 20106 weights in 8 tensors; chunk size 20106 (requested 42000) -> 1 chunk(s); hnet params 223494; temb 96, cemb 96, arch [10, 10]
+[1/18] hnet_hypercl_ext-sklearn_digits-mlp_ds2-ms12  ACC=0.905 BWT=-0.033  all=0.905  
+[2/18] hnet_hypercl_ext-sklearn_digits-mlp_ds0-ms10  ACC=0.844 BWT=-0.117  all=0.844  
+[3/18] hnet_hypercl_ext-sklearn_digits-mlp_ds1-ms11  ACC=0.810 BWT=-0.128  all=0.811  
+[4/18] hnet_hypercl_ext-sklearn_digits-cnn_ds0-ms10  ACC=0.768 BWT=+0.000  all=0.769  
+[5/18] hnet_hypercl_ext-sklearn_digits-cnn_ds1-ms11  ACC=0.875 BWT=-0.089  all=0.875  
+[6/18] hnet_hypercl_ext-sklearn_digits-cnn_ds2-ms12  ACC=0.814 BWT=-0.278  all=0.813  
+[7/18] hnet_hypercl_ext-synthetic-mlp_ds1-ms11  ACC=0.728 BWT=-0.122  all=0.728  
+[8/18] hnet_hypercl_ext-synthetic-mlp_ds0-ms10  ACC=0.688 BWT=-0.162  all=0.688  
+[9/18] hnet_hypercl_ext-synthetic-mlp_ds2-ms12  ACC=0.683 BWT=-0.170  all=0.683  
+[10/18] hnet_hypercl_ext-mnist1d-mlp_ds2-ms12  ACC=0.457 BWT=-0.510  all=0.453  
+[11/18] hnet_hypercl_ext-mnist1d-mlp_ds1-ms11  ACC=0.430 BWT=-0.498  all=0.435  
+[12/18] hnet_hypercl_ext-mnist1d-mlp_ds0-ms10  ACC=0.500 BWT=-0.271  all=0.498  
+[13/18] hnet_hypercl_ext-fashion14-mlp_ds1-ms11  ACC=0.507 BWT=-0.669  all=0.507  
+[14/18] hnet_hypercl_ext-fashion14-mlp_ds2-ms12  ACC=0.451 BWT=-0.832  all=0.451  
+[15/18] hnet_hypercl_ext-fashion14-mlp_ds0-ms10  ACC=0.532 BWT=-0.721  all=0.532  
+[16/18] hnet_hypercl_ext-fashion14-cnn_ds0-ms10  ACC=0.516 BWT=-0.822  all=0.516  
+[17/18] hnet_hypercl_ext-fashion14-cnn_ds2-ms12  ACC=0.635 BWT=-0.505  all=0.635  
+[18/18] hnet_hypercl_ext-fashion14-cnn_ds1-ms11  ACC=0.594 BWT=-0.592  all=0.594  
+
+done in 230.8s; results in results/ext_arch_datasets/merge_baselines/runs.csv
