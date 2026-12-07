@@ -57,3 +57,12 @@ The spec expected about 150 episodes at 5 seeds. At 3 seeds the count is 78 merg
    - The template's opening sentence says "A small MLP" for both families, as it did for the 3k CNN in every earlier run. It is left unchanged so the harness stays identical; describe_model gives the exact architecture.
 5. **HNET+ENT settings in the new cells.** The hypernetwork trains for the cell's epochs. Other settings are as in the main experiment (hypercl: β 0.01; reimplementation: β 0.3). They are not tuned per cell, to keep stage 3 cheap; this is flagged in the tables.
 6. **The new MNIST-1D CNN (0.927)** has no stage of its own in the spec's staging. Its 9 merge episodes are listed under stage 6 (about $42).
+
+## Gate decision (2026-12-07)
+
+The user approved running the experiments ("run the experiments"). Applied as recommended:
+
+- **Loop caps:** option (b) + (c). Each check-in session is capped at 20 tool calls (`caps.max_tool_calls: 20`, 40 CLI turns, 30-min timeout). A run stops editing once it reaches $15 nominal or 60 min (`loop.run_cap_usd`, `loop.run_cap_min` in `wsl/loop.py`); its remaining check-ins are skipped and logged with `skipped_cap`, and training continues unchanged.
+- **Check-in order:** all seven check-ins kept, sorted by step.
+- **MNIST-1D CNN:** 9 merge episodes in stage 6.
+- **Execution:** `scripts/ext_run_opus.py 4|5|6` runs one episode at a time. It stops on an episode over $15 or 60 min, on a run error, or when a stage passes 1.5x its high estimate.

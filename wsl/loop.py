@@ -225,6 +225,10 @@ def run_loop(cfg: Dict[str, Any], client=None, ledger=None) -> Dict[str, Any]:
             params = search.cma_es(ctx)
             st.update(forward_passes=ctx.extra.get("forward_passes_used", 0),
                       forward_examples=ctx.extra.get("forward_examples_used", 0))
+        elif method == "llm" and _run_capped(cfg, checkin_stats, t_start):
+            # run-level hard stop (extension gate 2026-12-07): once the run has spent its $ or wall-time cap,
+            # the remaining check-ins make no edit and training continues unchanged
+            st.update(forward_passes=0, forward_examples=0, skipped_cap=True)
         elif method == "llm":
             ep = _llm_checkin(cfg, sc, state, client, run_id, idx)
             params = ep.params
@@ -323,6 +327,17 @@ def run_loop(cfg: Dict[str, Any], client=None, ledger=None) -> Dict[str, Any]:
         json.dump({"run_id": run_id, "method": "loop-" + method, "checkins": checkins, "curve": curve,
                    "checkin_stats": checkin_stats}, f, default=str)
     return row
+
+
+def _run_capped(cfg, checkin_stats, t_start) -> bool:
+    """True once the LLM check-ins of this run have reached ``loop.run_cap_usd`` (nominal) or the run
+    has been going for ``loop.run_cap_min`` minutes. Both default to off."""
+    lp = cfg.get("loop", {})
+    cap_usd, cap_min = lp.get("run_cap_usd"), lp.get("run_cap_min")
+    spent = sum(float(st.get("cost_usd", 0) or 0) for st in checkin_stats)
+    if cap_usd is not None and spent >= float(cap_usd):
+        return True
+    return cap_min is not None and (time.time() - t_start) / 60.0 >= float(cap_min)
 
 
 def _rebuild_opt(opt, model, lr):
