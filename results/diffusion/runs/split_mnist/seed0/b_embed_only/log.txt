@@ -1,0 +1,6 @@
+[12-07 13:49:23] b_embed_only split_mnist seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 13:49:25] task 0: copied from b_reg (identical training)
+[12-07 13:49:42]   quality after task 0, task 0: eval_acc 0.961, fid_val 12.775, fid_test 16.007
+[12-07 13:49:42] task 0 done: train 22.6 min, quality eval 16s
+[12-07 13:49:42] task 1 classes (2, 3): 10880 training examples
+[12-07 13:53:23]   [hnet t1] step 1000/4000 loss 0.0351 (219s)

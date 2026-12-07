@@ -1,0 +1,4 @@
+dataset,seed,method,after_task,task,eval_acc,fid_val,fid_test
+split_mnist,0,b_reg_design_i,0,0,0.925,37.475077898844006,38.11163000450756
+split_mnist,0,b_reg_design_i,1,0,0.904,52.26278927722433,51.57242243920166
+split_mnist,0,b_reg_design_i,1,1,0.759,222.90385339164322,223.5242124921864

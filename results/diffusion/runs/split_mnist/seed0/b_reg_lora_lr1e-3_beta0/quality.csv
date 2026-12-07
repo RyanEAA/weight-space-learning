@@ -1,0 +1,4 @@
+dataset,seed,method,after_task,task,eval_acc,fid_val,fid_test
+split_mnist,0,b_reg_lora_lr1e-3_beta0,0,0,0.938,16.67981845420968,21.22605789130182
+split_mnist,0,b_reg_lora_lr1e-3_beta0,1,0,0.014,968.7147145414798,980.801244164328
+split_mnist,0,b_reg_lora_lr1e-3_beta0,1,1,0.916,21.394723219361595,22.198769757690457

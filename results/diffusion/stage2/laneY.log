@@ -1,0 +1,66 @@
+[12-07 13:55:10] b_reg_lora split_mnist seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora'}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+[12-07 13:55:12] task 0 classes (0, 1): 11399 training examples
+[12-07 14:00:43]   [hnet t0] step 1000/4000 loss 0.0248 (329s)
+[12-07 14:04:55]   [hnet t0] step 2000/4000 loss 0.0223 (582s)
+[12-07 14:10:03]   [hnet t0] step 3000/4000 loss 0.0204 (889s)
+[12-07 14:15:12]   [hnet t0] step 4000/4000 loss 0.0193 (1199s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 14:15:28]   quality after task 0, task 0: eval_acc 0.938, fid_val 16.680, fid_test 21.226
+[12-07 14:15:28] task 0 done: train 20.0 min, quality eval 15s
+[12-07 14:15:28] task 1 classes (2, 3): 10880 training examples
+[12-07 14:19:39]   [hnet t1] step 1000/4000 loss 0.0301 reg 2.951e-01 (251s)
+[12-07 14:23:47]   [hnet t1] step 2000/4000 loss 0.0293 reg 2.436e-01 (499s)
+[12-07 14:27:46]   [hnet t1] step 3000/4000 loss 0.0309 reg 2.363e-01 (738s)
+[12-07 14:31:57]   [hnet t1] step 4000/4000 loss 0.0285 reg 2.314e-01 (989s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 14:32:10]   quality after task 1, task 0: eval_acc 0.941, fid_val 16.292, fid_test 20.203
+[12-07 14:32:24]   quality after task 1, task 1: eval_acc 0.538, fid_val 148.463, fid_test 152.183
+[12-07 14:32:24] task 1 done: train 16.5 min, quality eval 27s
+[12-07 14:32:24] finished
+[12-07 14:32:27] b_embed_only_lora split_mnist seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora'}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+[12-07 14:32:28] task 0: copied from b_reg_lora (identical training)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 14:32:42]   quality after task 0, task 0: eval_acc 0.938, fid_val 16.680, fid_test 21.226
+[12-07 14:32:42] task 0 done: train 20.0 min, quality eval 14s
+[12-07 14:32:42] task 1 classes (2, 3): 10880 training examples
+[12-07 14:39:11]   [hnet t1] step 1000/4000 loss 0.0477 (389s)
+[12-07 14:45:35]   [hnet t1] step 2000/4000 loss 0.0428 (772s)
+[12-07 14:51:31]   [hnet t1] step 3000/4000 loss 0.0436 (1129s)
+[12-07 14:57:15]   [hnet t1] step 4000/4000 loss 0.0389 (1473s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 14:57:38]   quality after task 1, task 0: eval_acc 0.942, fid_val 16.255, fid_test 20.139
+[12-07 14:58:01]   quality after task 1, task 1: eval_acc 0.022, fid_val 1078.540, fid_test 1067.444
+[12-07 14:58:02] task 1 done: train 24.5 min, quality eval 46s
+[12-07 14:58:02] finished
+[12-07 14:58:06] b_reg_design_i split_mnist seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+Constructed hypernetwork with 426840 parameters (426680 network weights + 160 task embedding weights).
+The hypernetwork has a total of 756769 outputs.
+[12-07 14:58:08] task 0 classes (0, 1): 11399 training examples
+[12-07 15:06:23]   [hnet t0] step 1000/4000 loss 0.0295 (494s)
+[12-07 15:15:47]   [hnet t0] step 2000/4000 loss 0.0260 (1058s)
+[12-07 15:25:09]   [hnet t0] step 3000/4000 loss 0.0227 (1620s)
+[12-07 15:37:25]   [hnet t0] step 4000/4000 loss 0.0213 (2356s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 15:37:44]   quality after task 0, task 0: eval_acc 0.925, fid_val 37.475, fid_test 38.112
+[12-07 15:37:45] task 0 done: train 39.3 min, quality eval 19s
+[12-07 15:37:45] task 1 classes (2, 3): 10880 training examples
+[12-07 15:47:17]   [hnet t1] step 1000/4000 loss 0.0356 reg 8.248e-01 (572s)
+[12-07 15:57:06]   [hnet t1] step 2000/4000 loss 0.0316 reg 2.046e-01 (1161s)
+[12-07 16:07:35]   [hnet t1] step 3000/4000 loss 0.0326 reg 1.466e-01 (1790s)
+[12-07 16:17:57]   [hnet t1] step 4000/4000 loss 0.0298 reg 1.335e-01 (2413s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:18:20]   quality after task 1, task 0: eval_acc 0.904, fid_val 52.263, fid_test 51.572
+[12-07 16:18:42]   quality after task 1, task 1: eval_acc 0.759, fid_val 222.904, fid_test 223.524
+[12-07 16:18:42] task 1 done: train 40.2 min, quality eval 45s
+[12-07 16:18:42] finished
+LANE_Y_DONE

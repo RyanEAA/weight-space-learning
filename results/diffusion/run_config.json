@@ -1,0 +1,17 @@
+{
+ "split_mnist": {
+  "a_diff": "a_diff_r2",
+  "a_vae": "a_vae",
+  "a_per_task": "a_per_task",
+  "b_reg": "b_reg_lora_lr3e-3",
+  "b_embed_only": "b_embed_only_lora_lr3e-3"
+ },
+ "_note": "run folders of the configurations chosen on validation in Stage 2 (stage2/stage2_report.md)",
+ "mnist1d": {
+  "a_diff": "a_diff_r2",
+  "a_vae": "a_vae",
+  "a_per_task": "a_per_task",
+  "b_reg": "b_reg_lora_lr3e-3",
+  "b_embed_only": "b_embed_only_lora_lr3e-3"
+ }
+}

@@ -23,3 +23,5 @@ notebooks/.ipynb_checkpoints/
 
 # diffusion checkpoints are reproducible from fixed seeds (cl_diffusion); not committed
 results/diffusion/**/*.pt
+results/diffusion/**/*.npz
+results/diffusion/baselines/split_mnist/hypercl_runs/**/*.pt

@@ -1,0 +1,17 @@
+[12-07 14:58:06] b_reg_design_i split_mnist seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 14:58:08] task 0 classes (0, 1): 11399 training examples
+[12-07 15:06:23]   [hnet t0] step 1000/4000 loss 0.0295 (494s)
+[12-07 15:15:47]   [hnet t0] step 2000/4000 loss 0.0260 (1058s)
+[12-07 15:25:09]   [hnet t0] step 3000/4000 loss 0.0227 (1620s)
+[12-07 15:37:25]   [hnet t0] step 4000/4000 loss 0.0213 (2356s)
+[12-07 15:37:44]   quality after task 0, task 0: eval_acc 0.925, fid_val 37.475, fid_test 38.112
+[12-07 15:37:45] task 0 done: train 39.3 min, quality eval 19s
+[12-07 15:37:45] task 1 classes (2, 3): 10880 training examples
+[12-07 15:47:17]   [hnet t1] step 1000/4000 loss 0.0356 reg 8.248e-01 (572s)
+[12-07 15:57:06]   [hnet t1] step 2000/4000 loss 0.0316 reg 2.046e-01 (1161s)
+[12-07 16:07:35]   [hnet t1] step 3000/4000 loss 0.0326 reg 1.466e-01 (1790s)
+[12-07 16:17:57]   [hnet t1] step 4000/4000 loss 0.0298 reg 1.335e-01 (2413s)
+[12-07 16:18:20]   quality after task 1, task 0: eval_acc 0.904, fid_val 52.263, fid_test 51.572
+[12-07 16:18:42]   quality after task 1, task 1: eval_acc 0.759, fid_val 222.904, fid_test 223.524
+[12-07 16:18:42] task 1 done: train 40.2 min, quality eval 45s
+[12-07 16:18:42] finished
