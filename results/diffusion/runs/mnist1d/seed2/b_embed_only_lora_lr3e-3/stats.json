@@ -1,0 +1,34 @@
+{
+ "method": "b_embed_only",
+ "tag": "_lora_lr3e-3",
+ "seed": 2,
+ "dataset": "mnist1d",
+ "cfg": {
+  "steps": 4000,
+  "lr": 0.0003,
+  "bs": 128,
+  "ratio": 1.0,
+  "beta": 0.01,
+  "te_dim": 32,
+  "vae_steps": 4000,
+  "design": "lora",
+  "lr_later": 0.003
+ },
+ "tasks": {
+  "0": {
+   "train_s": 364.36694717407227,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.06288963891565799,
+   "quality_eval_s": 15.477636098861694,
+   "copied_from": "b_reg_lora_lr3e-3 task 0"
+  },
+  "1": {
+   "train_s": 290.2478048801422,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.07227084971964359,
+   "quality_eval_s": 26.56701898574829
+  }
+ }
+}

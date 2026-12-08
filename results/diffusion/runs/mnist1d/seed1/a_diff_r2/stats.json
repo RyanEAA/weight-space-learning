@@ -1,0 +1,31 @@
+{
+ "method": "a_diff",
+ "tag": "_r2",
+ "seed": 1,
+ "dataset": "mnist1d",
+ "cfg": {
+  "steps": 4000,
+  "lr": 0.0003,
+  "bs": 128,
+  "ratio": 2.0,
+  "beta": 0.01,
+  "te_dim": 32,
+  "vae_steps": 4000
+ },
+ "tasks": {
+  "0": {
+   "replay_n": 0,
+   "replay_gen_s": 0.0,
+   "train_s": 310.78059577941895,
+   "final_loss": 0.05149832107126713,
+   "quality_eval_s": 14.64208173751831
+  },
+  "1": {
+   "replay_n": 2026,
+   "replay_gen_s": 9.671101331710815,
+   "train_s": 697.8615989685059,
+   "final_loss": 0.05128304734826088,
+   "quality_eval_s": 26.340950965881348
+  }
+ }
+}

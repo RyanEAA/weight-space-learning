@@ -1,0 +1,18 @@
+[12-07 16:13:12] a_diff_r2 mnist1d seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 2.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 16:13:13] task 0 classes (0, 1, 2, 3, 4): 2029 training examples
+[12-07 16:14:49]   [a_diff t0] step 1000/4000 loss 0.0661 (95s)
+[12-07 16:16:23]   [a_diff t0] step 2000/4000 loss 0.0610 (190s)
+[12-07 16:18:00]   [a_diff t0] step 3000/4000 loss 0.0555 (286s)
+[12-07 16:19:26]   [a_diff t0] step 4000/4000 loss 0.0614 (372s)
+[12-07 16:19:40]   quality after task 0, task 0: eval_acc 0.819, fid_val 34.692, fid_test 32.428
+[12-07 16:19:41] task 0 done: train 6.2 min, quality eval 15s
+[12-07 16:19:41] task 1 classes (5, 6, 7, 8, 9): 2050 training examples
+[12-07 16:19:51]   [a_diff t1] replay set 2050 samples of classes 0-4 in 10s
+[12-07 16:22:30]   [a_diff t1] step 1000/4000 loss 0.0551 (159s)
+[12-07 16:25:09]   [a_diff t1] step 2000/4000 loss 0.0523 (318s)
+[12-07 16:27:47]   [a_diff t1] step 3000/4000 loss 0.0568 (476s)
+[12-07 16:30:25]   [a_diff t1] step 4000/4000 loss 0.0536 (634s)
+[12-07 16:30:38]   quality after task 1, task 0: eval_acc 0.681, fid_val 134.168, fid_test 132.146
+[12-07 16:30:52]   quality after task 1, task 1: eval_acc 0.768, fid_val 71.452, fid_test 58.977
+[12-07 16:30:52] task 1 done: train 10.6 min, quality eval 27s
+[12-07 16:30:52] finished

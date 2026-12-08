@@ -1,0 +1,17 @@
+[12-07 16:30:55] a_per_task mnist1d seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 16:30:56] task 0 classes (0, 1, 2, 3, 4): 2029 training examples
+[12-07 16:32:14]   step 1000/4000 loss 0.0606 (77s)
+[12-07 16:33:31]   step 2000/4000 loss 0.0585 (154s)
+[12-07 16:34:52]   step 3000/4000 loss 0.0659 (235s)
+[12-07 16:36:08]   step 4000/4000 loss 0.0592 (311s)
+[12-07 16:36:22]   quality after task 0, task 0: eval_acc 0.835, fid_val 51.214, fid_test 50.078
+[12-07 16:36:23] task 0 done: train 5.2 min, quality eval 15s
+[12-07 16:36:23] task 1 classes (5, 6, 7, 8, 9): 2050 training examples
+[12-07 16:37:40]   step 1000/4000 loss 0.0624 (77s)
+[12-07 16:38:57]   step 2000/4000 loss 0.0607 (154s)
+[12-07 16:40:13]   step 3000/4000 loss 0.0527 (230s)
+[12-07 16:41:29]   step 4000/4000 loss 0.0592 (306s)
+[12-07 16:41:42]   quality after task 1, task 0: eval_acc 0.830, fid_val 51.318, fid_test 50.187
+[12-07 16:41:54]   quality after task 1, task 1: eval_acc 0.732, fid_val 81.763, fid_test 71.026
+[12-07 16:41:55] task 1 done: train 5.1 min, quality eval 25s
+[12-07 16:41:55] finished

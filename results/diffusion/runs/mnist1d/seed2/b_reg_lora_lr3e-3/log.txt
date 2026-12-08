@@ -1,0 +1,58 @@
+[12-07 18:08:34] b_reg_lora_lr3e-3 mnist1d seed 2 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+[12-07 18:08:36]   eval-classifier epoch 0: val acc 0.3075
+[12-07 18:08:36]   eval-classifier epoch 1: val acc 0.4640
+[12-07 18:08:37]   eval-classifier epoch 2: val acc 0.5291
+[12-07 18:08:37]   eval-classifier epoch 3: val acc 0.5596
+[12-07 18:08:38]   eval-classifier epoch 4: val acc 0.6066
+[12-07 18:08:39]   eval-classifier epoch 5: val acc 0.6620
+[12-07 18:08:39]   eval-classifier epoch 6: val acc 0.6967
+[12-07 18:08:40]   eval-classifier epoch 7: val acc 0.7396
+[12-07 18:08:40]   eval-classifier epoch 8: val acc 0.7576
+[12-07 18:08:41]   eval-classifier epoch 9: val acc 0.7535
+[12-07 18:08:42]   eval-classifier epoch 10: val acc 0.7729
+[12-07 18:08:42]   eval-classifier epoch 11: val acc 0.7839
+[12-07 18:08:43]   eval-classifier epoch 12: val acc 0.8061
+[12-07 18:08:44]   eval-classifier epoch 13: val acc 0.8269
+[12-07 18:08:44]   eval-classifier epoch 14: val acc 0.8449
+[12-07 18:08:45]   eval-classifier epoch 15: val acc 0.8269
+[12-07 18:08:45]   eval-classifier epoch 16: val acc 0.8587
+[12-07 18:08:46]   eval-classifier epoch 17: val acc 0.8657
+[12-07 18:08:47]   eval-classifier epoch 18: val acc 0.8892
+[12-07 18:08:47]   eval-classifier epoch 19: val acc 0.8906
+[12-07 18:08:48]   eval-classifier epoch 20: val acc 0.9044
+[12-07 18:08:48]   eval-classifier epoch 21: val acc 0.9141
+[12-07 18:08:49]   eval-classifier epoch 22: val acc 0.9100
+[12-07 18:08:50]   eval-classifier epoch 23: val acc 0.9072
+[12-07 18:08:50]   eval-classifier epoch 24: val acc 0.9169
+[12-07 18:08:51]   eval-classifier epoch 25: val acc 0.9252
+[12-07 18:08:52]   eval-classifier epoch 26: val acc 0.9169
+[12-07 18:08:52]   eval-classifier epoch 27: val acc 0.9266
+[12-07 18:08:53]   eval-classifier epoch 28: val acc 0.9280
+[12-07 18:08:53]   eval-classifier epoch 29: val acc 0.9377
+[12-07 18:08:54]   eval-classifier epoch 30: val acc 0.9280
+[12-07 18:08:55]   eval-classifier epoch 31: val acc 0.9349
+[12-07 18:08:55]   eval-classifier epoch 32: val acc 0.9335
+[12-07 18:08:56]   eval-classifier epoch 33: val acc 0.9391
+[12-07 18:08:57]   eval-classifier epoch 34: val acc 0.9404
+[12-07 18:08:57]   eval-classifier epoch 35: val acc 0.9252
+[12-07 18:08:58]   eval-classifier epoch 36: val acc 0.9391
+[12-07 18:08:59]   eval-classifier epoch 37: val acc 0.9391
+[12-07 18:08:59]   eval-classifier epoch 38: val acc 0.9418
+[12-07 18:09:00]   eval-classifier epoch 39: val acc 0.9432
+[12-07 18:09:00] evaluation classifier mnist1d seed 2: {'val_acc': 0.943213296398892, 'test_acc_all_classes': 0.9425, 'train_s': 26.0, 'n_params': 89674}
+[12-07 18:09:00] task 0 classes (0, 1, 2, 3, 4): 2032 training examples
+[12-07 18:10:32]   [hnet t0] step 1000/4000 loss 0.0598 (91s)
+[12-07 18:12:07]   [hnet t0] step 2000/4000 loss 0.0562 (186s)
+[12-07 18:13:36]   [hnet t0] step 3000/4000 loss 0.0582 (276s)
+[12-07 18:15:05]   [hnet t0] step 4000/4000 loss 0.0629 (364s)
+[12-07 18:15:20]   quality after task 0, task 0: eval_acc 0.851, fid_val 42.757, fid_test 41.534
+[12-07 18:15:21] task 0 done: train 6.1 min, quality eval 15s
+[12-07 18:15:21] task 1 classes (5, 6, 7, 8, 9): 2046 training examples
+[12-07 18:16:45]   [hnet t1] step 1000/4000 loss 0.0686 reg 1.701e+00 (85s)
+[12-07 18:18:08]   [hnet t1] step 2000/4000 loss 0.0686 reg 3.872e-01 (168s)
+[12-07 18:19:30]   [hnet t1] step 3000/4000 loss 0.0570 reg 3.439e-01 (249s)
+[12-07 18:20:53]   [hnet t1] step 4000/4000 loss 0.0589 reg 2.701e-01 (333s)
+[12-07 18:21:07]   quality after task 1, task 0: eval_acc 0.844, fid_val 44.531, fid_test 44.310
+[12-07 18:21:23]   quality after task 1, task 1: eval_acc 0.689, fid_val 43.081, fid_test 53.180
+[12-07 18:21:23] task 1 done: train 5.5 min, quality eval 29s
+[12-07 18:21:23] finished

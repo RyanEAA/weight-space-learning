@@ -1,0 +1,526 @@
+[12-07 15:50:00] b_reg_lora_lr3e-3 mnist1d seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+[12-07 15:50:03]   eval-classifier epoch 0: val acc 0.3440
+[12-07 15:50:04]   eval-classifier epoch 1: val acc 0.4563
+[12-07 15:50:04]   eval-classifier epoch 2: val acc 0.5132
+[12-07 15:50:05]   eval-classifier epoch 3: val acc 0.6047
+[12-07 15:50:06]   eval-classifier epoch 4: val acc 0.6297
+[12-07 15:50:07]   eval-classifier epoch 5: val acc 0.6380
+[12-07 15:50:08]   eval-classifier epoch 6: val acc 0.7004
+[12-07 15:50:09]   eval-classifier epoch 7: val acc 0.7503
+[12-07 15:50:09]   eval-classifier epoch 8: val acc 0.7725
+[12-07 15:50:10]   eval-classifier epoch 9: val acc 0.8155
+[12-07 15:50:11]   eval-classifier epoch 10: val acc 0.8086
+[12-07 15:50:12]   eval-classifier epoch 11: val acc 0.8447
+[12-07 15:50:12]   eval-classifier epoch 12: val acc 0.8433
+[12-07 15:50:13]   eval-classifier epoch 13: val acc 0.8724
+[12-07 15:50:14]   eval-classifier epoch 14: val acc 0.8710
+[12-07 15:50:15]   eval-classifier epoch 15: val acc 0.8974
+[12-07 15:50:15]   eval-classifier epoch 16: val acc 0.9015
+[12-07 15:50:16]   eval-classifier epoch 17: val acc 0.8932
+[12-07 15:50:17]   eval-classifier epoch 18: val acc 0.9182
+[12-07 15:50:18]   eval-classifier epoch 19: val acc 0.9098
+[12-07 15:50:19]   eval-classifier epoch 20: val acc 0.9126
+[12-07 15:50:20]   eval-classifier epoch 21: val acc 0.9237
+[12-07 15:50:20]   eval-classifier epoch 22: val acc 0.9279
+[12-07 15:50:21]   eval-classifier epoch 23: val acc 0.9348
+[12-07 15:50:22]   eval-classifier epoch 24: val acc 0.9348
+[12-07 15:50:23]   eval-classifier epoch 25: val acc 0.9334
+[12-07 15:50:24]   eval-classifier epoch 26: val acc 0.9279
+[12-07 15:50:25]   eval-classifier epoch 27: val acc 0.9126
+[12-07 15:50:25]   eval-classifier epoch 28: val acc 0.9431
+[12-07 15:50:26]   eval-classifier epoch 29: val acc 0.9307
+[12-07 15:50:27]   eval-classifier epoch 30: val acc 0.9417
+[12-07 15:50:28]   eval-classifier epoch 31: val acc 0.9362
+[12-07 15:50:29]   eval-classifier epoch 32: val acc 0.9417
+[12-07 15:50:29]   eval-classifier epoch 33: val acc 0.9445
+[12-07 15:50:30]   eval-classifier epoch 34: val acc 0.9473
+[12-07 15:50:31]   eval-classifier epoch 35: val acc 0.9459
+[12-07 15:50:32]   eval-classifier epoch 36: val acc 0.9404
+[12-07 15:50:33]   eval-classifier epoch 37: val acc 0.9528
+[12-07 15:50:34]   eval-classifier epoch 38: val acc 0.9501
+[12-07 15:50:35]   eval-classifier epoch 39: val acc 0.9515
+[12-07 15:50:35] evaluation classifier mnist1d seed 0: {'val_acc': 0.9528432732316228, 'test_acc_all_classes': 0.9408333333333333, 'train_s': 35.0, 'n_params': 89674}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+[12-07 15:50:36] task 0 classes (0, 1, 2, 3, 4): 2029 training examples
+[12-07 15:52:28]   [hnet t0] step 1000/4000 loss 0.0612 (113s)
+[12-07 15:54:18]   [hnet t0] step 2000/4000 loss 0.0585 (222s)
+[12-07 15:56:06]   [hnet t0] step 3000/4000 loss 0.0657 (330s)
+[12-07 15:57:55]   [hnet t0] step 4000/4000 loss 0.0592 (440s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 15:58:14]   quality after task 0, task 0: eval_acc 0.813, fid_val 43.446, fid_test 42.760
+[12-07 15:58:15] task 0 done: train 7.3 min, quality eval 19s
+[12-07 15:58:16] task 1 classes (5, 6, 7, 8, 9): 2050 training examples
+[12-07 16:00:01]   [hnet t1] step 1000/4000 loss 0.0599 reg 1.904e+00 (105s)
+[12-07 16:01:46]   [hnet t1] step 2000/4000 loss 0.0599 reg 6.385e-01 (210s)
+[12-07 16:03:31]   [hnet t1] step 3000/4000 loss 0.0525 reg 4.415e-01 (316s)
+[12-07 16:05:21]   [hnet t1] step 4000/4000 loss 0.0597 reg 3.201e-01 (426s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:05:44]   quality after task 1, task 0: eval_acc 0.812, fid_val 43.324, fid_test 42.777
+[12-07 16:06:04]   quality after task 1, task 1: eval_acc 0.748, fid_val 64.189, fid_test 50.924
+[12-07 16:06:05] task 1 done: train 7.1 min, quality eval 43s
+[12-07 16:06:05] finished
+[12-07 16:06:08] b_embed_only_lora_lr3e-3 mnist1d seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+[12-07 16:06:10] task 0: copied from b_reg_lora_lr3e-3 (identical training)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:06:29]   quality after task 0, task 0: eval_acc 0.813, fid_val 43.446, fid_test 42.760
+[12-07 16:06:30] task 0 done: train 7.3 min, quality eval 19s
+[12-07 16:06:30] task 1 classes (5, 6, 7, 8, 9): 2050 training examples
+[12-07 16:08:03]   [hnet t1] step 1000/4000 loss 0.0780 (92s)
+[12-07 16:09:33]   [hnet t1] step 2000/4000 loss 0.0760 (183s)
+[12-07 16:11:03]   [hnet t1] step 3000/4000 loss 0.0650 (272s)
+[12-07 16:12:32]   [hnet t1] step 4000/4000 loss 0.0744 (362s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:12:50]   quality after task 1, task 0: eval_acc 0.812, fid_val 43.344, fid_test 42.792
+[12-07 16:13:08]   quality after task 1, task 1: eval_acc 0.042, fid_val 369.430, fid_test 359.372
+[12-07 16:13:08] task 1 done: train 6.0 min, quality eval 36s
+[12-07 16:13:08] finished
+[12-07 16:13:12] a_diff_r2 mnist1d seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 2.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 16:13:13] task 0 classes (0, 1, 2, 3, 4): 2029 training examples
+[12-07 16:14:49]   [a_diff t0] step 1000/4000 loss 0.0661 (95s)
+[12-07 16:16:23]   [a_diff t0] step 2000/4000 loss 0.0610 (190s)
+[12-07 16:18:00]   [a_diff t0] step 3000/4000 loss 0.0555 (286s)
+[12-07 16:19:26]   [a_diff t0] step 4000/4000 loss 0.0614 (372s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:19:40]   quality after task 0, task 0: eval_acc 0.819, fid_val 34.692, fid_test 32.428
+[12-07 16:19:41] task 0 done: train 6.2 min, quality eval 15s
+[12-07 16:19:41] task 1 classes (5, 6, 7, 8, 9): 2050 training examples
+[12-07 16:19:51]   [a_diff t1] replay set 2050 samples of classes 0-4 in 10s
+[12-07 16:22:30]   [a_diff t1] step 1000/4000 loss 0.0551 (159s)
+[12-07 16:25:09]   [a_diff t1] step 2000/4000 loss 0.0523 (318s)
+[12-07 16:27:47]   [a_diff t1] step 3000/4000 loss 0.0568 (476s)
+[12-07 16:30:25]   [a_diff t1] step 4000/4000 loss 0.0536 (634s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:30:38]   quality after task 1, task 0: eval_acc 0.681, fid_val 134.168, fid_test 132.146
+[12-07 16:30:52]   quality after task 1, task 1: eval_acc 0.768, fid_val 71.452, fid_test 58.977
+[12-07 16:30:52] task 1 done: train 10.6 min, quality eval 27s
+[12-07 16:30:52] finished
+[12-07 16:30:55] a_per_task mnist1d seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 16:30:56] task 0 classes (0, 1, 2, 3, 4): 2029 training examples
+[12-07 16:32:14]   step 1000/4000 loss 0.0606 (77s)
+[12-07 16:33:31]   step 2000/4000 loss 0.0585 (154s)
+[12-07 16:34:52]   step 3000/4000 loss 0.0659 (235s)
+[12-07 16:36:08]   step 4000/4000 loss 0.0592 (311s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:36:22]   quality after task 0, task 0: eval_acc 0.835, fid_val 51.214, fid_test 50.078
+[12-07 16:36:23] task 0 done: train 5.2 min, quality eval 15s
+[12-07 16:36:23] task 1 classes (5, 6, 7, 8, 9): 2050 training examples
+[12-07 16:37:40]   step 1000/4000 loss 0.0624 (77s)
+[12-07 16:38:57]   step 2000/4000 loss 0.0607 (154s)
+[12-07 16:40:13]   step 3000/4000 loss 0.0527 (230s)
+[12-07 16:41:29]   step 4000/4000 loss 0.0592 (306s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:41:42]   quality after task 1, task 0: eval_acc 0.830, fid_val 51.318, fid_test 50.187
+[12-07 16:41:54]   quality after task 1, task 1: eval_acc 0.732, fid_val 81.763, fid_test 71.026
+[12-07 16:41:55] task 1 done: train 5.1 min, quality eval 25s
+[12-07 16:41:55] finished
+[12-07 16:41:58] a_vae mnist1d seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 16:41:59] task 0 classes (0, 1, 2, 3, 4): 2029 training examples
+[12-07 16:43:09]   [a_vae t0] 4000 steps, loss 27.61 (70s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:43:10]   quality after task 0, task 0: eval_acc 0.200, fid_val 724.633, fid_test 718.309
+[12-07 16:43:10] task 0 done: train 1.2 min, quality eval 1s
+[12-07 16:43:10] task 1 classes (5, 6, 7, 8, 9): 2050 training examples
+[12-07 16:44:22]   [a_vae t1] 4000 steps, loss 27.63 (72s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:44:22]   quality after task 1, task 0: eval_acc 0.200, fid_val 725.237, fid_test 718.913
+[12-07 16:44:23]   quality after task 1, task 1: eval_acc 0.000, fid_val 785.197, fid_test 766.596
+[12-07 16:44:23] task 1 done: train 1.2 min, quality eval 1s
+[12-07 16:44:23] finished
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_reg_lora_lr3e-3 seed 0 match after task 0: pair acc {'0': 0.885}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_reg_lora_lr3e-3 seed 0 match after task 1: pair acc {'0': 0.8355, '1': 0.86}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_reg_lora_lr3e-3 seed 0 chosen on validation: {'sampling': 'w0_N16_mean', 'sdedit': 't0600_match', 'diffusion_classifier': 'nt32'}; B2 = sampling
+b_reg_lora_lr3e-3 seed 0 test: {"sampling": {"CL3": 0.68, "task_inference": 0.7967, "CL2": 0.7608, "CL1_oracle_task": 0.825}, "sdedit": {"CL3": 0.59, "task_inference": 0.7317, "CL2": 0.6742, "CL1_oracle_task": 0.7417}, "diffusion_classifier": {"CL3": 0.8092, "task_inference": 0.8675, "CL2": 0.8533, "CL1_oracle_task": 0.9083}, "b2": {"CL3": 0.68, "task_inference": 0.7967, "CL2": 0.7608, "CL1_oracle_task": 0.825}}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_embed_only_lora_lr3e-3 seed 0 match after task 0: pair acc {'0': 0.885}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_embed_only_lora_lr3e-3 seed 0 match after task 1: pair acc {'0': 0.8155, '1': 0.6805}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_embed_only_lora_lr3e-3 seed 0 chosen on validation: {'sampling': 'w2_N16_mean', 'sdedit': 't0600_match', 'diffusion_classifier': 'nt32'}; B2 = sampling
+b_embed_only_lora_lr3e-3 seed 0 test: {"sampling": {"CL3": 0.5083, "task_inference": 0.6283, "CL2": 0.7067, "CL1_oracle_task": 0.705}, "sdedit": {"CL3": 0.4183, "task_inference": 0.6017, "CL2": 0.64, "CL1_oracle_task": 0.6408}, "diffusion_classifier": {"CL3": 0.455, "task_inference": 0.62, "CL2": 0.6283, "CL1_oracle_task": 0.6317}, "b2": {"CL3": 0.5083, "task_inference": 0.6283, "CL2": 0.7067, "CL1_oracle_task": 0.705}}
+  replay set a_diff_r2 task 1: 2050 samples in 13s
+a_diff_r2 seed 0 CL3: ACC 0.7501 BWT -0.1520 (15s)
+  replay set a_vae task 1: 2050 samples in 0s
+a_vae seed 0 CL3: ACC 0.4684 BWT -0.8039 (16s)
+  replay set a_per_task task 1: 2050 samples in 13s
+a_per_task seed 0 CL3: ACC 0.7009 BWT -0.2810 (15s)
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+  replay set b_reg_lora_lr3e-3 task 1: 2050 samples in 13s
+b_reg_lora_lr3e-3 seed 0 CL3: ACC 0.6896 BWT -0.2712 (15s)
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 1: 2050 samples in 13s
+b_embed_only_lora_lr3e-3 seed 0 CL3: ACC 0.6896 BWT -0.2712 (15s)
+[12-07 17:02:42] b_reg_lora_lr3e-3 mnist1d seed 1 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+[12-07 17:02:44]   eval-classifier epoch 0: val acc 0.3361
+[12-07 17:02:44]   eval-classifier epoch 1: val acc 0.4458
+[12-07 17:02:45]   eval-classifier epoch 2: val acc 0.5167
+[12-07 17:02:45]   eval-classifier epoch 3: val acc 0.5319
+[12-07 17:02:46]   eval-classifier epoch 4: val acc 0.5958
+[12-07 17:02:46]   eval-classifier epoch 5: val acc 0.6403
+[12-07 17:02:47]   eval-classifier epoch 6: val acc 0.6903
+[12-07 17:02:47]   eval-classifier epoch 7: val acc 0.7292
+[12-07 17:02:48]   eval-classifier epoch 8: val acc 0.7611
+[12-07 17:02:48]   eval-classifier epoch 9: val acc 0.7653
+[12-07 17:02:49]   eval-classifier epoch 10: val acc 0.7889
+[12-07 17:02:49]   eval-classifier epoch 11: val acc 0.8042
+[12-07 17:02:50]   eval-classifier epoch 12: val acc 0.8097
+[12-07 17:02:50]   eval-classifier epoch 13: val acc 0.8222
+[12-07 17:02:51]   eval-classifier epoch 14: val acc 0.8472
+[12-07 17:02:52]   eval-classifier epoch 15: val acc 0.8556
+[12-07 17:02:52]   eval-classifier epoch 16: val acc 0.8708
+[12-07 17:02:53]   eval-classifier epoch 17: val acc 0.8903
+[12-07 17:02:53]   eval-classifier epoch 18: val acc 0.8986
+[12-07 17:02:54]   eval-classifier epoch 19: val acc 0.9042
+[12-07 17:02:54]   eval-classifier epoch 20: val acc 0.8944
+[12-07 17:02:55]   eval-classifier epoch 21: val acc 0.9042
+[12-07 17:02:55]   eval-classifier epoch 22: val acc 0.9111
+[12-07 17:02:56]   eval-classifier epoch 23: val acc 0.9194
+[12-07 17:02:56]   eval-classifier epoch 24: val acc 0.9292
+[12-07 17:02:57]   eval-classifier epoch 25: val acc 0.9292
+[12-07 17:02:58]   eval-classifier epoch 26: val acc 0.9181
+[12-07 17:02:58]   eval-classifier epoch 27: val acc 0.9417
+[12-07 17:02:59]   eval-classifier epoch 28: val acc 0.9431
+[12-07 17:02:59]   eval-classifier epoch 29: val acc 0.9361
+[12-07 17:03:00]   eval-classifier epoch 30: val acc 0.9375
+[12-07 17:03:00]   eval-classifier epoch 31: val acc 0.9458
+[12-07 17:03:01]   eval-classifier epoch 32: val acc 0.9444
+[12-07 17:03:01]   eval-classifier epoch 33: val acc 0.9486
+[12-07 17:03:02]   eval-classifier epoch 34: val acc 0.9472
+[12-07 17:03:02]   eval-classifier epoch 35: val acc 0.9569
+[12-07 17:03:03]   eval-classifier epoch 36: val acc 0.9375
+[12-07 17:03:03]   eval-classifier epoch 37: val acc 0.9403
+[12-07 17:03:04]   eval-classifier epoch 38: val acc 0.9597
+[12-07 17:03:05]   eval-classifier epoch 39: val acc 0.9556
+[12-07 17:03:05] evaluation classifier mnist1d seed 1: {'val_acc': 0.9597222222222223, 'test_acc_all_classes': 0.9516666666666667, 'train_s': 22.9, 'n_params': 89674}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+[12-07 17:03:05] task 0 classes (0, 1, 2, 3, 4): 2054 training examples
+[12-07 17:04:35]   [hnet t0] step 1000/4000 loss 0.0686 (90s)
+[12-07 17:06:04]   [hnet t0] step 2000/4000 loss 0.0649 (179s)
+[12-07 17:07:33]   [hnet t0] step 3000/4000 loss 0.0523 (268s)
+[12-07 17:09:02]   [hnet t0] step 4000/4000 loss 0.0569 (356s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:09:17]   quality after task 0, task 0: eval_acc 0.843, fid_val 38.854, fid_test 33.801
+[12-07 17:09:17] task 0 done: train 5.9 min, quality eval 15s
+[12-07 17:09:17] task 1 classes (5, 6, 7, 8, 9): 2026 training examples
+[12-07 17:10:46]   [hnet t1] step 1000/4000 loss 0.0627 reg 1.673e+00 (88s)
+[12-07 17:12:00]   [hnet t1] step 2000/4000 loss 0.0563 reg 6.364e-01 (162s)
+[12-07 17:13:01]   [hnet t1] step 3000/4000 loss 0.0586 reg 4.924e-01 (224s)
+[12-07 17:14:04]   [hnet t1] step 4000/4000 loss 0.0611 reg 3.381e-01 (286s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:14:16]   quality after task 1, task 0: eval_acc 0.854, fid_val 39.379, fid_test 34.163
+[12-07 17:14:28]   quality after task 1, task 1: eval_acc 0.706, fid_val 81.294, fid_test 84.473
+[12-07 17:14:28] task 1 done: train 4.8 min, quality eval 24s
+[12-07 17:14:28] finished
+[12-07 17:14:31] b_embed_only_lora_lr3e-3 mnist1d seed 1 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+[12-07 17:14:32] task 0: copied from b_reg_lora_lr3e-3 (identical training)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:14:45]   quality after task 0, task 0: eval_acc 0.843, fid_val 38.854, fid_test 33.801
+[12-07 17:14:45] task 0 done: train 5.9 min, quality eval 13s
+[12-07 17:14:45] task 1 classes (5, 6, 7, 8, 9): 2026 training examples
+[12-07 17:15:42]   [hnet t1] step 1000/4000 loss 0.0761 (56s)
+[12-07 17:16:37]   [hnet t1] step 2000/4000 loss 0.0666 (111s)
+[12-07 17:17:33]   [hnet t1] step 3000/4000 loss 0.0703 (167s)
+[12-07 17:18:34]   [hnet t1] step 4000/4000 loss 0.0736 (228s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:18:46]   quality after task 1, task 0: eval_acc 0.852, fid_val 39.525, fid_test 34.278
+[12-07 17:18:58]   quality after task 1, task 1: eval_acc 0.052, fid_val 220.219, fid_test 231.342
+[12-07 17:18:58] task 1 done: train 3.8 min, quality eval 24s
+[12-07 17:18:58] finished
+[12-07 17:19:01] a_diff_r2 mnist1d seed 1 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 2.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 17:19:02] task 0 classes (0, 1, 2, 3, 4): 2054 training examples
+[12-07 17:20:20]   [a_diff t0] step 1000/4000 loss 0.0727 (77s)
+[12-07 17:21:37]   [a_diff t0] step 2000/4000 loss 0.0608 (154s)
+[12-07 17:22:55]   [a_diff t0] step 3000/4000 loss 0.0555 (233s)
+[12-07 17:24:13]   [a_diff t0] step 4000/4000 loss 0.0515 (311s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:24:28]   quality after task 0, task 0: eval_acc 0.819, fid_val 44.392, fid_test 38.612
+[12-07 17:24:28] task 0 done: train 5.2 min, quality eval 15s
+[12-07 17:24:28] task 1 classes (5, 6, 7, 8, 9): 2026 training examples
+[12-07 17:24:38]   [a_diff t1] replay set 2026 samples of classes 0-4 in 10s
+[12-07 17:27:33]   [a_diff t1] step 1000/4000 loss 0.0529 (175s)
+[12-07 17:30:27]   [a_diff t1] step 2000/4000 loss 0.0527 (349s)
+[12-07 17:33:22]   [a_diff t1] step 3000/4000 loss 0.0545 (523s)
+[12-07 17:36:16]   [a_diff t1] step 4000/4000 loss 0.0513 (698s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:36:29]   quality after task 1, task 0: eval_acc 0.688, fid_val 161.498, fid_test 151.948
+[12-07 17:36:42]   quality after task 1, task 1: eval_acc 0.825, fid_val 66.821, fid_test 69.626
+[12-07 17:36:43] task 1 done: train 11.6 min, quality eval 26s
+[12-07 17:36:43] finished
+[12-07 17:36:46] a_per_task mnist1d seed 1 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 17:36:46] task 0 classes (0, 1, 2, 3, 4): 2054 training examples
+[12-07 17:38:04]   step 1000/4000 loss 0.0681 (77s)
+[12-07 17:39:21]   step 2000/4000 loss 0.0649 (153s)
+[12-07 17:40:38]   step 3000/4000 loss 0.0520 (230s)
+[12-07 17:41:54]   step 4000/4000 loss 0.0572 (307s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:42:08]   quality after task 0, task 0: eval_acc 0.844, fid_val 31.640, fid_test 27.312
+[12-07 17:42:09] task 0 done: train 5.1 min, quality eval 14s
+[12-07 17:42:09] task 1 classes (5, 6, 7, 8, 9): 2026 training examples
+[12-07 17:43:28]   step 1000/4000 loss 0.0652 (79s)
+[12-07 17:44:45]   step 2000/4000 loss 0.0568 (156s)
+[12-07 17:46:01]   step 3000/4000 loss 0.0584 (232s)
+[12-07 17:47:21]   step 4000/4000 loss 0.0605 (312s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:47:34]   quality after task 1, task 0: eval_acc 0.861, fid_val 32.375, fid_test 27.708
+[12-07 17:47:47]   quality after task 1, task 1: eval_acc 0.780, fid_val 56.606, fid_test 60.368
+[12-07 17:47:48] task 1 done: train 5.2 min, quality eval 26s
+[12-07 17:47:48] finished
+[12-07 17:47:51] a_vae mnist1d seed 1 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 17:47:51] task 0 classes (0, 1, 2, 3, 4): 2054 training examples
+[12-07 17:49:02]   [a_vae t0] 4000 steps, loss 11.31 (71s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:49:03]   quality after task 0, task 0: eval_acc 0.496, fid_val 247.354, fid_test 236.639
+[12-07 17:49:03] task 0 done: train 1.2 min, quality eval 0s
+[12-07 17:49:03] task 1 classes (5, 6, 7, 8, 9): 2026 training examples
+[12-07 17:50:16]   [a_vae t1] 4000 steps, loss 8.45 (73s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:50:17]   quality after task 1, task 0: eval_acc 0.273, fid_val 392.388, fid_test 378.858
+[12-07 17:50:17]   quality after task 1, task 1: eval_acc 0.488, fid_val 252.635, fid_test 256.549
+[12-07 17:50:17] task 1 done: train 1.2 min, quality eval 1s
+[12-07 17:50:17] finished
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_reg_lora_lr3e-3 seed 1 match after task 0: pair acc {'0': 0.8745}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_reg_lora_lr3e-3 seed 1 match after task 1: pair acc {'0': 0.84, '1': 0.874}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_reg_lora_lr3e-3 seed 1 chosen on validation: {'sampling': 'w0_N16_mean', 'sdedit': 't0600_match', 'diffusion_classifier': 'nt32'}; B2 = sampling
+b_reg_lora_lr3e-3 seed 1 test: {"sampling": {"CL3": 0.7242, "task_inference": 0.8125, "CL2": 0.7867, "CL1_oracle_task": 0.8892}, "sdedit": {"CL3": 0.6275, "task_inference": 0.7383, "CL2": 0.715, "CL1_oracle_task": 0.8233}, "diffusion_classifier": {"CL3": 0.8683, "task_inference": 0.9025, "CL2": 0.9175, "CL1_oracle_task": 0.9492}, "b2": {"CL3": 0.7242, "task_inference": 0.8125, "CL2": 0.7867, "CL1_oracle_task": 0.8892}}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_embed_only_lora_lr3e-3 seed 1 match after task 0: pair acc {'0': 0.8745}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_embed_only_lora_lr3e-3 seed 1 match after task 1: pair acc {'0': 0.813, '1': 0.682}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_embed_only_lora_lr3e-3 seed 1 chosen on validation: {'sampling': 'w2_N1_max', 'sdedit': 't0600_match', 'diffusion_classifier': 'nt32'}; B2 = sampling
+b_embed_only_lora_lr3e-3 seed 1 test: {"sampling": {"CL3": 0.5633, "task_inference": 0.6483, "CL2": 0.7325, "CL1_oracle_task": 0.7517}, "sdedit": {"CL3": 0.4892, "task_inference": 0.6225, "CL2": 0.7, "CL1_oracle_task": 0.7}, "diffusion_classifier": {"CL3": 0.4492, "task_inference": 0.6283, "CL2": 0.6225, "CL1_oracle_task": 0.6408}, "b2": {"CL3": 0.5633, "task_inference": 0.6483, "CL2": 0.7325, "CL1_oracle_task": 0.7517}}
+  replay set a_diff_r2 task 1: 2026 samples in 11s
+a_diff_r2 seed 1 CL3: ACC 0.7642 BWT -0.2329 (15s)
+  replay set a_vae task 1: 2026 samples in 0s
+a_vae seed 1 CL3: ACC 0.5037 BWT -0.7945 (15s)
+  replay set a_per_task task 1: 2026 samples in 12s
+a_per_task seed 1 CL3: ACC 0.7770 BWT -0.2089 (15s)
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+  replay set b_reg_lora_lr3e-3 task 1: 2026 samples in 14s
+b_reg_lora_lr3e-3 seed 1 CL3: ACC 0.7768 BWT -0.2192 (15s)
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 1: 2026 samples in 13s
+b_embed_only_lora_lr3e-3 seed 1 CL3: ACC 0.7768 BWT -0.2192 (14s)
+[12-07 18:08:34] b_reg_lora_lr3e-3 mnist1d seed 2 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+[12-07 18:08:36]   eval-classifier epoch 0: val acc 0.3075
+[12-07 18:08:36]   eval-classifier epoch 1: val acc 0.4640
+[12-07 18:08:37]   eval-classifier epoch 2: val acc 0.5291
+[12-07 18:08:37]   eval-classifier epoch 3: val acc 0.5596
+[12-07 18:08:38]   eval-classifier epoch 4: val acc 0.6066
+[12-07 18:08:39]   eval-classifier epoch 5: val acc 0.6620
+[12-07 18:08:39]   eval-classifier epoch 6: val acc 0.6967
+[12-07 18:08:40]   eval-classifier epoch 7: val acc 0.7396
+[12-07 18:08:40]   eval-classifier epoch 8: val acc 0.7576
+[12-07 18:08:41]   eval-classifier epoch 9: val acc 0.7535
+[12-07 18:08:42]   eval-classifier epoch 10: val acc 0.7729
+[12-07 18:08:42]   eval-classifier epoch 11: val acc 0.7839
+[12-07 18:08:43]   eval-classifier epoch 12: val acc 0.8061
+[12-07 18:08:44]   eval-classifier epoch 13: val acc 0.8269
+[12-07 18:08:44]   eval-classifier epoch 14: val acc 0.8449
+[12-07 18:08:45]   eval-classifier epoch 15: val acc 0.8269
+[12-07 18:08:45]   eval-classifier epoch 16: val acc 0.8587
+[12-07 18:08:46]   eval-classifier epoch 17: val acc 0.8657
+[12-07 18:08:47]   eval-classifier epoch 18: val acc 0.8892
+[12-07 18:08:47]   eval-classifier epoch 19: val acc 0.8906
+[12-07 18:08:48]   eval-classifier epoch 20: val acc 0.9044
+[12-07 18:08:48]   eval-classifier epoch 21: val acc 0.9141
+[12-07 18:08:49]   eval-classifier epoch 22: val acc 0.9100
+[12-07 18:08:50]   eval-classifier epoch 23: val acc 0.9072
+[12-07 18:08:50]   eval-classifier epoch 24: val acc 0.9169
+[12-07 18:08:51]   eval-classifier epoch 25: val acc 0.9252
+[12-07 18:08:52]   eval-classifier epoch 26: val acc 0.9169
+[12-07 18:08:52]   eval-classifier epoch 27: val acc 0.9266
+[12-07 18:08:53]   eval-classifier epoch 28: val acc 0.9280
+[12-07 18:08:53]   eval-classifier epoch 29: val acc 0.9377
+[12-07 18:08:54]   eval-classifier epoch 30: val acc 0.9280
+[12-07 18:08:55]   eval-classifier epoch 31: val acc 0.9349
+[12-07 18:08:55]   eval-classifier epoch 32: val acc 0.9335
+[12-07 18:08:56]   eval-classifier epoch 33: val acc 0.9391
+[12-07 18:08:57]   eval-classifier epoch 34: val acc 0.9404
+[12-07 18:08:57]   eval-classifier epoch 35: val acc 0.9252
+[12-07 18:08:58]   eval-classifier epoch 36: val acc 0.9391
+[12-07 18:08:59]   eval-classifier epoch 37: val acc 0.9391
+[12-07 18:08:59]   eval-classifier epoch 38: val acc 0.9418
+[12-07 18:09:00]   eval-classifier epoch 39: val acc 0.9432
+[12-07 18:09:00] evaluation classifier mnist1d seed 2: {'val_acc': 0.943213296398892, 'test_acc_all_classes': 0.9425, 'train_s': 26.0, 'n_params': 89674}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+[12-07 18:09:00] task 0 classes (0, 1, 2, 3, 4): 2032 training examples
+[12-07 18:10:32]   [hnet t0] step 1000/4000 loss 0.0598 (91s)
+[12-07 18:12:07]   [hnet t0] step 2000/4000 loss 0.0562 (186s)
+[12-07 18:13:36]   [hnet t0] step 3000/4000 loss 0.0582 (276s)
+[12-07 18:15:05]   [hnet t0] step 4000/4000 loss 0.0629 (364s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:15:20]   quality after task 0, task 0: eval_acc 0.851, fid_val 42.757, fid_test 41.534
+[12-07 18:15:21] task 0 done: train 6.1 min, quality eval 15s
+[12-07 18:15:21] task 1 classes (5, 6, 7, 8, 9): 2046 training examples
+[12-07 18:16:45]   [hnet t1] step 1000/4000 loss 0.0686 reg 1.701e+00 (85s)
+[12-07 18:18:08]   [hnet t1] step 2000/4000 loss 0.0686 reg 3.872e-01 (168s)
+[12-07 18:19:30]   [hnet t1] step 3000/4000 loss 0.0570 reg 3.439e-01 (249s)
+[12-07 18:20:53]   [hnet t1] step 4000/4000 loss 0.0589 reg 2.701e-01 (333s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:21:07]   quality after task 1, task 0: eval_acc 0.844, fid_val 44.531, fid_test 44.310
+[12-07 18:21:23]   quality after task 1, task 1: eval_acc 0.689, fid_val 43.081, fid_test 53.180
+[12-07 18:21:23] task 1 done: train 5.5 min, quality eval 29s
+[12-07 18:21:23] finished
+[12-07 18:21:27] b_embed_only_lora_lr3e-3 mnist1d seed 2 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+[12-07 18:21:28] task 0: copied from b_reg_lora_lr3e-3 (identical training)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:21:43]   quality after task 0, task 0: eval_acc 0.851, fid_val 42.757, fid_test 41.534
+[12-07 18:21:44] task 0 done: train 6.1 min, quality eval 15s
+[12-07 18:21:44] task 1 classes (5, 6, 7, 8, 9): 2046 training examples
+[12-07 18:22:57]   [hnet t1] step 1000/4000 loss 0.0858 (73s)
+[12-07 18:24:09]   [hnet t1] step 2000/4000 loss 0.0874 (145s)
+[12-07 18:25:22]   [hnet t1] step 3000/4000 loss 0.0698 (218s)
+[12-07 18:26:35]   [hnet t1] step 4000/4000 loss 0.0723 (290s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:26:48]   quality after task 1, task 0: eval_acc 0.844, fid_val 44.558, fid_test 44.336
+[12-07 18:27:01]   quality after task 1, task 1: eval_acc 0.022, fid_val 316.400, fid_test 364.298
+[12-07 18:27:02] task 1 done: train 4.8 min, quality eval 27s
+[12-07 18:27:02] finished
+[12-07 18:27:05] a_diff_r2 mnist1d seed 2 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 2.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 18:27:06] task 0 classes (0, 1, 2, 3, 4): 2032 training examples
+[12-07 18:28:23]   [a_diff t0] step 1000/4000 loss 0.0672 (77s)
+[12-07 18:29:40]   [a_diff t0] step 2000/4000 loss 0.0575 (154s)
+[12-07 18:30:56]   [a_diff t0] step 3000/4000 loss 0.0585 (230s)
+[12-07 18:32:18]   [a_diff t0] step 4000/4000 loss 0.0654 (312s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:32:32]   quality after task 0, task 0: eval_acc 0.871, fid_val 51.074, fid_test 49.891
+[12-07 18:32:33] task 0 done: train 5.2 min, quality eval 14s
+[12-07 18:32:33] task 1 classes (5, 6, 7, 8, 9): 2046 training examples
+[12-07 18:32:43]   [a_diff t1] replay set 2046 samples of classes 0-4 in 10s
+[12-07 18:35:24]   [a_diff t1] step 1000/4000 loss 0.0487 (161s)
+[12-07 18:38:02]   [a_diff t1] step 2000/4000 loss 0.0510 (319s)
+[12-07 18:40:29]   [a_diff t1] step 3000/4000 loss 0.0540 (466s)
+[12-07 18:42:53]   [a_diff t1] step 4000/4000 loss 0.0516 (610s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:43:07]   quality after task 1, task 0: eval_acc 0.749, fid_val 146.932, fid_test 148.068
+[12-07 18:43:21]   quality after task 1, task 1: eval_acc 0.761, fid_val 54.732, fid_test 72.071
+[12-07 18:43:22] task 1 done: train 10.2 min, quality eval 29s
+[12-07 18:43:22] finished
+[12-07 18:43:25] a_per_task mnist1d seed 2 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 18:43:25] task 0 classes (0, 1, 2, 3, 4): 2032 training examples
+[12-07 18:44:39]   step 1000/4000 loss 0.0599 (73s)
+[12-07 18:45:46]   step 2000/4000 loss 0.0560 (140s)
+[12-07 18:47:04]   step 3000/4000 loss 0.0584 (218s)
+[12-07 18:48:19]   step 4000/4000 loss 0.0628 (293s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:48:33]   quality after task 0, task 0: eval_acc 0.860, fid_val 42.876, fid_test 41.860
+[12-07 18:48:33] task 0 done: train 4.9 min, quality eval 14s
+[12-07 18:48:33] task 1 classes (5, 6, 7, 8, 9): 2046 training examples
+[12-07 18:49:41]   step 1000/4000 loss 0.0710 (67s)
+[12-07 18:50:58]   step 2000/4000 loss 0.0694 (145s)
+[12-07 18:52:18]   step 3000/4000 loss 0.0569 (224s)
+[12-07 18:53:26]   step 4000/4000 loss 0.0590 (292s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:53:37]   quality after task 1, task 0: eval_acc 0.855, fid_val 44.776, fid_test 45.038
+[12-07 18:53:48]   quality after task 1, task 1: eval_acc 0.780, fid_val 28.874, fid_test 28.623
+[12-07 18:53:49] task 1 done: train 4.9 min, quality eval 23s
+[12-07 18:53:49] finished
+[12-07 18:53:52] a_vae mnist1d seed 2 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 18:53:53] task 0 classes (0, 1, 2, 3, 4): 2032 training examples
+[12-07 18:54:55]   [a_vae t0] 4000 steps, loss 11.55 (61s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:54:55]   quality after task 0, task 0: eval_acc 0.491, fid_val 267.400, fid_test 271.100
+[12-07 18:54:55] task 0 done: train 1.0 min, quality eval 0s
+[12-07 18:54:55] task 1 classes (5, 6, 7, 8, 9): 2046 training examples
+[12-07 18:56:21]   [a_vae t1] 4000 steps, loss 8.41 (86s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:56:21]   quality after task 1, task 0: eval_acc 0.326, fid_val 403.270, fid_test 407.000
+[12-07 18:56:22]   quality after task 1, task 1: eval_acc 0.414, fid_val 334.949, fid_test 381.756
+[12-07 18:56:22] task 1 done: train 1.4 min, quality eval 1s
+[12-07 18:56:22] finished
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_reg_lora_lr3e-3 seed 2 match after task 0: pair acc {'0': 0.8775}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_reg_lora_lr3e-3 seed 2 match after task 1: pair acc {'0': 0.848, '1': 0.8655}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_reg_lora_lr3e-3 seed 2 chosen on validation: {'sampling': 'w0_N16_mean', 'sdedit': 't0200_match', 'diffusion_classifier': 'nt32'}; B2 = sampling
+b_reg_lora_lr3e-3 seed 2 test: {"sampling": {"CL3": 0.7475, "task_inference": 0.8325, "CL2": 0.8425, "CL1_oracle_task": 0.8942}, "sdedit": {"CL3": 0.62, "task_inference": 0.765, "CL2": 0.7117, "CL1_oracle_task": 0.7942}, "diffusion_classifier": {"CL3": 0.8308, "task_inference": 0.8758, "CL2": 0.8883, "CL1_oracle_task": 0.9267}, "b2": {"CL3": 0.7475, "task_inference": 0.8325, "CL2": 0.8425, "CL1_oracle_task": 0.8942}}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_embed_only_lora_lr3e-3 seed 2 match after task 0: pair acc {'0': 0.8775}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_embed_only_lora_lr3e-3 seed 2 match after task 1: pair acc {'0': 0.8435, '1': 0.7535}
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+b_embed_only_lora_lr3e-3 seed 2 chosen on validation: {'sampling': 'w2_N16_max', 'sdedit': 't0600_match', 'diffusion_classifier': 'nt32'}; B2 = sampling
+b_embed_only_lora_lr3e-3 seed 2 test: {"sampling": {"CL3": 0.5917, "task_inference": 0.6567, "CL2": 0.8617, "CL1_oracle_task": 0.875}, "sdedit": {"CL3": 0.475, "task_inference": 0.5858, "CL2": 0.7925, "CL1_oracle_task": 0.7858}, "diffusion_classifier": {"CL3": 0.4092, "task_inference": 0.5608, "CL2": 0.62, "CL1_oracle_task": 0.6108}, "b2": {"CL3": 0.5917, "task_inference": 0.6567, "CL2": 0.8617, "CL1_oracle_task": 0.875}}
+  replay set a_diff_r2 task 1: 2046 samples in 12s
+a_diff_r2 seed 2 CL3: ACC 0.7378 BWT -0.1086 (15s)
+  replay set a_vae task 1: 2046 samples in 0s
+a_vae seed 2 CL3: ACC 0.4911 BWT -0.6020 (14s)
+  replay set a_per_task task 1: 2046 samples in 12s
+a_per_task seed 2 CL3: ACC 0.7010 BWT -0.1957 (14s)
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+  replay set b_reg_lora_lr3e-3 task 1: 2046 samples in 13s
+b_reg_lora_lr3e-3 seed 2 CL3: ACC 0.6950 BWT -0.1908 (14s)
+Constructed hypernetwork with 118176 parameters (118112 network weights + 64 task embedding weights).
+The hypernetwork has a total of 15744 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 1: 2046 samples in 13s
+b_embed_only_lora_lr3e-3 seed 2 CL3: ACC 0.6950 BWT -0.1908 (15s)
+STAGE4_DONE

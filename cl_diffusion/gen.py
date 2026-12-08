@@ -214,11 +214,13 @@ class AVAE(Generator):
 
 
 class _CVAEAny(CVAE):
-    """cvae.CVAE for any input shape (2-D images or 1-D signals in unit space). For MNIST-1D the
-    Bernoulli likelihood on unit-space values in [0, 1] is kept (values are clipped to [0, 1])."""
+    """cvae.CVAE for any input shape. 2-D images: Bernoulli likelihood (cvae.CVAE). 1-D signals:
+    Gaussian likelihood with unit variance on the standardised signal (a Bernoulli decoder on the
+    rescaled signal collapsed to the class mean in the first Stage 4 run)."""
 
     def __init__(self, n_classes, d, shape, z_dim=32, hidden=400):
         nn.Module.__init__(self)
+        self.gaussian = len(shape) == 2
         self.n_classes, self.z_dim, self.shape = n_classes, z_dim, tuple(shape)
         self.enc = nn.Sequential(nn.Linear(d + n_classes, hidden), nn.ReLU(), nn.Linear(hidden, hidden), nn.ReLU())
         self.mu = nn.Linear(hidden, z_dim); self.logvar = nn.Linear(hidden, z_dim)
@@ -226,13 +228,27 @@ class _CVAEAny(CVAE):
                                  nn.Linear(hidden, d))
 
     def forward(self, x, y):
-        return super().forward(x.clamp(0, 1), y)
+        if not self.gaussian:
+            return super().forward(x.clamp(0, 1), y)
+        # MNIST-1D: Gaussian likelihood (unit variance) on the standardised signal z = (2u - 1) * 4
+        z_in = (2 * x - 1) * MNIST1D_SCALE
+        oh = F.one_hot(y, self.n_classes).float()
+        h = self.enc(torch.cat([z_in.flatten(1), oh], 1))
+        mu, lv = self.mu(h), self.logvar(h)
+        zl = mu + torch.randn_like(mu) * (0.5 * lv).exp()
+        out = self.dec(torch.cat([zl, oh], 1))
+        rec = 0.5 * ((out - z_in.flatten(1)) ** 2).sum() / len(x)
+        kl = -0.5 * torch.sum(1 + lv - mu ** 2 - lv.exp()) / len(x)
+        return rec + kl
 
     @torch.no_grad()
     def sample(self, y):
         z = torch.randn(len(y), self.z_dim, device=y.device)
         oh = F.one_hot(y, self.n_classes).float()
-        return torch.sigmoid(self.dec(torch.cat([z, oh], 1))).view((-1,) + self.shape)
+        out = self.dec(torch.cat([z, oh], 1))
+        if self.gaussian:
+            return ((out / MNIST1D_SCALE + 1) / 2).view((-1,) + self.shape)
+        return torch.sigmoid(out).view((-1,) + self.shape)
 
 
 class APerTask(Generator):

@@ -1,0 +1,31 @@
+{
+ "method": "a_vae",
+ "tag": "",
+ "seed": 1,
+ "dataset": "mnist1d",
+ "cfg": {
+  "steps": 4000,
+  "lr": 0.0003,
+  "bs": 128,
+  "ratio": 1.0,
+  "beta": 0.01,
+  "te_dim": 32,
+  "vae_steps": 4000
+ },
+ "tasks": {
+  "0": {
+   "replay_n": 0,
+   "replay_gen_s": 0.0,
+   "train_s": 70.840744972229,
+   "final_loss": 11.30814962387085,
+   "quality_eval_s": 0.3752121925354004
+  },
+  "1": {
+   "replay_n": 2026,
+   "replay_gen_s": 0.016542911529541016,
+   "train_s": 73.46040391921997,
+   "final_loss": 8.453556060791016,
+   "quality_eval_s": 0.7627019882202148
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "method": "a_per_task",
+ "tag": "",
+ "seed": 1,
+ "dataset": "mnist1d",
+ "cfg": {
+  "steps": 4000,
+  "lr": 0.0003,
+  "bs": 128,
+  "ratio": 1.0,
+  "beta": 0.01,
+  "te_dim": 32,
+  "vae_steps": 4000
+ },
+ "tasks": {
+  "0": {
+   "train_s": 306.975026845932,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.057156185060739516,
+   "quality_eval_s": 14.124797821044922
+  },
+  "1": {
+   "train_s": 311.8872992992401,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.06053963489830494,
+   "quality_eval_s": 25.963773012161255
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "dataset": "mnist1d",
+ "method": "hnet_hypercl_cnn",
+ "cl": "CL3",
+ "seed": 2,
+ "split": "test",
+ "key": "hnet_hypercl_cnn_CL3_seed2",
+ "R": [
+  [
+   0.96875,
+   0.0
+  ],
+  [
+   0.8651315789473685,
+   0.5945945945945946
+  ]
+ ],
+ "train_s": 10.45254921913147,
+ "memory_floats": 35174,
+ "ACC": 0.7298630867709816,
+ "BWT": -0.10361842105263153,
+ "FM": 0.10361842105263153,
+ "ACC_new": 0.7816722972972974,
+ "acc_all_entropy": 0.7316666666666667,
+ "task_inference": 0.7416666666666667,
+ "acc_all_stable_ent": 0.7758333333333334,
+ "task_inference_stable_ent": 0.785,
+ "nan_entropies": 439
+}

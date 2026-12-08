@@ -229,10 +229,10 @@ def criteria(dataset, qual, cls):
     T = int(qual.task.max()) + 1 if len(qual) else 0
     md = [f"### Paired differences and pre-registered verdicts ({dataset})", "",
           "Paired over the same seeds; 95 % t-interval. With n = 3 an interval excludes zero only for |mean| > 2.48 sd of the per-seed differences.", "",
-          "| comparison | metric | mean diff (points) | 95 % CI | n | per-seed | verdict |", "|---|---|---|---|---|---|---|"]
+          "| comparison | metric | mean diff (points unless FID) | 95 % CI | n | per-seed | verdict |", "|---|---|---|---|---|---|---|"]
     rows = []
 
-    def add(name, metric, a, b, crit=None):
+    def add(name, metric, a, b, crit=None, scale=100):
         m, h, n, d = paired(a, b)
         v = ""
         if crit == "ci>0":
@@ -241,7 +241,8 @@ def criteria(dataset, qual, cls):
             v = "MET" if n >= 2 and m >= 0.02 and m - h > 0 else "NOT MET"
         elif crit == "within3":
             v = "MET" if abs(m) <= 0.03 else "NOT MET"
-        md.append(f"| {name} | {metric} | {100 * m:+.1f} | ± {100 * h:.1f} | {n} | {', '.join(f'{100 * x:+.1f}' for x in d)} | {v or 'exploratory'} |")
+        unit = "points" if scale == 100 else "FID"
+        md.append(f"| {name} | {metric} | {scale * m:+.1f} | ± {scale * h:.1f} | {n} | {', '.join(f'{scale * x:+.1f}' for x in d)} | {v or 'exploratory'} |")
         rows.append({"dataset": dataset, "comparison": name, "metric": metric, "mean": m, "ci": h, "n": n, "verdict": v or "exploratory"})
 
     def q1(m):
@@ -254,17 +255,18 @@ def criteria(dataset, qual, cls):
     pre = dataset == "split_mnist"           # the criteria are pre-registered on Split MNIST
     if len(qual):
         add("B1: B-reg − A-diff", "task-1 sample eval-acc after final task", q1("b_reg").eval_acc, q1("a_diff").eval_acc, "ci>0" if pre else None)
-        add("B1 (secondary): A-diff − B-reg", "task-1 FID after final task (/100; positive = B-reg better)", q1("a_diff").fid_test / 100, q1("b_reg").fid_test / 100)
+        add("B1 (secondary): A-diff − B-reg", "task-1 FID (test) after final task, FID units (positive = B-reg better)",
+            q1("a_diff").fid_test, q1("b_reg").fid_test, scale=1)
         add("B-reg − B-embed-only", "task-1 sample eval-acc after final task", q1("b_reg").eval_acc, q1("b_embed_only").eval_acc)
         add("B-reg − A-per-task", "task-1 sample eval-acc after final task", q1("b_reg").eval_acc, q1("a_per_task").eval_acc)
     if len(cls):
         hn = "hnet_hypercl" if dataset == "split_mnist" else "hnet_ours"
-        add(f"B2: B2(B-reg) − HNET+ENT ({BASE_LABEL[hn]})", "CL3 accuracy", acc("b2_b_reg", "CL3"), acc(hn, "CL3"), "ci>2" if pre else None)
+        add(f"B2: B2(B-reg) − {BASE_LABEL[hn]}", "CL3 accuracy", acc("b2_b_reg", "CL3"), acc(hn, "CL3"), "ci>2" if pre else None)
         alt = "hnet_hypercl_stable_ent" if dataset == "split_mnist" else "hnet_hypercl_cnn"
         add(f"B2(B-reg) − {BASE_LABEL[alt]}", "CL3 accuracy", acc("b2_b_reg", "CL3"), acc(alt, "CL3"))
-        add(f"B2(B-reg) − HNET+ENT ({BASE_LABEL[hn]})", "CL3 task-inference accuracy", acc("b2_b_reg", "CL3", "task_inference"),
+        add(f"B2(B-reg) − {BASE_LABEL[hn]}", "CL3 task-inference accuracy", acc("b2_b_reg", "CL3", "task_inference"),
             acc(hn, "CL3", "task_inference"))
-        add("diffusion classifier(B-reg) − HNET+ENT", "CL3 accuracy", acc("diffusion_classifier_b_reg", "CL3"), acc(hn, "CL3"))
+        add(f"diffusion classifier(B-reg) − {BASE_LABEL[hn]}", "CL3 accuracy", acc("diffusion_classifier_b_reg", "CL3"), acc(hn, "CL3"))
         for cl in sorted(cls.scenario.unique()):
             add(f"B3: B-reg replay − A-diff replay ({cl})", f"{cl} final average accuracy", acc("replay_b_reg", cl), acc("replay_a_diff", cl),
                 "ci>0" if pre else None)

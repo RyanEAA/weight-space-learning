@@ -1,0 +1,11 @@
+[12-07 16:41:58] a_vae mnist1d seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 16:41:59] task 0 classes (0, 1, 2, 3, 4): 2029 training examples
+[12-07 16:43:09]   [a_vae t0] 4000 steps, loss 27.61 (70s)
+[12-07 16:43:10]   quality after task 0, task 0: eval_acc 0.200, fid_val 724.633, fid_test 718.309
+[12-07 16:43:10] task 0 done: train 1.2 min, quality eval 1s
+[12-07 16:43:10] task 1 classes (5, 6, 7, 8, 9): 2050 training examples
+[12-07 16:44:22]   [a_vae t1] 4000 steps, loss 27.63 (72s)
+[12-07 16:44:22]   quality after task 1, task 0: eval_acc 0.200, fid_val 725.237, fid_test 718.913
+[12-07 16:44:23]   quality after task 1, task 1: eval_acc 0.000, fid_val 785.197, fid_test 766.596
+[12-07 16:44:23] task 1 done: train 1.2 min, quality eval 1s
+[12-07 16:44:23] finished

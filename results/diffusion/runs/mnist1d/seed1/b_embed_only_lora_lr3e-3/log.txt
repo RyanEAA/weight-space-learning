@@ -1,0 +1,13 @@
+[12-07 17:14:31] b_embed_only_lora_lr3e-3 mnist1d seed 1 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+[12-07 17:14:32] task 0: copied from b_reg_lora_lr3e-3 (identical training)
+[12-07 17:14:45]   quality after task 0, task 0: eval_acc 0.843, fid_val 38.854, fid_test 33.801
+[12-07 17:14:45] task 0 done: train 5.9 min, quality eval 13s
+[12-07 17:14:45] task 1 classes (5, 6, 7, 8, 9): 2026 training examples
+[12-07 17:15:42]   [hnet t1] step 1000/4000 loss 0.0761 (56s)
+[12-07 17:16:37]   [hnet t1] step 2000/4000 loss 0.0666 (111s)
+[12-07 17:17:33]   [hnet t1] step 3000/4000 loss 0.0703 (167s)
+[12-07 17:18:34]   [hnet t1] step 4000/4000 loss 0.0736 (228s)
+[12-07 17:18:46]   quality after task 1, task 0: eval_acc 0.852, fid_val 39.525, fid_test 34.278
+[12-07 17:18:58]   quality after task 1, task 1: eval_acc 0.052, fid_val 220.219, fid_test 231.342
+[12-07 17:18:58] task 1 done: train 3.8 min, quality eval 24s
+[12-07 17:18:58] finished

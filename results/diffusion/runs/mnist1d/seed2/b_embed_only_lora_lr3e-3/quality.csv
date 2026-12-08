@@ -1,0 +1,4 @@
+dataset,seed,method,after_task,task,eval_acc,fid_val,fid_test
+mnist1d,2,b_embed_only_lora_lr3e-3,0,0,0.8508,42.757152746517704,41.53403948898131
+mnist1d,2,b_embed_only_lora_lr3e-3,1,0,0.8444,44.55781021118594,44.336020173180486
+mnist1d,2,b_embed_only_lora_lr3e-3,1,1,0.0216,316.399621627731,364.2981723717279

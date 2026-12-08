@@ -1,0 +1,4 @@
+dataset,seed,method,after_task,task,eval_acc,fid_val,fid_test
+mnist1d,0,a_per_task,0,0,0.8348,51.214354851688995,50.07758311661553
+mnist1d,0,a_per_task,1,0,0.8304,51.31816616588765,50.187256947972855
+mnist1d,0,a_per_task,1,1,0.7316,81.76293552289917,71.02616137956363
