@@ -1,0 +1,10 @@
+method,seed,acc_all
+"Claude Code agent (Opus 5.5, K=25; results/main_llm)",0,0.4483333333333333
+"Claude Code agent (Opus 5.5, K=25; results/main_llm)",1,0.415
+"Claude Code agent (Opus 5.5, K=25; results/main_llm)",2,0.5008333333333334
+naive W_B,0,0.4683333333333333
+naive W_B,1,0.48333333333333334
+naive W_B,2,0.465
+CMA-ES K=25,0,0.3875
+CMA-ES K=25,1,0.4166666666666667
+CMA-ES K=25,2,0.41833333333333333

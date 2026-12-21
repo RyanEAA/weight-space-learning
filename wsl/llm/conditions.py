@@ -103,8 +103,9 @@ def run_episode(condition: str, scenario: Scenario, t: int, working: Params,
              layers=session.layers)
     result_params = copy_params(working)
 
-    if isinstance(client, ClaudeCliClient):
-        # whole episode inside one headless `claude -p` run; the harness lives in the MCP server
+    if isinstance(client, ClaudeCliClient) or getattr(client, "runs_whole_episodes", False):
+        # whole episode inside one headless `claude -p` run (claude-cli) or one Agent SDK session
+        # (agent-sdk, agent_sdk/client.py); the harness lives in the MCP server
         if condition == "C0":
             system, messages = prompts.oneshot_messages(scenario, t, working, references, probe, mode, unit_names)
             user = messages[0]["content"] + (f"\n\n(attempt {repeat})" if repeat else "")

@@ -4,7 +4,7 @@ Method families
   gradient : naive joint ewc si lwf er agem hnet_ent          (wsl.baselines.gradient / hypernet)
   ws       : naive_ws average interp_probe interp_oracle imprint random_edit weight_align bias_calib
   search   : random_search es_1p1 cma_es                      (budget-matched)
-  llm      : method == "llm" with llm.condition in C0 / C1 / C2 and llm.backend api|claude-cli|mock
+  llm      : method == "llm" with llm.condition in C0 / C1 / C2 and llm.backend api|claude-cli|agent-sdk|mock
 
 For the ws / search / llm families the sequence is:
   task 0        : plain training from the random init                      -> W_A
@@ -59,7 +59,7 @@ DEFAULTS: Dict[str, Any] = {
     "freeze_regime": "full",          # full | last | head  (wsl.freeze: layers that train on task B)
     "repeat": 0,                      # repeated attempt on identical inputs (LLM variance)
     "llm": {"condition": "C2", "backend": "api", "model": "claude-opus-5-5", "effort": "medium",
-            "max_tokens": 32000, "allow_blend": True, "sandbox": False, "sandbox_strict": False, "informed": False, "wb_only": False, "caps": {}, "cli": {}},
+            "max_tokens": 32000, "allow_blend": True, "sandbox": False, "sandbox_strict": False, "informed": False, "wb_only": False, "caps": {}, "cli": {}, "sdk": {}},
     "experiment": "merge",            # merge | loop  (loop = wsl.loop, 'LLM in the loop')
     "loop": {"method": "naive", "checkins": [0, 10, 38], "forward_budget": 10, "probe_per_class": 10,
              "probe_old": False, "n_protect": 0},
@@ -141,6 +141,8 @@ def make_run_id(cfg: Dict[str, Any]) -> str:
     parts = [cfg["method"]]
     if fam == "llm":
         parts[0] = f"llm-{cfg['llm']['condition']}-{cfg['llm']['model']}-{cfg['llm']['effort']}"
+        if cfg["llm"].get("backend") == "agent-sdk":
+            parts[0] += "-sdk"
     if cfg["method"] == "random_edit":
         ref = cfg["reference"]
         parts[0] = f"random_edit-of-{ref.get('method', 'llm')}-{ref.get('llm', {}).get('condition', cfg['llm']['condition'])}"
@@ -207,7 +209,7 @@ def _flat_cfg(cfg: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def make_client(cfg: Dict[str, Any], ledger=None, dry_run: bool = False):
-    """The LLM client for a run, from llm.backend: api | claude-cli | mock."""
+    """The LLM client for a run, from llm.backend: api | claude-cli | agent-sdk | mock."""
     llm = cfg["llm"]
     backend = "mock" if dry_run else llm.get("backend", "api")
     if backend == "mock":
@@ -219,6 +221,9 @@ def make_client(cfg: Dict[str, Any], ledger=None, dry_run: bool = False):
     if backend == "claude-cli":
         from .llm.cli_backend import ClaudeCliClient
         return ClaudeCliClient(model=llm["model"], effort=llm["effort"], ledger=ledger, **llm.get("cli", {}))
+    if backend == "agent-sdk":
+        from agent_sdk.client import AgentSdkClient
+        return AgentSdkClient(model=llm["model"], effort=llm["effort"], ledger=ledger, **llm.get("sdk", {}))
     raise ValueError(f"unknown llm backend {backend}")
 
 
