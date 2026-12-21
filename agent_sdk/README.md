@@ -125,8 +125,9 @@ export ANTHROPIC_API_KEY=...            # real API billing
 
 ## Results
 
-**The 3 Agent SDK episodes have not been run yet.** They are waiting for approval of the API
-spend. The table below is `results.md` as generated now: the comparators are filled in and the SDK
+**The Agent SDK episodes have not been run yet.** The run is staged: `configs/agent_sdk_eval.yaml`
+currently runs seed 0 only, with a $15 cap; seeds 1–2 follow after that episode has been reviewed
+(restore `seeds: {data: [0, 1, 2], model: [10, 11, 12]}` and `max_dollars: 45`). The table below is `results.md` as generated now: the comparators are filled in and the SDK
 row is empty.
 
 | method | old (0–4) | new (5–9) | all digits | seed 0 | seed 1 | seed 2 | $ / episode | min / episode |

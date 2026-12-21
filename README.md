@@ -59,6 +59,14 @@ K = 25, three freezing regimes, plus the in-the-loop controller on the MLP cells
 | Stage 6: Fashion CNN (below 0.92) | **not run: budget / plan limits** (held 2026-12-20) | — | — |
 | Architecture criterion (Amendment 1: MLP helps in ≥ 2 of 3 of Digits / Synthetic / Fashion) | judged on Digits and Synthetic | **not met**: the CNN gained more over the best training-free baseline in both, so 2 of 3 is out of reach without Fashion CNN | same |
 
+In plain terms:
+
+- **LLM editing met the full-network gate on Digits, but only matched the strongest simple
+  baseline (the probe-fitted head).** The paired difference to that head is +0.05 (MLP) and +0.19
+  (CNN), with both CIs including zero.
+- **The architecture criterion was not met: the CNN gained more than the MLP** (MLP − CNN gain
+  −0.136 on Digits, −0.084 on Synthetic).
+
 Opus's clearest gains are on Digits in the full regime (+0.28 to +0.34 over the pre-registered
 comparators, CIs excluding zero; against the strongest training-free baseline, a probe-fitted
 head, +0.05 for the MLP and +0.19 for the CNN, CIs including zero). In the full regime it does not
@@ -90,6 +98,13 @@ CL3 final average accuracy (%) and stored floats, mean ± 95 % CI over seeds 0�
 | HNET+ENT (authors' hypercl) | 63.5 ± 15.7 | 0.47 M |
 | A-diff + diffusion-classifier rule | 60.5 ± 12.9 | 0.76 M |
 | Naive | 19.9 ± 0.1 | 0.48 M |
+
+In plain terms:
+
+- **B-reg + diffusion-classifier (83.2) beats both A-diff + diffusion-classifier (60.5) and
+  HNET+ENT (63.5) at similar memory** (0.88 M vs 0.76 M and 0.47 M stored floats). This holds on
+  the mean; the 95 % CIs are wide (about ±16) and overlap.
+- **A-per-task + diffusion-classifier (97.0) and VAE replay (93.1) are higher.**
 
 A-VAE replay is the best method below 2 M stored floats, and the most stable across seeds.
 A-per-task with the diffusion-classifier rule is higher but stores 5 denoisers. The A-diff and

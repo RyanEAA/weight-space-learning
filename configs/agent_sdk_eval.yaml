@@ -20,5 +20,5 @@ base:
 grids:
   - llm.condition: [C2]
     forward_budget: [25]
-seeds: {data: [0, 1, 2], model: [10, 11, 12]}
-budget: {max_dollars: 45}
+seeds: {data: [0], model: [10]}       # seed 0 first; seeds 1-2 after review ([0, 1, 2] / [10, 11, 12])
+budget: {max_dollars: 15}
