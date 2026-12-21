@@ -7,6 +7,11 @@ This directory holds a version of the project's weight-editing agent built on th
 (`claude -p`, `wsl/llm/cli_backend.py`). The model, prompts, tools and rules are unchanged; only the
 runtime differs. The section is meant to be read on its own.
 
+**Status: built and verified offline (unit tests + an end-to-end mock run); not yet evaluated live
+due to API cost.** The existing live evaluation of this agent is the Claude Code harness run
+(`results/main_llm`, summarised under [Results](#results)). Both backends call the same tool code,
+`EditSession.dispatch` in `wsl/llm/tools.py`. Only the runtime around the model differs.
+
 ## What the agent does
 
 A small classifier was trained on task A (digits 0–4) and then fine-tuned on task B (digits 5–9),
@@ -28,9 +33,12 @@ agent.
 | file | role |
 |---|---|
 | `client.py` | `AgentSdkClient`: one episode = one SDK session. Builds the SDK tools from the harness, sets the isolation options, logs everything, enforces budgets. |
+| `mock_api.py` | A local stand-in for the Anthropic Messages API with a scripted policy, for end-to-end runs with no API call. |
+| `mock_episode.py` | Runs one full episode against `mock_api.py` and writes `examples/`. |
+| `examples/` | The mock episode: transcript, result row, and every request the CLI sent to the mock API. |
 | `compare.py` | The results table below (`results.md`, `results_per_seed.csv`). |
 | `../configs/agent_sdk_eval.yaml` | The evaluation sweep: 3 seeds, C2, K = 25. |
-| `../tests/test_agent_sdk.py` | Offline tests: tool registration, budget enforcement through the SDK tool layer, isolation options, credentials. No API call. |
+| `../tests/test_agent_sdk.py` | Offline tests: tool registration, budget enforcement through the SDK tool layer, isolation options, credentials, message logging. No API call. |
 
 The backend is selected with `llm.backend: agent-sdk` (`wsl/runner.py`). The episode runner in
 `wsl/llm/conditions.py` treats it exactly like the claude-cli backend: same system prompt, same
@@ -116,19 +124,45 @@ call reached the harness and counted.
   new hypothesis test, and no success criterion is attached. With 3 seeds only large, consistent
   differences are detectable.
 
-```bash
-export ANTHROPIC_API_KEY=...            # real API billing
-.venv/bin/python -m pytest -q tests/test_agent_sdk.py
-.venv/bin/python -m wsl.sweep configs/agent_sdk_eval.yaml
-.venv/bin/python -m agent_sdk.compare   # -> agent_sdk/results.md
-```
+## Offline verification: end-to-end mock run
+
+`.venv/bin/python -m agent_sdk.mock_episode` runs one complete episode of the evaluation setting
+(seed 0) with `ANTHROPIC_API_KEY` unset. The runner trains W_A and W_B, builds the `EditSession`,
+and `AgentSdkClient` starts a real SDK session with the bundled Claude Code CLI. Only the model is
+replaced: `ANTHROPIC_BASE_URL` points the CLI at `mock_api.py` on 127.0.0.1. That server answers
+with a fixed script, which is built to hit every limit rather than to edit well:
+
+1. Inspect: `describe_model`, `weight_stats`, `get_weights`, `checkpoint`.
+2. Send one schema-invalid `forward_pass`.
+3. Make one no-op `add_low_rank` edit.
+4. Call `forward_pass` 26 times, one more than K.
+5. Call `weight_stats` until the harness refuses, then `submit`.
+
+What the logs in `examples/` show:
+
+| check | result |
+|---|---|
+| Requests | 64 requests, all `POST /v1/messages` to the mock; no other endpoint was contacted |
+| Tools offered | only the 9 `mcp__wsl__*` tools (no built-ins, no `blend_weights`, no `run_python`) |
+| Schema-invalid call | rejected by the SDK ("Additional properties are not allowed"), never reached the harness, not counted |
+| K budget | forward passes 1–25 answered; the 26th refused ("forward-pass budget exhausted (25 used)") |
+| 60-call cap | harness call 61 refused ("tool-call budget exhausted; call submit"); `submit` (call 62) accepted |
+| Episode end | `ResultMessage` subtype `success`, 64 turns, episode marked submitted, no error |
+| Test accuracy | 0.468 all-digit, identical to naive W_B on seed 0, as expected for a no-op edit |
+| Logging | 62 handler-side tool records, 192 SDK messages, token totals in the result row |
+
+The cost field ($1.80) is the CLI's price for the mock's made-up token counts (characters / 2.5).
+Nothing was billed: no key was set, and every request went to the local server.
+
+The mock run also found one bug, which is now fixed and covered by a unit test. The message logger
+flattened nested content blocks, so the SDK-side counts of tool_use and text blocks would have
+been recorded as 0.
 
 ## Results
 
-**The Agent SDK episodes have not been run yet.** The run is staged: `configs/agent_sdk_eval.yaml`
-currently runs seed 0 only, with a $15 cap; seeds 1–2 follow after that episode has been reviewed
-(restore `seeds: {data: [0, 1, 2], model: [10, 11, 12]}` and `max_dollars: 45`). The table below is `results.md` as generated now: the comparators are filled in and the SDK
-row is empty.
+The Agent SDK agent has not been run live. The live evaluation of this agent is the original
+Claude Code harness run below, on the same seeds, prompts and tools, through the same
+`EditSession.dispatch` code. Comparator table (`results.md`, generated by `compare.py`):
 
 | method | old (0–4) | new (5–9) | all digits | seed 0 | seed 1 | seed 2 | $ / episode | min / episode |
 |---|---|---|---|---|---|---|---|---|
@@ -138,11 +172,24 @@ row is empty.
 | CMA-ES K=25 | 0.752 ± 0.235 | 0.064 ± 0.214 | 0.408 ± 0.043 | 0.388 | 0.417 | 0.418 | — | — |
 | Claude Code agent, 3 pilot repeats on seed 0 (context) | 0.244 ± 0.553 | 0.613 ± 0.740 | 0.425 ± 0.111 | 0.379, 0.427, 0.468 | — | — | 6.84 (nominal) | 22.7 |
 
+## How to run it live
+
+This needs an Anthropic API key, and the cost is billed in real API dollars. The config is set to
+seed 0 only, capped at $15. To run all three seeds, set
+`seeds: {data: [0, 1, 2], model: [10, 11, 12]}` and `max_dollars: 45` in
+`configs/agent_sdk_eval.yaml`.
+
+```bash
+export ANTHROPIC_API_KEY=...
+.venv/bin/python -m pytest -q tests/test_agent_sdk.py
+.venv/bin/python -m wsl.sweep configs/agent_sdk_eval.yaml
+.venv/bin/python -m agent_sdk.compare   # -> agent_sdk/results.md
+```
+
 **Expected cost.** The 6 Claude Code episodes of this condition used 2.1–4.1 M input tokens (mostly
-cache reads) and 0.10–0.24 M output tokens each. That came to $4.16–$10.06 per episode at API
-prices, mean $6.28. The same tokens through the SDK should therefore cost about **$19 for 3
-episodes**, within a range of about $13–30, with a hard cap of $45. Expected wall time is about
-1 hour.
+cache reads) and 0.10–0.24 M output tokens each, which is $4.16–$10.06 per episode at API prices
+(mean $6.28). Expect about **$6 for seed 0** and about **$19 for all three seeds** (range $13–30).
+The hard caps are $15 per episode and $45 per sweep. Each episode takes about 20–40 minutes.
 
 ## Limitations
 

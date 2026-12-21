@@ -51,7 +51,8 @@ class MissingCredentials(RuntimeError):
 
 def _jsonable(obj: Any) -> Any:
     if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
-        return {"_type": type(obj).__name__, **{k: _jsonable(v) for k, v in dataclasses.asdict(obj).items()}}
+        # field by field, not dataclasses.asdict: asdict would turn nested blocks into untagged dicts
+        return {"_type": type(obj).__name__, **{f.name: _jsonable(getattr(obj, f.name)) for f in dataclasses.fields(obj)}}
     if isinstance(obj, dict):
         return {k: _jsonable(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
@@ -97,8 +98,11 @@ class AgentSdkClient(BaseClient):
 
     def __init__(self, model: str = "claude-opus-5-5", effort: str = "high", ledger: Optional[Ledger] = None,
                  max_turns: int = 80, max_budget_usd: Optional[float] = 15.0, timeout_s: float = 3600.0,
-                 keep_tmp: bool = False):
+                 keep_tmp: bool = False, base_url: Optional[str] = None):
         self.model = model
+        self.base_url = base_url                                  # mock runs only: a local fake API (mock_api.py)
+        if base_url and not base_url.startswith(("http://127.0.0.1:", "http://localhost:")):
+            raise ValueError("base_url is only for the local mock API (agent_sdk/mock_api.py)")
         self.effort = effort
         self.ledger = ledger
         self.max_turns = int(max_turns)
@@ -125,6 +129,10 @@ class AgentSdkClient(BaseClient):
                and k not in ("CLAUDE_CODE_ENTRYPOINT", "CLAUDE_AGENT_SDK_SKIP_VERSION_CHECK")}
         cfg = os.path.join(cwd, ".claude-config")
         os.makedirs(cfg, exist_ok=True)
+        if self.base_url:                                         # mock run: never send the real key anywhere
+            env.update({"ANTHROPIC_API_KEY": "mock-key-not-real", "ANTHROPIC_BASE_URL": self.base_url,
+                        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "CLAUDE_CONFIG_DIR": cfg})
+            return env
         env.update({"ANTHROPIC_API_KEY": self.api_key(), "CLAUDE_CONFIG_DIR": cfg})
         return env
 
@@ -152,7 +160,8 @@ class AgentSdkClient(BaseClient):
     def run_episode(self, system: str, user: str, session: Optional[EditSession], with_forward: bool,
                     with_blend: bool, transcript=None) -> Dict[str, Any]:
         """Run one episode. Returns {"session", "stats", "events", "result_text"} like ClaudeCliClient."""
-        self.api_key()                                            # refuse before creating anything
+        if not self.base_url:
+            self.api_key()                                        # refuse before creating anything
         if self.ledger is not None and self.ledger.spent + (self.max_budget_usd or 0) > self.ledger.max_dollars:
             raise BudgetExceeded(f"sweep spend ${self.ledger.spent:.2f} + episode cap ${self.max_budget_usd} would exceed "
                                  f"the global cap ${self.ledger.max_dollars:.2f}")

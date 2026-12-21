@@ -29,7 +29,9 @@ The pre-registered decision rules and the negative outcome are recorded below, u
 
 **Agent SDK version of the agent:** [`agent_sdk/README.md`](agent_sdk/README.md) covers the same
 harness tools, prompt and rules on the Claude Agent SDK (Python), with its tool design,
-constraints, evaluation on the main setting, and limitations.
+constraints and limitations. Status: built and verified offline (unit tests and an end-to-end mock
+run); not yet evaluated live due to API cost. Its live counterpart is the Claude Code harness run
+(`results/main_llm`), which uses the same `EditSession.dispatch` tool code.
 
 ## Project summary (updated 2026-12-21)
 

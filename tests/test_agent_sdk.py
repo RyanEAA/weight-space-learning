@@ -50,3 +50,13 @@ def test_isolation_options_and_env_only_credentials(monkeypatch, tmp_path):
     assert o.allowed_tools == [f"mcp__wsl__{n}" for n in names]
     assert o.env["ANTHROPIC_API_KEY"] == "test-key-not-real" and o.env["CLAUDE_CODE_OAUTH_TOKEN"] == ""
     assert o.env["CLAUDE_CONFIG_DIR"].startswith(str(tmp_path))
+
+
+def test_jsonable_tags_nested_blocks():
+    from claude_agent_sdk import AssistantMessage, TextBlock, ToolUseBlock
+    from agent_sdk.client import _jsonable
+    m = AssistantMessage(content=[TextBlock(text="hi"), ToolUseBlock(id="t1", name="mcp__wsl__submit", input={})],
+                         model="claude-opus-5-5")
+    s = AgentSdkClient._summarise([_jsonable(m)])
+    assert s["tool_calls_cli"] == 1 and s["text_blocks"] == 1 and s["non_mcp_tool_calls"] == 0
+    assert s["models_seen"] == "claude-opus-5-5"
