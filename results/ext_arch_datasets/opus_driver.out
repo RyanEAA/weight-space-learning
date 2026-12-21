@@ -1,0 +1,210 @@
+2026-12-07 14:22:40  [1/2] ext_merge_opus.yaml mnist1d/mlp full seed 0
+2026-12-07 14:37:21    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds0-ms10: all=0.477 $3.99 14.6 min
+2026-12-07 14:37:21    stage 4 so far: $3.99 / 0.24 h  (stop at $38 / 2.2 h)
+2026-12-07 14:37:21  [2/2] ext_loop_opus.yaml mnist1d/mlp  seed 0
+2026-12-07 14:47:39    loop-llm-claude-opus-5-5-high_ext-mnist1d-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds0-ms10: all=0.393 $2.59 10.2 min
+2026-12-07 14:47:39    stage 4 so far: $6.59 / 0.42 h  (stop at $38 / 2.2 h)
+2026-12-07 14:47:39  stage 4 DONE: $6.59 nominal, 0.42 h
+2026-12-07 14:47:39  [1/15] ext_merge_opus.yaml mnist1d/mlp full seed 0
+2026-12-07 14:47:42    already done (skipped)
+2026-12-07 14:47:42  [2/15] ext_merge_opus.yaml mnist1d/mlp last seed 0
+2026-12-07 15:01:58    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ds0-ms10: all=0.525 $4.81 14.2 min
+2026-12-07 15:01:58    stage 5 so far: $4.81 / 0.24 h  (stop at $208 / 12.3 h)
+2026-12-07 15:01:58  [3/15] ext_merge_opus.yaml mnist1d/mlp head seed 0
+2026-12-07 15:12:41    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ds0-ms10: all=0.448 $2.67 10.7 min
+2026-12-07 15:12:41    stage 5 so far: $7.49 / 0.42 h  (stop at $208 / 12.3 h)
+2026-12-07 15:12:41  [4/15] ext_merge_opus.yaml mnist1d/mlp full seed 1
+2026-12-07 15:56:19    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds1-ms11: all=0.403 $12.15 43.6 min
+2026-12-07 15:56:19    stage 5 so far: $19.64 / 1.14 h  (stop at $208 / 12.3 h)
+2026-12-07 15:56:19  [5/15] ext_merge_opus.yaml mnist1d/mlp last seed 1
+2026-12-07 16:35:02    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ds1-ms11: all=0.437 $12.96 38.7 min
+2026-12-07 16:35:02    stage 5 so far: $32.60 / 1.79 h  (stop at $208 / 12.3 h)
+2026-12-07 16:35:02  [6/15] ext_merge_opus.yaml mnist1d/mlp head seed 1
+2026-12-07 16:41:20    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ds1-ms11: all=0.439 $1.90 6.3 min
+2026-12-07 16:41:20    stage 5 so far: $34.50 / 1.89 h  (stop at $208 / 12.3 h)
+2026-12-07 16:41:20  [7/15] ext_merge_opus.yaml mnist1d/mlp full seed 2
+2026-12-07 16:59:49    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds2-ms12: all=0.432 $6.20 18.4 min
+2026-12-07 16:59:49    stage 5 so far: $40.70 / 2.20 h  (stop at $208 / 12.3 h)
+2026-12-07 16:59:49  [8/15] ext_merge_opus.yaml mnist1d/mlp last seed 2
+2026-12-07 17:39:13    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ds2-ms12: all=0.465 $13.74 39.4 min
+2026-12-07 17:39:13    stage 5 so far: $54.44 / 2.86 h  (stop at $208 / 12.3 h)
+2026-12-07 17:39:13  [9/15] ext_merge_opus.yaml mnist1d/mlp head seed 2
+2026-12-07 17:44:54    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ds2-ms12: all=0.487 $1.46 5.6 min
+2026-12-07 17:44:54    stage 5 so far: $55.90 / 2.95 h  (stop at $208 / 12.3 h)
+2026-12-07 17:44:54  [10/15] ext_merge_opus_budget.yaml mnist1d/mlp  seed 0
+2026-12-07 18:26:48    llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds0-ms10: all=0.390 $7.66 21.4 min
+2026-12-07 18:26:48    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds0-ms10: all=0.440 $7.04 20.4 min
+2026-12-07 18:26:48    stage 5 so far: $70.59 / 3.65 h  (stop at $208 / 12.3 h)
+2026-12-07 18:26:48  [11/15] ext_merge_opus_budget.yaml mnist1d/mlp  seed 1
+2026-12-07 18:48:54    llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds1-ms11: all=0.395 $0.82 2.6 min
+2026-12-07 18:48:54    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds1-ms11: all=0.407 $6.29 19.4 min
+2026-12-07 18:48:54    stage 5 so far: $77.70 / 4.02 h  (stop at $208 / 12.3 h)
+2026-12-07 18:48:54  [12/15] ext_merge_opus_budget.yaml mnist1d/mlp  seed 2
+2026-12-07 19:38:47    llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds2-ms12: all=0.398 $2.13 8.2 min
+2026-12-07 19:38:47    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds2-ms12: all=0.407 $12.64 41.7 min
+2026-12-07 19:38:47    stage 5 so far: $92.47 / 4.85 h  (stop at $208 / 12.3 h)
+2026-12-07 19:38:47  [13/15] ext_loop_opus.yaml mnist1d/mlp  seed 0
+2026-12-07 19:38:49    already done (skipped)
+2026-12-07 19:38:49  [14/15] ext_loop_opus.yaml mnist1d/mlp  seed 1
+2026-12-07 19:45:31    loop-llm-claude-opus-5-5-high_ext-mnist1d-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds1-ms11: all=0.347 $1.66 6.7 min
+2026-12-07 19:45:31    stage 5 so far: $94.13 / 4.96 h  (stop at $208 / 12.3 h)
+2026-12-07 19:45:31  [15/15] ext_loop_opus.yaml mnist1d/mlp  seed 2
+2026-12-07 19:53:11    loop-llm-claude-opus-5-5-high_ext-mnist1d-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds2-ms12: all=0.321 $1.68 7.6 min
+2026-12-07 19:53:11    stage 5 so far: $95.81 / 5.09 h  (stop at $208 / 12.3 h)
+2026-12-07 19:53:11  stage 5 DONE: $95.81 nominal, 5.09 h
+2026-12-07 19:53:12  [1/72] ext_merge_opus.yaml sklearn_digits/mlp full seed 0
+2026-12-07 20:06:56    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds0-ms10: all=0.847 $4.44 13.7 min
+2026-12-07 20:06:56    stage 6 so far: $4.44 / 0.23 h  (stop at $680 / 39.0 h)
+2026-12-07 20:06:56  [2/72] ext_merge_opus.yaml sklearn_digits/mlp last seed 0
+2026-12-07 20:15:07    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-last_ds0-ms10: all=0.786 $2.44 8.1 min
+2026-12-07 20:15:07    stage 6 so far: $6.89 / 0.37 h  (stop at $680 / 39.0 h)
+2026-12-07 20:15:07  [3/72] ext_merge_opus.yaml sklearn_digits/mlp head seed 0
+2026-12-07 20:20:42    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-head_ds0-ms10: all=0.738 $1.50 5.5 min
+2026-12-07 20:20:42    stage 6 so far: $8.38 / 0.46 h  (stop at $680 / 39.0 h)
+2026-12-07 20:20:42  [4/72] ext_merge_opus.yaml sklearn_digits/mlp full seed 1
+2026-12-07 20:22:19    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds1-ms11: all=nan $nan nan min ERROR OSError: [Errno 28] No space left on device
+2026-12-07 20:22:19    run error; STOP
+2026-12-08 13:02:15  [1/72] ext_merge_opus.yaml sklearn_digits/mlp full seed 0
+2026-12-08 13:02:18    already done (skipped)
+2026-12-08 13:02:18  [2/72] ext_merge_opus.yaml sklearn_digits/mlp last seed 0
+2026-12-08 13:02:19    already done (skipped)
+2026-12-08 13:02:19  [3/72] ext_merge_opus.yaml sklearn_digits/mlp head seed 0
+2026-12-08 13:02:20    already done (skipped)
+2026-12-08 13:02:20  [4/72] ext_merge_opus.yaml sklearn_digits/mlp full seed 1
+2026-12-08 13:09:40    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds1-ms11: all=0.813 $2.88 7.3 min
+2026-12-08 13:09:40    stage 6 so far: $2.88 / 0.12 h  (stop at $680 / 39.0 h)
+2026-12-08 13:09:40  [5/72] ext_merge_opus.yaml sklearn_digits/mlp last seed 1
+2026-12-08 13:17:51    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-last_ds1-ms11: all=0.788 $2.25 8.1 min
+2026-12-08 13:17:51    stage 6 so far: $5.13 / 0.26 h  (stop at $680 / 39.0 h)
+2026-12-08 13:17:51  [6/72] ext_merge_opus.yaml sklearn_digits/mlp head seed 1
+2026-12-08 13:26:36    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-head_ds1-ms11: all=0.777 $3.13 8.7 min
+2026-12-08 13:26:36    stage 6 so far: $8.26 / 0.40 h  (stop at $680 / 39.0 h)
+2026-12-08 13:26:36  [7/72] ext_merge_opus.yaml sklearn_digits/mlp full seed 2
+2026-12-08 13:34:22    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds2-ms12: all=0.802 $2.81 7.7 min
+2026-12-08 13:34:22    stage 6 so far: $11.07 / 0.53 h  (stop at $680 / 39.0 h)
+2026-12-08 13:34:22  [8/72] ext_merge_opus.yaml sklearn_digits/mlp last seed 2
+2026-12-08 13:46:23    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-last_ds2-ms12: all=0.799 $3.89 12.0 min
+2026-12-08 13:46:23    stage 6 so far: $14.96 / 0.73 h  (stop at $680 / 39.0 h)
+2026-12-08 13:46:23  [9/72] ext_merge_opus.yaml sklearn_digits/mlp head seed 2
+2026-12-08 13:52:52    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-head_ds2-ms12: all=0.708 $1.87 6.4 min
+2026-12-08 13:52:52    stage 6 so far: $16.83 / 0.84 h  (stop at $680 / 39.0 h)
+2026-12-08 13:52:52  [10/72] ext_merge_opus.yaml sklearn_digits/cnn full seed 0
+2026-12-08 13:57:56    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_ds0-ms10: all=0.797 $1.51 5.0 min
+2026-12-08 13:57:56    stage 6 so far: $18.34 / 0.93 h  (stop at $680 / 39.0 h)
+2026-12-08 13:57:56  [11/72] ext_merge_opus.yaml sklearn_digits/cnn last seed 0
+2026-12-08 14:10:01    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-last_ds0-ms10: all=0.780 $2.68 12.0 min
+2026-12-08 14:10:01    stage 6 so far: $21.02 / 1.13 h  (stop at $680 / 39.0 h)
+2026-12-08 14:10:01  [12/72] ext_merge_opus.yaml sklearn_digits/cnn head seed 0
+2026-12-08 14:11:21    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-head_ds0-ms10: all=0.680 $0.53 1.3 min
+2026-12-08 14:11:21    stage 6 so far: $21.55 / 1.15 h  (stop at $680 / 39.0 h)
+2026-12-08 14:11:21  [13/72] ext_merge_opus.yaml sklearn_digits/cnn full seed 1
+2026-12-08 14:18:55    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_ds1-ms11: all=0.735 $2.16 7.5 min
+2026-12-08 14:18:55    stage 6 so far: $23.71 / 1.28 h  (stop at $680 / 39.0 h)
+2026-12-08 14:18:55  [14/72] ext_merge_opus.yaml sklearn_digits/cnn last seed 1
+2026-12-08 14:28:14    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-last_ds1-ms11: all=0.716 $2.54 9.3 min
+2026-12-08 14:28:14    stage 6 so far: $26.25 / 1.43 h  (stop at $680 / 39.0 h)
+2026-12-08 14:28:14  [15/72] ext_merge_opus.yaml sklearn_digits/cnn head seed 1
+2026-12-08 14:32:10    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-head_ds1-ms11: all=0.691 $1.28 3.9 min
+2026-12-08 14:32:10    stage 6 so far: $27.53 / 1.50 h  (stop at $680 / 39.0 h)
+2026-12-08 14:32:10  [16/72] ext_merge_opus.yaml sklearn_digits/cnn full seed 2
+2026-12-08 14:37:34    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_ds2-ms12: all=0.744 $1.71 5.4 min
+2026-12-08 14:37:34    stage 6 so far: $29.23 / 1.59 h  (stop at $680 / 39.0 h)
+2026-12-08 14:37:34  [17/72] ext_merge_opus.yaml sklearn_digits/cnn last seed 2
+2026-12-08 14:42:45    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-last_ds2-ms12: all=0.813 $1.72 5.2 min
+2026-12-08 14:42:45    stage 6 so far: $30.96 / 1.67 h  (stop at $680 / 39.0 h)
+2026-12-08 14:42:45  [18/72] ext_merge_opus.yaml sklearn_digits/cnn head seed 2
+2026-12-08 14:46:41    llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-head_ds2-ms12: all=0.688 $1.23 3.9 min
+2026-12-08 14:46:41    stage 6 so far: $32.18 / 1.74 h  (stop at $680 / 39.0 h)
+2026-12-08 14:46:41  [19/72] ext_loop_opus.yaml sklearn_digits/mlp  seed 0
+2026-12-08 14:57:39    loop-llm-claude-opus-5-5-high_ext-sklearn_digits-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds0-ms10: all=0.733 $2.46 10.9 min
+2026-12-08 14:57:39    stage 6 so far: $34.64 / 1.92 h  (stop at $680 / 39.0 h)
+2026-12-08 14:57:39  [20/72] ext_loop_opus.yaml sklearn_digits/mlp  seed 1
+2026-12-08 15:05:24    loop-llm-claude-opus-5-5-high_ext-sklearn_digits-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds1-ms11: all=0.610 $1.88 7.7 min
+2026-12-08 15:05:24    stage 6 so far: $36.52 / 2.05 h  (stop at $680 / 39.0 h)
+2026-12-08 15:05:24  [21/72] ext_loop_opus.yaml sklearn_digits/mlp  seed 2
+2026-12-08 15:16:24    loop-llm-claude-opus-5-5-high_ext-sklearn_digits-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds2-ms12: all=0.404 $2.42 11.0 min
+2026-12-08 15:16:24    stage 6 so far: $38.94 / 2.23 h  (stop at $680 / 39.0 h)
+2026-12-08 15:16:24  [22/72] ext_merge_opus.yaml synthetic/mlp full seed 0
+2026-12-08 15:24:41    llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds0-ms10: all=0.682 $2.37 8.3 min
+2026-12-08 15:24:41    stage 6 so far: $41.31 / 2.37 h  (stop at $680 / 39.0 h)
+2026-12-08 15:24:41  [23/72] ext_merge_opus.yaml synthetic/mlp last seed 0
+2026-12-08 15:34:17    llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-last_ds0-ms10: all=0.698 $2.59 9.6 min
+2026-12-08 15:34:17    stage 6 so far: $43.90 / 2.53 h  (stop at $680 / 39.0 h)
+2026-12-08 15:34:17  [24/72] ext_merge_opus.yaml synthetic/mlp head seed 0
+2026-12-08 15:42:43    llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-head_ds0-ms10: all=0.670 $2.35 8.4 min
+2026-12-08 15:42:43    stage 6 so far: $46.25 / 2.67 h  (stop at $680 / 39.0 h)
+2026-12-08 15:42:43  [25/72] ext_merge_opus.yaml synthetic/mlp full seed 1
+2026-12-08 15:58:56    llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds1-ms11: all=0.715 $4.81 16.2 min
+2026-12-08 15:58:56    stage 6 so far: $51.06 / 2.94 h  (stop at $680 / 39.0 h)
+2026-12-08 15:58:56  [26/72] ext_merge_opus.yaml synthetic/mlp last seed 1
+2026-12-08 16:13:56    llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-last_ds1-ms11: all=0.693 $4.13 15.0 min
+2026-12-08 16:13:56    stage 6 so far: $55.20 / 3.19 h  (stop at $680 / 39.0 h)
+2026-12-08 16:13:56  [27/72] ext_merge_opus.yaml synthetic/mlp head seed 1
+2026-12-08 16:27:33    llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-head_ds1-ms11: all=0.667 $3.50 13.6 min
+2026-12-08 16:27:33    stage 6 so far: $58.69 / 3.42 h  (stop at $680 / 39.0 h)
+2026-12-08 16:27:33  [28/72] ext_merge_opus.yaml synthetic/mlp full seed 2
+2026-12-08 16:49:15    llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds2-ms12: all=0.673 $6.01 21.7 min
+2026-12-08 16:49:15    stage 6 so far: $64.70 / 3.78 h  (stop at $680 / 39.0 h)
+2026-12-08 16:49:15  [29/72] ext_merge_opus.yaml synthetic/mlp last seed 2
+2026-12-08 17:05:50    llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-last_ds2-ms12: all=0.593 $4.87 16.6 min
+2026-12-08 17:05:50    stage 6 so far: $69.57 / 4.06 h  (stop at $680 / 39.0 h)
+2026-12-08 17:05:50  [30/72] ext_merge_opus.yaml synthetic/mlp head seed 2
+2026-12-08 17:16:05    llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-head_ds2-ms12: all=0.693 $2.68 10.2 min
+2026-12-08 17:16:05    stage 6 so far: $72.25 / 4.23 h  (stop at $680 / 39.0 h)
+2026-12-08 17:16:05  [31/72] ext_merge_opus.yaml synthetic/cnn full seed 0
+2026-12-08 17:29:28    llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds0-ms10: all=0.535 $4.28 13.4 min
+2026-12-08 17:29:28    stage 6 so far: $76.53 / 4.45 h  (stop at $680 / 39.0 h)
+2026-12-08 17:29:28  [32/72] ext_merge_opus.yaml synthetic/cnn last seed 0
+2026-12-08 17:43:07    llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-last_ds0-ms10: all=0.622 $3.78 13.6 min
+2026-12-08 17:43:07    stage 6 so far: $80.31 / 4.68 h  (stop at $680 / 39.0 h)
+2026-12-08 17:43:07  [33/72] ext_merge_opus.yaml synthetic/cnn head seed 0
+2026-12-08 18:02:39    llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-head_ds0-ms10: all=0.715 $7.43 19.5 min
+2026-12-08 18:02:39    stage 6 so far: $87.73 / 5.01 h  (stop at $680 / 39.0 h)
+2026-12-08 18:02:39  [34/72] ext_merge_opus.yaml synthetic/cnn full seed 1
+2026-12-08 18:13:51    llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds1-ms11: all=0.623 $3.58 11.2 min
+2026-12-08 18:13:51    stage 6 so far: $91.31 / 5.19 h  (stop at $680 / 39.0 h)
+2026-12-08 18:13:51  [35/72] ext_merge_opus.yaml synthetic/cnn last seed 1
+2026-12-08 18:23:42    llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-last_ds1-ms11: all=0.665 $3.41 9.8 min
+2026-12-08 18:23:42    stage 6 so far: $94.72 / 5.36 h  (stop at $680 / 39.0 h)
+2026-12-08 18:23:42  [36/72] ext_merge_opus.yaml synthetic/cnn head seed 1
+2026-12-08 18:34:19    llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-head_ds1-ms11: all=0.645 $3.96 10.6 min
+2026-12-08 18:34:19    stage 6 so far: $98.69 / 5.53 h  (stop at $680 / 39.0 h)
+2026-12-08 18:34:19  [37/72] ext_merge_opus.yaml synthetic/cnn full seed 2
+2026-12-08 18:41:44    llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds2-ms12: all=0.660 $2.74 7.4 min
+2026-12-08 18:41:44    stage 6 so far: $101.42 / 5.66 h  (stop at $680 / 39.0 h)
+2026-12-08 18:41:44  [38/72] ext_merge_opus.yaml synthetic/cnn last seed 2
+2026-12-08 18:50:04    llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-last_ds2-ms12: all=0.679 $3.13 8.3 min
+2026-12-08 18:50:04    stage 6 so far: $104.55 / 5.80 h  (stop at $680 / 39.0 h)
+2026-12-08 18:50:04  [39/72] ext_merge_opus.yaml synthetic/cnn head seed 2
+2026-12-08 19:00:10    llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-head_ds2-ms12: all=0.718 $3.15 10.1 min
+2026-12-08 19:00:10    stage 6 so far: $107.70 / 5.96 h  (stop at $680 / 39.0 h)
+2026-12-08 19:00:10  [40/72] ext_loop_opus.yaml synthetic/mlp  seed 0
+2026-12-08 19:05:40    loop-llm-claude-opus-5-5-high_ext-synthetic-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds0-ms10: all=0.407 $1.23 5.5 min
+2026-12-08 19:05:40    stage 6 so far: $108.94 / 6.06 h  (stop at $680 / 39.0 h)
+2026-12-08 19:05:40  [41/72] ext_loop_opus.yaml synthetic/mlp  seed 1
+2026-12-08 19:11:17    loop-llm-claude-opus-5-5-high_ext-synthetic-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds1-ms11: all=0.445 $1.35 5.6 min
+2026-12-08 19:11:17    stage 6 so far: $110.29 / 6.15 h  (stop at $680 / 39.0 h)
+2026-12-08 19:11:17  [42/72] ext_loop_opus.yaml synthetic/mlp  seed 2
+2026-12-08 19:18:42    loop-llm-claude-opus-5-5-high_ext-synthetic-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds2-ms12: all=0.568 $1.82 7.4 min
+2026-12-08 19:18:42    stage 6 so far: $112.10 / 6.27 h  (stop at $680 / 39.0 h)
+2026-12-08 19:18:42  [43/72] ext_merge_opus.yaml fashion14/mlp full seed 0
+2026-12-08 19:36:35    llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds0-ms10: all=0.672 $6.32 17.9 min
+2026-12-08 19:36:35    stage 6 so far: $118.42 / 6.57 h  (stop at $680 / 39.0 h)
+2026-12-08 19:36:35  [44/72] ext_merge_opus.yaml fashion14/mlp last seed 0
+2026-12-08 19:52:16    llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds0-ms10: all=0.620 $4.99 15.7 min
+2026-12-08 19:52:16    stage 6 so far: $123.41 / 6.83 h  (stop at $680 / 39.0 h)
+2026-12-08 19:52:16  [45/72] ext_merge_opus.yaml fashion14/mlp head seed 0
+2026-12-08 19:54:43    llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-head_ds0-ms10: all=0.743 $1.39 2.4 min
+2026-12-08 19:54:43    stage 6 so far: $124.81 / 6.87 h  (stop at $680 / 39.0 h)
+2026-12-08 19:54:43  [46/72] ext_merge_opus.yaml fashion14/mlp full seed 1
+2026-12-08 20:13:19    llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds1-ms11: all=0.654 $6.98 18.6 min
+2026-12-08 20:13:19    stage 6 so far: $131.79 / 7.18 h  (stop at $680 / 39.0 h)
+2026-12-08 20:13:19  [47/72] ext_merge_opus.yaml fashion14/mlp last seed 1
+2026-12-08 20:29:25    llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds1-ms11: all=0.698 $6.18 16.1 min
+2026-12-08 20:29:25    stage 6 so far: $137.97 / 7.45 h  (stop at $680 / 39.0 h)
+2026-12-08 20:29:25  [48/72] ext_merge_opus.yaml fashion14/mlp head seed 1
+2026-12-08 20:32:39    llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-head_ds1-ms11: all=0.754 $1.46 3.2 min
+2026-12-08 20:32:39    stage 6 so far: $139.42 / 7.51 h  (stop at $680 / 39.0 h)
+2026-12-08 20:32:39  [49/72] ext_merge_opus.yaml fashion14/mlp full seed 2
+2026-12-08 21:23:29    llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds2-ms12: all=0.532 $17.37 50.8 min
+2026-12-08 21:23:29    episode cap exceeded ($15 / 60 min); STOP

@@ -1,0 +1,43 @@
+[12-20 05:25:04] b_embed_only_lora_lr3e-3 split_mnist seed 2 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+[12-20 05:25:05] task 0: copied from b_reg_lora_lr3e-3 (identical training)
+[12-20 05:25:11]   quality after task 0, task 0: eval_acc 0.954, fid_val 35.589, fid_test 32.534
+[12-20 05:25:11] task 0 done: train 44.0 min, quality eval 7s
+[12-20 05:25:11] task 1 classes (2, 3): 10880 training examples
+[12-20 05:26:44]   [hnet t1] step 1000/4000 loss 0.0348 (92s)
+[12-20 05:28:16]   [hnet t1] step 2000/4000 loss 0.0328 (184s)
+[12-20 05:29:49]   [hnet t1] step 3000/4000 loss 0.0329 (277s)
+[12-20 05:31:25]   [hnet t1] step 4000/4000 loss 0.0357 (373s)
+[12-20 05:31:31]   quality after task 1, task 0: eval_acc 0.948, fid_val 34.656, fid_test 31.124
+[12-20 05:31:38]   quality after task 1, task 1: eval_acc 0.039, fid_val 1118.807, fid_test 1112.842
+[12-20 05:31:38] task 1 done: train 6.2 min, quality eval 13s
+[12-20 05:31:38] task 2 classes (4, 5): 10137 training examples
+[12-20 05:33:07]   [hnet t2] step 1000/4000 loss 0.0347 (90s)
+[12-20 05:34:37]   [hnet t2] step 2000/4000 loss 0.0340 (179s)
+[12-20 05:36:06]   [hnet t2] step 3000/4000 loss 0.0317 (269s)
+[12-20 05:37:36]   [hnet t2] step 4000/4000 loss 0.0326 (358s)
+[12-20 05:37:43]   quality after task 2, task 0: eval_acc 0.943, fid_val 37.935, fid_test 34.220
+[12-20 05:37:49]   quality after task 2, task 1: eval_acc 0.033, fid_val 1116.617, fid_test 1111.606
+[12-20 05:37:56]   quality after task 2, task 2: eval_acc 0.006, fid_val 924.886, fid_test 933.560
+[12-20 05:37:56] task 2 done: train 6.0 min, quality eval 19s
+[12-20 05:37:56] task 3 classes (6, 7): 10965 training examples
+[12-20 05:39:25]   [hnet t3] step 1000/4000 loss 0.0292 (90s)
+[12-20 05:40:57]   [hnet t3] step 2000/4000 loss 0.0297 (181s)
+[12-20 05:42:27]   [hnet t3] step 3000/4000 loss 0.0292 (271s)
+[12-20 05:43:56]   [hnet t3] step 4000/4000 loss 0.0282 (361s)
+[12-20 05:44:03]   quality after task 3, task 0: eval_acc 0.941, fid_val 40.007, fid_test 36.371
+[12-20 05:44:09]   quality after task 3, task 1: eval_acc 0.036, fid_val 1100.104, fid_test 1095.729
+[12-20 05:44:16]   quality after task 3, task 2: eval_acc 0.006, fid_val 939.470, fid_test 947.829
+[12-20 05:44:22]   quality after task 3, task 3: eval_acc 0.012, fid_val 740.604, fid_test 735.469
+[12-20 05:44:22] task 3 done: train 6.0 min, quality eval 26s
+[12-20 05:44:22] task 4 classes (8, 9): 10620 training examples
+[12-20 05:45:52]   [hnet t4] step 1000/4000 loss 0.0324 (89s)
+[12-20 05:47:21]   [hnet t4] step 2000/4000 loss 0.0321 (179s)
+[12-20 05:48:51]   [hnet t4] step 3000/4000 loss 0.0328 (269s)
+[12-20 05:50:21]   [hnet t4] step 4000/4000 loss 0.0315 (358s)
+[12-20 05:50:27]   quality after task 4, task 0: eval_acc 0.929, fid_val 44.276, fid_test 40.654
+[12-20 05:50:34]   quality after task 4, task 1: eval_acc 0.036, fid_val 1102.962, fid_test 1097.410
+[12-20 05:50:40]   quality after task 4, task 2: eval_acc 0.006, fid_val 944.549, fid_test 952.739
+[12-20 05:50:47]   quality after task 4, task 3: eval_acc 0.025, fid_val 743.914, fid_test 738.872
+[12-20 05:50:53]   quality after task 4, task 4: eval_acc 0.016, fid_val 752.783, fid_test 794.626
+[12-20 05:50:53] task 4 done: train 6.0 min, quality eval 32s
+[12-20 05:50:53] finished

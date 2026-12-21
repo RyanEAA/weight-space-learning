@@ -27,6 +27,91 @@ becomes competitive with the best training-free calibration methods (0.542 vs 0.
 0.518) but not better; given a numpy sandbox it writes its own training code and reaches 0.670.
 The pre-registered decision rules and the negative outcome are recorded below, unchanged.
 
+**Agent SDK version of the agent:** [`agent_sdk/README.md`](agent_sdk/README.md) covers the same
+harness tools, prompt and rules on the Claude Agent SDK (Python), with its tool design,
+constraints, evaluation on the main setting, and limitations.
+
+## Project summary (updated 2026-12-21)
+
+Three parts. Detailed results are in the stage reports linked here; every verdict below uses
+the pre-registered rules, judged on paired differences over seeds 0–2 (95 % t-interval, t = 4.30).
+With 3 seeds a criterion that is not met is not evidence of no effect.
+
+**1. Course project (MNIST-1D, 3k CNN, Merge; Nov 2026).** LLM weight editing did not beat simple
+baselines. Opus 5.5 with 25 forward passes reached 0.449 all-digit accuracy, below naive W_B (0.472),
+and the pre-registered rule (beat CMA-ES and the best output-layer fix by 5 points) was not met at
+any budget. Under partial freezing it was competitive with the best training-free methods but not
+clearly better. Details: "Results" below, `report_assets/canonical_merge_table.md`,
+`report_assets/regime_table.md`, `report_assets/failure_analysis.md`.
+
+**2. Extension: architectures × datasets, merge and LLM in the loop (Dec 2026).** Four datasets
+(MNIST-1D, sklearn Digits, Synthetic, Fashion-MNIST 14×14) × {MLP, CNN} under 25k weights; Opus 5.5,
+K = 25, three freezing regimes, plus the in-the-loop controller on the MLP cells.
+
+| part | status | result | report |
+|---|---|---|---|
+| Stage 3: non-LLM baselines, 8 cells × 3 regimes + loop controllers | done | — | `results/ext_arch_datasets/stage5/stage4_5_report.md` (baseline section) |
+| Stages 4–5: MNIST-1D MLP (below 0.92) | done | merge full, last and loop **not met**; head **met** with a margin far inside the CI (+0.002 ± 0.069) | `results/ext_arch_datasets/stage5/stage4_5_report.md` |
+| Stage 6: Digits MLP / CNN | done | merge **met** in all 6 cell × regime pairs (full regime +0.28 to +0.34 over CMA-ES and Weight Aligning); loop **met** on the mean, CI includes 0 | `results/ext_arch_datasets/stage6/stage6_report.md` |
+| Stage 6: Synthetic MLP / CNN | done | MLP: full and last **not met**, head met (CI includes 0), loop **not met**. CNN (below 0.92): all three regimes met (last with CI excluding 0) | same |
+| Stage 6: MNIST-1D CNN | done | full **not met**; last and head met (head +0.049 ± 0.019) | same |
+| Stage 6: Fashion MLP (below 0.92) | merge done (one episode over cap, kept); loop **not run: budget / plan limits** | full met on the mean (CI includes 0, includes the over-cap episode); last **not met**; head met (CI includes 0) | same |
+| Stage 6: Fashion CNN (below 0.92) | **not run: budget / plan limits** (held 2026-12-20) | — | — |
+| Architecture criterion (Amendment 1: MLP helps in ≥ 2 of 3 of Digits / Synthetic / Fashion) | judged on Digits and Synthetic | **not met**: the CNN gained more over the best training-free baseline in both, so 2 of 3 is out of reach without Fashion CNN | same |
+
+Opus's clearest gains are on Digits in the full regime (+0.28 to +0.34 over the pre-registered
+comparators, CIs excluding zero; against the strongest training-free baseline, a probe-fitted
+head, +0.05 for the MLP and +0.19 for the CNN, CIs including zero). In the full regime it does not
+beat the training-free baselines on Synthetic MLP, MNIST-1D (MLP or CNN) or Fashion MLP. Cost so far (nominal $ = API list price of the
+tokens, billed to a plan): stages 4–5 $102.40, stage 6 $218.92 of the $680 limit (11.6 h; includes $3.44 for
+episodes cut off by the plan's session limit and re-run).
+
+**3. Diffusion replay (A) and a hypernetwork-conditioned diffusion model (B), Split MNIST (Dec 2026).**
+No LLM. All four pre-registered criteria are **not met**: B1 generator forgetting +8.0 ± 9.4
+(B-reg − A-diff task-1 sample accuracy; positive in all three seeds), B2 +13.5 ± 57.2 over
+HNET+ENT, B3 +5.5 ± 51.5 replay, embedding-only claim −56.3 ± 36.7. *Note (2026-12-20, verdicts
+unchanged):* B1 favoured B-reg partly because B-reg learns later tasks poorly; its sample accuracy
+after task 5 falls from 94.7 % on task 1 to 16.1 % on task 5, while A-diff forgets task 1 (86.7 %)
+and keeps tasks 2–5 (89–96 %).
+
+CL3 final average accuracy (%) and stored floats, mean ± 95 % CI over seeds 0–2:
+
+| method | CL3 | stored floats |
+|---|---|---|
+| Joint (reference) | 98.0 ± 0.3 | 34.5 M |
+| A-per-task + diffusion-classifier rule | 97.0 ± 0.2 | 3.78 M |
+| **A-VAE replay → classifier** | **93.1 ± 0.5** | 1.47 M |
+| ER, 96 images / class | 87.9 ± 1.3 | 1.23 M |
+| B-reg + diffusion-classifier rule | 83.2 ± 15.8 | 0.88 M |
+| B-reg + B2 (generate-and-compare) | 77.0 ± 44.9 | 1.30 M |
+| B-reg replay → classifier | 75.2 ± 40.3 | 1.35 M |
+| A-diff replay → classifier | 69.8 ± 27.8 | 1.24 M |
+| ER, 15 images / class | 65.1 ± 2.7 | 0.60 M |
+| HNET+ENT (authors' hypercl) | 63.5 ± 15.7 | 0.47 M |
+| A-diff + diffusion-classifier rule | 60.5 ± 12.9 | 0.76 M |
+| Naive | 19.9 ± 0.1 | 0.48 M |
+
+A-VAE replay is the best method below 2 M stored floats, and the most stable across seeds.
+A-per-task with the diffusion-classifier rule is higher but stores 5 denoisers. The A-diff and
+A-per-task diffusion-classifier rows were missing from the pre-registered runs; they were added
+on 2026-12-20 (exploratory, `run_b2 --dc-only`, same n_t validation as B-reg). Per-task generator
+quality and FID: `results/diffusion/stage3/stage3_report.md`; full table:
+`results/diffusion/stage3/cl3_memory_table.md`; MNIST-1D (exploratory):
+`results/diffusion/stage4/stage4_report.md`.
+
+**Pre-registrations and amendments (all dated, all kept in this README unchanged):**
+
+| date | what | section |
+|---|---|---|
+| 2026-11-13 | Merge decision rule (Opus vs CMA-ES and best output-layer fix, +5 points); superseded plan-v2 rule recorded | "Pre-registered decision rule" |
+| 2026-11-14 | LLM-in-the-loop (Gate 4) rule; Merge pilot outcome and rule applied | "LLM in the loop", "Pilot outcome" |
+| 2026-11-18 | Partial-freezing (C7) criterion | "Partial-freezing regimes" |
+| 2026-12-03 | Extension criteria (full / partial regimes, architecture, loop) | "Extension (2026-12)" |
+| 2026-12-04 | Extension Amendment 1: architecture criterion on 3 datasets, 3 seeds, 0.92 as reporting threshold | "Amendment 1" |
+| 2026-12-04 | Diffusion criteria B1–B3 and embedding-only claim; seeds 5 → 3 | "Diffusion-based replay", "Seeds" |
+| 2026-12-20 | Extension Amendment 2: Fashion per-episode cap $25 / 75 min, over-cap episode kept (caps only, no criterion) | "Amendment 2" |
+| 2026-12-20 | Diffusion: dated interpretive note on B1 (verdicts unchanged) | `results/diffusion/stage3/stage3_report.md` |
+
 ## Contents
 
 ```
@@ -56,6 +141,7 @@ wsl/                      the package
   runner.py               one (method, scenario, seeds) run -> one CSV row
   sweep.py                YAML sweeps, resume, dry-run, cost report
   plots.py                heatmaps, ACC/BWT bars with CIs, accuracy-vs-budget curves
+agent_sdk/                the same agent on the Claude Agent SDK (backend llm.backend: agent-sdk; see agent_sdk/README.md)
 configs/                  one YAML per sweep (see "Running")
 scripts/                  report assets, canonical tables, failure analysis, Block A drivers, checks
 tests/                    fast unit tests (no network, no data download)
@@ -398,6 +484,21 @@ had been run when the criteria and the amendment below were written and committe
    0.881) carry the label "below 0.92" in every table and figure.
 
 All other criteria stay unchanged.
+
+### Amendment 2 (2026-12-20, during stage 6; changes run caps only, no criterion)
+
+1. **Per-episode cap for Fashion-MNIST 14×14.** *Reason: the Fashion networks are the largest in
+   the extension (20-23k weights, 52-61k tokens per weight dump), so reading them costs more turns
+   and tokens.* Stage 6 stopped on 2026-12-08 when the Fashion MLP full-regime seed-2 episode took
+   $17.37 nominal and 50.8 min, over the $15 / 60-min cap. The remaining Fashion runs (MLP last and
+   head seed 2, all 9 CNN merge episodes, the 3 loop runs) use **$25 nominal / 75 min** per episode
+   (loop: per run; the claude-cli timeout of the merge episodes rises to 75 min to match). Every
+   other cell keeps $15 / 60 min. The stage-6 limit stays $680 nominal and counts all stage-6 runs.
+2. **The over-cap episode is kept.** `llm-C2-…_ext-fashion14-mlp_merge-k10-o10-K25_ds2-ms12` stays in
+   `results/ext_arch_datasets/merge_opus/runs.csv`. It is labelled **"over cap"** in
+   `results/ext_arch_datasets/merge_opus/cap_flags.csv` and in every table that includes it.
+3. **Order of the remaining 23 runs:** MNIST-1D CNN merge (9), Fashion MLP merge (2), Fashion CNN
+   merge (9), Fashion MLP loop (3). Driver: `scripts/ext_run_opus.py 6`.
 
 ## Diffusion-based replay (A) and a hypernetwork-conditioned diffusion model (B)
 

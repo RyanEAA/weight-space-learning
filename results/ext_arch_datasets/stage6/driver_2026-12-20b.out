@@ -1,0 +1,60 @@
+2026-12-20 16:10:07  start: 179.50 $ / 9.56 h of stage 6 already spent (runs.csv + runs_errored_*.csv); only ['ext_merge_opus.yaml:fashion14/mlp', 'ext_merge_opus.yaml:mnist1d/cnn']
+2026-12-20 16:10:07  [43/72] ext_merge_opus.yaml mnist1d/cnn full seed 0
+2026-12-20 16:10:09    already done (skipped)
+2026-12-20 16:10:09  [44/72] ext_merge_opus.yaml mnist1d/cnn last seed 0
+2026-12-20 16:10:10    already done (skipped)
+2026-12-20 16:10:10  [45/72] ext_merge_opus.yaml mnist1d/cnn head seed 0
+2026-12-20 16:10:11    already done (skipped)
+2026-12-20 16:10:11  [46/72] ext_merge_opus.yaml mnist1d/cnn full seed 1
+2026-12-20 16:25:31    llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds1-ms11: all=0.413 $4.95 15.3 min
+2026-12-20 16:25:31    model-ID check ok (claude-opus-5-5)
+2026-12-20 16:25:31    stage 6 so far: $184.45 / 9.81 h  (stop at $680 / 39.0 h)
+2026-12-20 16:25:31  [47/72] ext_merge_opus.yaml mnist1d/cnn last seed 1
+2026-12-20 16:48:43    llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ds1-ms11: all=0.538 $6.91 23.2 min
+2026-12-20 16:48:43    model-ID check ok (claude-opus-5-5)
+2026-12-20 16:48:43    stage 6 so far: $191.35 / 10.20 h  (stop at $680 / 39.0 h)
+2026-12-20 16:48:43  [48/72] ext_merge_opus.yaml mnist1d/cnn head seed 1
+2026-12-20 16:52:28    llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ds1-ms11: all=0.499 $1.26 3.7 min ERROR cli: success: You've hit your session limit · resets 8:40pm (America/Chicago)
+2026-12-20 16:52:28    plan limit hit; row moved to runs_errored_2026-12-20.csv; pause 1/4: sleeping 233 min, then retrying this run
+2026-12-20 20:45:00  [48/72] ext_merge_opus.yaml mnist1d/cnn head seed 1
+2026-12-20 20:56:11    llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ds1-ms11: all=0.555 $3.46 11.2 min
+2026-12-20 20:56:11    model-ID check ok (claude-opus-5-5)
+2026-12-20 20:56:11    stage 6 so far: $196.08 / 10.45 h  (stop at $680 / 39.0 h)
+2026-12-20 20:56:11  [49/72] ext_merge_opus.yaml mnist1d/cnn full seed 2
+2026-12-20 21:14:44    llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds2-ms12: all=0.367 $5.81 18.5 min
+2026-12-20 21:14:44    model-ID check ok (claude-opus-5-5)
+2026-12-20 21:14:44    stage 6 so far: $201.89 / 10.76 h  (stop at $680 / 39.0 h)
+2026-12-20 21:14:44  [50/72] ext_merge_opus.yaml mnist1d/cnn last seed 2
+2026-12-20 21:26:28    llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ds2-ms12: all=0.613 $3.89 11.7 min
+2026-12-20 21:26:28    model-ID check ok (claude-opus-5-5)
+2026-12-20 21:26:28    stage 6 so far: $205.78 / 10.95 h  (stop at $680 / 39.0 h)
+2026-12-20 21:26:28  [51/72] ext_merge_opus.yaml mnist1d/cnn head seed 2
+2026-12-20 21:38:03    llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ds2-ms12: all=0.601 $3.35 11.6 min
+2026-12-20 21:38:03    model-ID check ok (claude-opus-5-5)
+2026-12-20 21:38:03    stage 6 so far: $209.13 / 11.14 h  (stop at $680 / 39.0 h)
+2026-12-20 21:38:03  [52/72] ext_merge_opus.yaml fashion14/mlp full seed 0
+2026-12-20 21:38:04    already done (skipped)
+2026-12-20 21:38:04  [53/72] ext_merge_opus.yaml fashion14/mlp last seed 0
+2026-12-20 21:38:05    already done (skipped)
+2026-12-20 21:38:05  [54/72] ext_merge_opus.yaml fashion14/mlp head seed 0
+2026-12-20 21:38:06    already done (skipped)
+2026-12-20 21:38:06  [55/72] ext_merge_opus.yaml fashion14/mlp full seed 1
+2026-12-20 21:38:06    already done (skipped)
+2026-12-20 21:38:06  [56/72] ext_merge_opus.yaml fashion14/mlp last seed 1
+2026-12-20 21:38:07    already done (skipped)
+2026-12-20 21:38:07  [57/72] ext_merge_opus.yaml fashion14/mlp head seed 1
+2026-12-20 21:38:08    already done (skipped)
+2026-12-20 21:38:08  [58/72] ext_merge_opus.yaml fashion14/mlp full seed 2
+2026-12-20 21:38:09    already done (skipped)
+2026-12-20 21:38:09  [59/72] ext_merge_opus.yaml fashion14/mlp last seed 2
+2026-12-20 21:38:18    llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds2-ms12: all=0.475 $0.44 0.1 min ERROR cli: success: You've hit your session limit · resets 1:40am (America/Chicago)
+2026-12-20 21:38:18    plan limit hit; row moved to runs_errored_2026-12-20.csv; pause 1/4: sleeping 247 min, then retrying this run
+2026-12-21 01:45:00  [59/72] ext_merge_opus.yaml fashion14/mlp last seed 2
+2026-12-21 02:06:12    llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds2-ms12: all=0.659 $7.40 21.1 min
+2026-12-21 02:06:12    model-ID check ok (claude-opus-5-5)
+2026-12-21 02:06:12    stage 6 so far: $216.97 / 11.50 h  (stop at $680 / 39.0 h)
+2026-12-21 02:06:12  [60/72] ext_merge_opus.yaml fashion14/mlp head seed 2
+2026-12-21 02:10:03    llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-head_ds2-ms12: all=0.751 $1.96 3.8 min
+2026-12-21 02:10:03    model-ID check ok (claude-opus-5-5)
+2026-12-21 02:10:03    stage 6 so far: $218.92 / 11.56 h  (stop at $680 / 39.0 h)
+2026-12-21 02:10:03  stage 6 selection DONE: $218.92 nominal, 11.56 h

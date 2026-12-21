@@ -1,0 +1,57 @@
+{
+ "dataset": "split_mnist",
+ "seed": 0,
+ "gen": "a_per_task",
+ "match_pair_acc": {},
+ "timings_s": {
+  "candidates": 9.5367431640625e-07,
+  "validation": 258.32538414001465
+ },
+ "mode": "diffusion_classifier_only",
+ "val": {
+  "diffusion_classifier": {
+   "nt8": {
+    "CL3": 0.9175,
+    "task_inference": 0.936,
+    "CL2": 0.951,
+    "CL1_oracle_task": 0.976
+   },
+   "nt16": {
+    "CL3": 0.9535,
+    "task_inference": 0.961,
+    "CL2": 0.9755,
+    "CL1_oracle_task": 0.99
+   },
+   "nt32": {
+    "CL3": 0.9735,
+    "task_inference": 0.9755,
+    "CL2": 0.9855,
+    "CL1_oracle_task": 0.9965
+   }
+  }
+ },
+ "chosen": {
+  "diffusion_classifier": "nt32"
+ },
+ "test": {
+  "diffusion_classifier": {
+   "CL3": 0.9696,
+   "task_inference": 0.9728,
+   "CL2": 0.9851,
+   "CL1_oracle_task": 0.9958,
+   "per_task_CL3": [
+    0.9773049645390071,
+    0.984818805093046,
+    0.9663820704375667,
+    0.9652567975830816,
+    0.9531013615733737
+   ]
+  }
+ },
+ "cost": {
+  "diffusion_classifier": {
+   "nfe_per_input": 320,
+   "ms_per_input": 74.00319738388062
+  }
+ }
+}

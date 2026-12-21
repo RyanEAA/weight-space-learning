@@ -1,0 +1,440 @@
+1 runs in sweep 'ext_merge_opus', 15 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds0-ms10  ACC=0.847 BWT=-0.061  all=0.847 cost=$4.444 (sweep spent $100.91)  
+
+done in 821.1s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 16 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-last_ds0-ms10  ACC=0.785 BWT=-0.078  all=0.786 cost=$2.442 (sweep spent $103.35)  
+
+done in 488.8s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 17 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-head_ds0-ms10  ACC=0.738 BWT=-0.039  all=0.738 cost=$1.497 (sweep spent $104.85)  
+
+done in 330.8s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 18 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+Traceback (most recent call last):
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/wsl/sweep.py", line 213, in main
+    row = run_one(c, client=client, ledger=ledger, dry_run=args.dry_run)
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/wsl/runner.py", line 332, in run_one
+    ep = run_episode(llm["condition"], sc, t, start, refs, probe, cfg["ws_mode"], client, caps,
+                     forward_budget=cfg["forward_budget"], transcript_path=tpath,
+    ...<4 lines>...
+                     frozen=frozen_layers(regime, list(p0)) if trainable else None,
+                     wb_only=bool(llm.get("wb_only", False)))
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/wsl/llm/conditions.py", line 134, in run_episode
+    out = client.run_episode(system, user, session, with_forward, allow_blend, transcript=tr)
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/wsl/llm/cli_backend.py", line 161, in run_episode
+    transcript.write("cli_event", event=ev)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ryanaparicio/Desktop/weight-space-learning/wsl/llm/conditions.py", line 50, in write
+    self.f.flush()
+    ~~~~~~~~~~~~^^
+OSError: [Errno 28] No space left on device
+
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds1-ms11  ACC=nan BWT=+nan  all=nan cost=$0.000 (sweep spent $104.85)  OSError: [Errno 28] No space left on device
+
+done in 92.1s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 18 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 18 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 18 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 18 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds1-ms11  ACC=0.813 BWT=-0.189  all=0.813 cost=$2.880 (sweep spent $107.73)  
+
+done in 438.6s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 19 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-last_ds1-ms11  ACC=0.788 BWT=-0.028  all=0.788 cost=$2.245 (sweep spent $109.97)  
+
+done in 488.7s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 20 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-head_ds1-ms11  ACC=0.777 BWT=-0.094  all=0.777 cost=$3.134 (sweep spent $113.11)  
+
+done in 523.8s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 21 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_ds2-ms12  ACC=0.802 BWT=-0.161  all=0.802 cost=$2.810 (sweep spent $115.92)  
+
+done in 463.4s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 22 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-last_ds2-ms12  ACC=0.799 BWT=-0.067  all=0.799 cost=$3.892 (sweep spent $119.81)  
+
+done in 719.1s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 23 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-mlp_merge-k10-o10-K25_fz-head_ds2-ms12  ACC=0.707 BWT=-0.028  all=0.708 cost=$1.867 (sweep spent $121.68)  
+
+done in 386.8s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 24 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_ds0-ms10  ACC=0.796 BWT=-0.128  all=0.797 cost=$1.508 (sweep spent $123.19)  
+
+done in 302.4s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 25 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-last_ds0-ms10  ACC=0.780 BWT=-0.067  all=0.780 cost=$2.684 (sweep spent $125.87)  
+
+done in 722.6s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 26 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-head_ds0-ms10  ACC=0.679 BWT=-0.111  all=0.680 cost=$0.534 (sweep spent $126.40)  
+
+done in 78.7s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 27 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_ds1-ms11  ACC=0.735 BWT=-0.217  all=0.735 cost=$2.156 (sweep spent $128.56)  
+
+done in 452.3s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 28 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-last_ds1-ms11  ACC=0.715 BWT=-0.111  all=0.716 cost=$2.538 (sweep spent $131.10)  
+
+done in 557.2s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 29 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-head_ds1-ms11  ACC=0.690 BWT=-0.122  all=0.691 cost=$1.278 (sweep spent $132.38)  
+
+done in 234.7s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 30 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_ds2-ms12  ACC=0.744 BWT=-0.222  all=0.744 cost=$1.705 (sweep spent $134.08)  
+
+done in 321.8s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 31 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-last_ds2-ms12  ACC=0.813 BWT=-0.089  all=0.813 cost=$1.724 (sweep spent $135.80)  
+
+done in 309.2s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 32 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-sklearn_digits-cnn_merge-k10-o10-K25_fz-head_ds2-ms12  ACC=0.687 BWT=-0.039  all=0.688 cost=$1.228 (sweep spent $137.03)  
+
+done in 235.2s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 3 already done, 1 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+[LLM 1/1] loop-llm-claude-opus-5-5-high_ext-sklearn_digits-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds0-ms10  ACC=nan BWT=+nan  all=0.733 cost=$2.457 (sweep spent $8.38)  
+
+done in 655.7s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 4 already done, 1 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+[LLM 1/1] loop-llm-claude-opus-5-5-high_ext-sklearn_digits-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds1-ms11  ACC=nan BWT=+nan  all=0.610 cost=$1.877 (sweep spent $10.26)  
+
+done in 463.5s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 5 already done, 1 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+[LLM 1/1] loop-llm-claude-opus-5-5-high_ext-sklearn_digits-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds2-ms12  ACC=nan BWT=+nan  all=0.404 cost=$2.422 (sweep spent $12.68)  
+
+done in 658.3s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 33 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds0-ms10  ACC=0.682 BWT=-0.310  all=0.682 cost=$2.368 (sweep spent $139.40)  
+
+done in 495.9s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 34 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-last_ds0-ms10  ACC=0.698 BWT=-0.182  all=0.698 cost=$2.592 (sweep spent $141.99)  
+
+done in 573.9s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 35 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-head_ds0-ms10  ACC=0.670 BWT=-0.195  all=0.670 cost=$2.354 (sweep spent $144.35)  
+
+done in 504.9s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 36 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds1-ms11  ACC=0.715 BWT=-0.362  all=0.715 cost=$4.809 (sweep spent $149.16)  
+
+done in 970.6s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 37 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-last_ds1-ms11  ACC=0.693 BWT=-0.237  all=0.693 cost=$4.133 (sweep spent $153.29)  
+
+done in 898.1s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 38 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-head_ds1-ms11  ACC=0.667 BWT=-0.260  all=0.667 cost=$3.499 (sweep spent $156.79)  
+
+done in 814.5s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 39 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_ds2-ms12  ACC=0.673 BWT=-0.272  all=0.673 cost=$6.006 (sweep spent $162.79)  
+
+done in 1300.2s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 40 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-last_ds2-ms12  ACC=0.593 BWT=-0.207  all=0.593 cost=$4.868 (sweep spent $167.66)  
+
+done in 993.6s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 41 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-mlp_merge-k10-o10-K25_fz-head_ds2-ms12  ACC=0.693 BWT=-0.073  all=0.693 cost=$2.680 (sweep spent $170.34)  
+
+done in 614.1s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 42 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds0-ms10  ACC=0.535 BWT=-0.320  all=0.535 cost=$4.283 (sweep spent $174.62)  
+
+done in 801.4s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 43 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-last_ds0-ms10  ACC=0.622 BWT=-0.323  all=0.622 cost=$3.775 (sweep spent $178.40)  
+
+done in 817.7s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 44 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-head_ds0-ms10  ACC=0.715 BWT=-0.240  all=0.715 cost=$7.426 (sweep spent $185.82)  
+
+done in 1170.2s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 45 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds1-ms11  ACC=0.623 BWT=-0.168  all=0.623 cost=$3.580 (sweep spent $189.40)  
+
+done in 671.2s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 46 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-last_ds1-ms11  ACC=0.665 BWT=-0.305  all=0.665 cost=$3.410 (sweep spent $192.81)  
+
+done in 588.9s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 47 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-head_ds1-ms11  ACC=0.645 BWT=-0.212  all=0.645 cost=$3.965 (sweep spent $196.78)  
+
+done in 636.2s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 48 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_ds2-ms12  ACC=0.660 BWT=-0.295  all=0.660 cost=$2.738 (sweep spent $199.52)  
+
+done in 443.8s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 49 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-last_ds2-ms12  ACC=0.679 BWT=-0.318  all=0.679 cost=$3.127 (sweep spent $202.64)  
+
+done in 498.7s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 50 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-synthetic-cnn_merge-k10-o10-K25_fz-head_ds2-ms12  ACC=0.718 BWT=-0.260  all=0.718 cost=$3.151 (sweep spent $205.79)  
+
+done in 604.5s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 6 already done, 1 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+[LLM 1/1] loop-llm-claude-opus-5-5-high_ext-synthetic-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds0-ms10  ACC=nan BWT=+nan  all=0.407 cost=$1.234 (sweep spent $13.92)  
+
+done in 328.6s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 7 already done, 1 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+[LLM 1/1] loop-llm-claude-opus-5-5-high_ext-synthetic-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds1-ms11  ACC=nan BWT=+nan  all=0.445 cost=$1.351 (sweep spent $15.27)  
+
+done in 335.3s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 8 already done, 1 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+[LLM 1/1] loop-llm-claude-opus-5-5-high_ext-synthetic-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds2-ms12  ACC=nan BWT=+nan  all=0.568 cost=$1.816 (sweep spent $17.09)  
+
+done in 443.5s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 51 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds0-ms10  ACC=0.672 BWT=-0.011  all=0.672 cost=$6.316 (sweep spent $212.11)  
+
+done in 1072.1s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 52 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds0-ms10  ACC=0.620 BWT=-0.177  all=0.620 cost=$4.994 (sweep spent $217.10)  
+
+done in 939.8s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 53 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-head_ds0-ms10  ACC=0.743 BWT=-0.054  all=0.743 cost=$1.395 (sweep spent $218.50)  
+
+done in 145.6s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 54 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds1-ms11  ACC=0.654 BWT=-0.034  all=0.654 cost=$6.983 (sweep spent $225.48)  
+
+done in 1114.9s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 55 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds1-ms11  ACC=0.698 BWT=-0.070  all=0.698 cost=$6.176 (sweep spent $231.66)  
+
+done in 964.3s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 56 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-head_ds1-ms11  ACC=0.754 BWT=-0.062  all=0.754 cost=$1.456 (sweep spent $233.11)  
+
+done in 192.2s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 57 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds2-ms12  ACC=0.532 BWT=-0.310  all=0.532 cost=$17.373 (sweep spent $250.49)  
+
+done in 3049.4s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 9 already done, 0 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 9 already done, 0 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 9 already done, 0 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 9 already done, 0 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 9 already done, 0 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_loop_opus', 9 already done, 0 to run -> results/ext_arch_datasets/loop_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/loop_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 58 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds0-ms10  ACC=0.504 BWT=-0.851  all=0.497 cost=$5.162 (sweep spent $255.65)  
+
+done in 1011.5s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 59 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ds0-ms10  ACC=0.520 BWT=-0.343  all=0.522 cost=$5.025 (sweep spent $260.67)  
+
+done in 916.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 60 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ds0-ms10  ACC=0.628 BWT=-0.270  all=0.629 cost=$2.399 (sweep spent $263.07)  
+
+done in 505.9s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 61 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds1-ms11  ACC=0.224 BWT=-0.868  all=0.227 cost=$1.736 (sweep spent $264.81)  cli: success: You've hit your session limit · resets 3:30am (America/Chicago)
+
+done in 330.9s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 61 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 61 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 61 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 61 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds1-ms11  ACC=0.414 BWT=-0.548  all=0.413 cost=$4.948 (sweep spent $269.76)  
+
+done in 918.5s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 62 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ds1-ms11  ACC=0.540 BWT=-0.387  all=0.538 cost=$6.905 (sweep spent $276.66)  
+
+done in 1390.7s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 63 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ds1-ms11  ACC=0.503 BWT=-0.336  all=0.499 cost=$1.264 (sweep spent $277.93)  cli: success: You've hit your session limit · resets 8:40pm (America/Chicago)
+
+done in 223.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 63 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ds1-ms11  ACC=0.560 BWT=-0.245  all=0.555 cost=$3.460 (sweep spent $281.39)  
+
+done in 669.1s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 64 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_ds2-ms12  ACC=0.367 BWT=-0.604  all=0.367 cost=$5.811 (sweep spent $287.20)  
+
+done in 1111.8s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 65 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-last_ds2-ms12  ACC=0.612 BWT=-0.225  all=0.613 cost=$3.891 (sweep spent $291.09)  
+
+done in 702.4s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 66 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-mnist1d-cnn_merge-k10-o10-K25_fz-head_ds2-ms12  ACC=0.599 BWT=-0.230  all=0.601 cost=$3.352 (sweep spent $294.44)  
+
+done in 693.3s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 67 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 67 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 67 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 67 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 67 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 67 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 67 already done, 0 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+
+done in 0.0s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 67 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds2-ms12  ACC=0.475 BWT=-0.902  all=0.475 cost=$0.436 (sweep spent $294.88)  cli: success: You've hit your session limit · resets 1:40am (America/Chicago)
+
+done in 7.7s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 67 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-last_ds2-ms12  ACC=0.659 BWT=-0.139  all=0.659 cost=$7.401 (sweep spent $302.28)  
+
+done in 1267.3s; results in results/ext_arch_datasets/merge_opus/runs.csv
+1 runs in sweep 'ext_merge_opus', 68 already done, 1 to run -> results/ext_arch_datasets/merge_opus/runs.csv
+[LLM 1/1] llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_fz-head_ds2-ms12  ACC=0.751 BWT=-0.065  all=0.751 cost=$1.956 (sweep spent $304.23)  
+
+done in 229.8s; results in results/ext_arch_datasets/merge_opus/runs.csv

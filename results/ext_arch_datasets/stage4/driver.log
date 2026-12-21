@@ -1,0 +1,7 @@
+2026-12-07 14:22:40  [1/2] ext_merge_opus.yaml mnist1d/mlp full seed 0
+2026-12-07 14:37:21    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds0-ms10: all=0.477 $3.99 14.6 min
+2026-12-07 14:37:21    stage 4 so far: $3.99 / 0.24 h  (stop at $38 / 2.2 h)
+2026-12-07 14:37:21  [2/2] ext_loop_opus.yaml mnist1d/mlp  seed 0
+2026-12-07 14:47:39    loop-llm-claude-opus-5-5-high_ext-mnist1d-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds0-ms10: all=0.393 $2.59 10.2 min
+2026-12-07 14:47:39    stage 4 so far: $6.59 / 0.42 h  (stop at $38 / 2.2 h)
+2026-12-07 14:47:39  stage 4 DONE: $6.59 nominal, 0.42 h

@@ -1,0 +1,2 @@
+run_id,ext_cell,freeze_regime,data_seed,sum_cost_usd,wall_min,cap_usd,cap_min,flag,note
+llm-C2-claude-opus-5-5-high_ext-fashion14-mlp_merge-k10-o10-K25_ds2-ms12,fashion14/mlp,full,2.0,17.37273,50.8,15,60,over cap,"kept in results (README Amendment 2, 2026-12-20); stage 6 stopped here on 2026-12-08"

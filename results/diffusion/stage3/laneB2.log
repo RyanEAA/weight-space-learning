@@ -1,0 +1,13 @@
+[12-07 19:49:47] b_reg_lora_lr3e-3 split_mnist seed 2 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+[12-07 19:49:51] task 0 classes (0, 1): 11399 training examples
+[12-07 20:00:17]   [hnet t0] step 1000/4000 loss 0.0273 (624s)
+[12-07 20:10:34]   [hnet t0] step 2000/4000 loss 0.0203 (1242s)
+[12-07 20:22:55]   [hnet t0] step 3000/4000 loss 0.0211 (1983s)
+[12-07 20:33:54]   [hnet t0] step 4000/4000 loss 0.0191 (2642s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 20:35:36]   quality after task 0, task 0: eval_acc 0.954, fid_val 35.589, fid_test 32.534
+[12-07 20:35:40] task 0 done: train 44.0 min, quality eval 103s
+[12-07 20:35:40] task 1 classes (2, 3): 10880 training examples

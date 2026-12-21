@@ -1,0 +1,275 @@
+[02:27] launch (free 19G swap 2.31M): .venv/bin/python -m cl_diffusion.run_gen --seed 1 --method b_reg --tag _lora_lr3e-3 --cfg {"design":"lora","lr_later":3e-3,"beta":0.01}
+[12-20 02:27:13] b_reg_lora_lr3e-3 split_mnist seed 1 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+[12-20 02:27:14] task 0: loaded checkpoint
+[12-20 02:27:14] task 1: loaded checkpoint
+[12-20 02:27:14] task 2: loaded checkpoint
+[12-20 02:27:14] task 3: loaded checkpoint
+[12-20 02:27:14] task 4: loaded checkpoint
+[12-20 02:27:14] finished
+[02:27] launch (free 19G swap 438.62M): .venv/bin/python -m cl_diffusion.run_gen --seed 1 --method b_embed_only --tag _lora_lr3e-3 --cfg {"design":"lora","lr_later":3e-3,"beta":0.01}
+[12-20 02:27:16] b_embed_only_lora_lr3e-3 split_mnist seed 1 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+[12-20 02:27:17] task 0: loaded checkpoint
+[12-20 02:27:17] task 1: loaded checkpoint
+[12-20 02:27:17] task 2: loaded checkpoint
+[12-20 02:27:17] task 3: loaded checkpoint
+[12-20 02:27:17] task 4: loaded checkpoint
+[12-20 02:27:17] finished
+[02:27] launch (free 19G swap 721.31M): .venv/bin/python -m cl_diffusion.run_b2 --seed 1 --gen b_reg_lora_lr3e-3
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 1 match after task 0: pair acc {'0': 0.965}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 1 match after task 1: pair acc {'0': 0.942, '1': 0.9665}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 1 match after task 2: pair acc {'0': 0.9685, '1': 0.891, '2': 0.947}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 1 match after task 3: pair acc {'0': 0.928, '1': 0.877, '2': 0.9205, '3': 0.9295}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 1 match after task 4: pair acc {'0': 0.9435, '1': 0.896, '2': 0.926, '3': 0.915, '4': 0.6445}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 1 chosen on validation: {'sampling': 'w2_N16_mean', 'sdedit': 't0600_match', 'diffusion_classifier': 'nt32'}; B2 = sampling
+b_reg_lora_lr3e-3 seed 1 test: {"sampling": {"CL3": 0.956, "task_inference": 0.9591, "CL2": 0.9846, "CL1_oracle_task": 0.9928}, "sdedit": {"CL3": 0.7602, "task_inference": 0.7929, "CL2": 0.8963, "CL1_oracle_task": 0.9277}, "diffusion_classifier": {"CL3": 0.8948, "task_inference": 0.9218, "CL2": 0.9425, "CL1_oracle_task": 0.9663}, "b2": {"CL3": 0.956, "task_inference": 0.9591, "CL2": 0.9846, "CL1_oracle_task": 0.9928}}
+[03:37] launch (free 17G swap 2610.25M): .venv/bin/python -m cl_diffusion.run_b2 --seed 1 --gen b_embed_only_lora_lr3e-3
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 1 match after task 0: pair acc {'0': 0.965}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 1 match after task 1: pair acc {'0': 0.8105, '1': 0.729}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 1 match after task 2: pair acc {'0': 0.8555, '1': 0.5775, '2': 0.6455}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 1 match after task 3: pair acc {'0': 0.8395, '1': 0.5115, '2': 0.4705, '3': 0.727}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 1 match after task 4: pair acc {'0': 0.858, '1': 0.4315, '2': 0.3505, '3': 0.658, '4': 0.6635}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 1 chosen on validation: {'sampling': 'w0_N16_max', 'sdedit': 't0600_mse', 'diffusion_classifier': 'nt32'}; B2 = sampling
+b_embed_only_lora_lr3e-3 seed 1 test: {"sampling": {"CL3": 0.239, "task_inference": 0.3056, "CL2": 0.5623, "CL1_oracle_task": 0.6362}, "sdedit": {"CL3": 0.2014, "task_inference": 0.2859, "CL2": 0.5837, "CL1_oracle_task": 0.5989}, "diffusion_classifier": {"CL3": 0.33, "task_inference": 0.4433, "CL2": 0.633, "CL1_oracle_task": 0.6389}, "b2": {"CL3": 0.239, "task_inference": 0.3056, "CL2": 0.5623, "CL1_oracle_task": 0.6362}}
+[04:35] launch (free 18G swap 2532.88M): .venv/bin/python -m cl_diffusion.run_replay --seed 1 --source b_reg_lora_lr3e-3
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_reg_lora_lr3e-3 task 1: 10880 samples in 121s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_reg_lora_lr3e-3 task 2: 10137 samples in 93s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_reg_lora_lr3e-3 task 3: 10965 samples in 114s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_reg_lora_lr3e-3 task 4: 10620 samples in 120s
+b_reg_lora_lr3e-3 seed 1 CL1: ACC 0.9928 BWT -0.0060 (17s)
+b_reg_lora_lr3e-3 seed 1 CL2: ACC 0.9431 BWT -0.0629 (15s)
+b_reg_lora_lr3e-3 seed 1 CL3: ACC 0.8850 BWT -0.1343 (16s)
+[04:43] GUARD wait: free 16G swap 4376.75M
+[04:45] launch (free 16G swap 3792.62M): .venv/bin/python -m cl_diffusion.run_replay --seed 1 --source b_embed_only_lora_lr3e-3
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 1: 10880 samples in 93s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 2: 10137 samples in 116s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 3: 10965 samples in 125s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 4: 10620 samples in 121s
+b_embed_only_lora_lr3e-3 seed 1 CL1: ACC 0.7532 BWT -0.3051 (16s)
+b_embed_only_lora_lr3e-3 seed 1 CL2: ACC 0.7612 BWT -0.2906 (24s)
+b_embed_only_lora_lr3e-3 seed 1 CL3: ACC 0.3046 BWT -0.8594 (25s)
+[04:54] GUARD wait: free 15G swap 4819.06M
+[04:56] launch (free 17G swap 3195.12M): .venv/bin/python -m cl_diffusion.run_gen --seed 2 --method b_reg --tag _lora_lr3e-3 --cfg {"design":"lora","lr_later":3e-3,"beta":0.01}
+[12-20 04:56:13] b_reg_lora_lr3e-3 split_mnist seed 2 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+[12-20 04:56:14] task 0: loaded checkpoint
+[12-20 04:56:14] task 1 classes (2, 3): 10880 training examples
+[12-20 04:59:18]   [hnet t1] step 1000/4000 loss 0.0295 reg 1.654e+01 (184s)
+[12-20 05:01:36]   [hnet t1] step 2000/4000 loss 0.0270 reg 6.330e+00 (322s)
+[12-20 05:03:11]   [hnet t1] step 3000/4000 loss 0.0270 reg 4.929e+00 (416s)
+[12-20 05:04:43]   [hnet t1] step 4000/4000 loss 0.0292 reg 3.950e+00 (508s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 05:04:50]   quality after task 1, task 0: eval_acc 0.950, fid_val 33.490, fid_test 30.036
+[12-20 05:04:56]   quality after task 1, task 1: eval_acc 0.834, fid_val 47.724, fid_test 46.056
+[12-20 05:04:56] task 1 done: train 8.5 min, quality eval 13s
+[12-20 05:04:56] task 2 classes (4, 5): 10137 training examples
+[12-20 05:06:29]   [hnet t2] step 1000/4000 loss 0.0297 reg 1.132e+01 (93s)
+[12-20 05:08:02]   [hnet t2] step 2000/4000 loss 0.0289 reg 5.865e+00 (186s)
+[12-20 05:09:35]   [hnet t2] step 3000/4000 loss 0.0261 reg 4.794e+00 (279s)
+[12-20 05:11:08]   [hnet t2] step 4000/4000 loss 0.0272 reg 4.275e+00 (372s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 05:11:15]   quality after task 2, task 0: eval_acc 0.947, fid_val 36.505, fid_test 32.903
+[12-20 05:11:21]   quality after task 2, task 1: eval_acc 0.863, fid_val 37.485, fid_test 35.989
+[12-20 05:11:28]   quality after task 2, task 2: eval_acc 0.729, fid_val 136.564, fid_test 140.447
+[12-20 05:11:28] task 2 done: train 6.2 min, quality eval 19s
+[12-20 05:11:28] task 3 classes (6, 7): 10965 training examples
+[12-20 05:13:02]   [hnet t3] step 1000/4000 loss 0.0266 reg 1.012e+01 (94s)
+[12-20 05:14:35]   [hnet t3] step 2000/4000 loss 0.0269 reg 5.887e+00 (187s)
+[12-20 05:16:10]   [hnet t3] step 3000/4000 loss 0.0261 reg 5.294e+00 (282s)
+[12-20 05:17:45]   [hnet t3] step 4000/4000 loss 0.0250 reg 4.977e+00 (377s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 05:17:52]   quality after task 3, task 0: eval_acc 0.942, fid_val 37.656, fid_test 34.162
+[12-20 05:17:58]   quality after task 3, task 1: eval_acc 0.839, fid_val 42.266, fid_test 41.074
+[12-20 05:18:05]   quality after task 3, task 2: eval_acc 0.690, fid_val 151.730, fid_test 155.587
+[12-20 05:18:11]   quality after task 3, task 3: eval_acc 0.104, fid_val 405.399, fid_test 400.198
+[12-20 05:18:11] task 3 done: train 6.3 min, quality eval 26s
+[12-20 05:18:11] task 4 classes (8, 9): 10620 training examples
+[12-20 05:19:46]   [hnet t4] step 1000/4000 loss 0.0282 reg 7.110e+00 (94s)
+[12-20 05:21:20]   [hnet t4] step 2000/4000 loss 0.0281 reg 5.096e+00 (189s)
+[12-20 05:22:55]   [hnet t4] step 3000/4000 loss 0.0290 reg 4.940e+00 (284s)
+[12-20 05:24:30]   [hnet t4] step 4000/4000 loss 0.0277 reg 4.650e+00 (379s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 05:24:37]   quality after task 4, task 0: eval_acc 0.934, fid_val 41.619, fid_test 38.190
+[12-20 05:24:43]   quality after task 4, task 1: eval_acc 0.817, fid_val 47.542, fid_test 46.652
+[12-20 05:24:49]   quality after task 4, task 2: eval_acc 0.703, fid_val 145.902, fid_test 149.257
+[12-20 05:24:56]   quality after task 4, task 3: eval_acc 0.090, fid_val 414.544, fid_test 409.290
+[12-20 05:25:02]   quality after task 4, task 4: eval_acc 0.178, fid_val 278.723, fid_test 299.135
+[12-20 05:25:03] task 4 done: train 6.3 min, quality eval 33s
+[12-20 05:25:03] finished
+[05:25] launch (free 17G swap 2499.06M): .venv/bin/python -m cl_diffusion.run_gen --seed 2 --method b_embed_only --tag _lora_lr3e-3 --cfg {"design":"lora","lr_later":3e-3,"beta":0.01}
+[12-20 05:25:04] b_embed_only_lora_lr3e-3 split_mnist seed 2 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+[12-20 05:25:05] task 0: copied from b_reg_lora_lr3e-3 (identical training)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 05:25:11]   quality after task 0, task 0: eval_acc 0.954, fid_val 35.589, fid_test 32.534
+[12-20 05:25:11] task 0 done: train 44.0 min, quality eval 7s
+[12-20 05:25:11] task 1 classes (2, 3): 10880 training examples
+[12-20 05:26:44]   [hnet t1] step 1000/4000 loss 0.0348 (92s)
+[12-20 05:28:16]   [hnet t1] step 2000/4000 loss 0.0328 (184s)
+[12-20 05:29:49]   [hnet t1] step 3000/4000 loss 0.0329 (277s)
+[12-20 05:31:25]   [hnet t1] step 4000/4000 loss 0.0357 (373s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 05:31:31]   quality after task 1, task 0: eval_acc 0.948, fid_val 34.656, fid_test 31.124
+[12-20 05:31:38]   quality after task 1, task 1: eval_acc 0.039, fid_val 1118.807, fid_test 1112.842
+[12-20 05:31:38] task 1 done: train 6.2 min, quality eval 13s
+[12-20 05:31:38] task 2 classes (4, 5): 10137 training examples
+[12-20 05:33:07]   [hnet t2] step 1000/4000 loss 0.0347 (90s)
+[12-20 05:34:37]   [hnet t2] step 2000/4000 loss 0.0340 (179s)
+[12-20 05:36:06]   [hnet t2] step 3000/4000 loss 0.0317 (269s)
+[12-20 05:37:36]   [hnet t2] step 4000/4000 loss 0.0326 (358s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 05:37:43]   quality after task 2, task 0: eval_acc 0.943, fid_val 37.935, fid_test 34.220
+[12-20 05:37:49]   quality after task 2, task 1: eval_acc 0.033, fid_val 1116.617, fid_test 1111.606
+[12-20 05:37:56]   quality after task 2, task 2: eval_acc 0.006, fid_val 924.886, fid_test 933.560
+[12-20 05:37:56] task 2 done: train 6.0 min, quality eval 19s
+[12-20 05:37:56] task 3 classes (6, 7): 10965 training examples
+[12-20 05:39:25]   [hnet t3] step 1000/4000 loss 0.0292 (90s)
+[12-20 05:40:57]   [hnet t3] step 2000/4000 loss 0.0297 (181s)
+[12-20 05:42:27]   [hnet t3] step 3000/4000 loss 0.0292 (271s)
+[12-20 05:43:56]   [hnet t3] step 4000/4000 loss 0.0282 (361s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 05:44:03]   quality after task 3, task 0: eval_acc 0.941, fid_val 40.007, fid_test 36.371
+[12-20 05:44:09]   quality after task 3, task 1: eval_acc 0.036, fid_val 1100.104, fid_test 1095.729
+[12-20 05:44:16]   quality after task 3, task 2: eval_acc 0.006, fid_val 939.470, fid_test 947.829
+[12-20 05:44:22]   quality after task 3, task 3: eval_acc 0.012, fid_val 740.604, fid_test 735.469
+[12-20 05:44:22] task 3 done: train 6.0 min, quality eval 26s
+[12-20 05:44:22] task 4 classes (8, 9): 10620 training examples
+[12-20 05:45:52]   [hnet t4] step 1000/4000 loss 0.0324 (89s)
+[12-20 05:47:21]   [hnet t4] step 2000/4000 loss 0.0321 (179s)
+[12-20 05:48:51]   [hnet t4] step 3000/4000 loss 0.0328 (269s)
+[12-20 05:50:21]   [hnet t4] step 4000/4000 loss 0.0315 (358s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 05:50:27]   quality after task 4, task 0: eval_acc 0.929, fid_val 44.276, fid_test 40.654
+[12-20 05:50:34]   quality after task 4, task 1: eval_acc 0.036, fid_val 1102.962, fid_test 1097.410
+[12-20 05:50:40]   quality after task 4, task 2: eval_acc 0.006, fid_val 944.549, fid_test 952.739
+[12-20 05:50:47]   quality after task 4, task 3: eval_acc 0.025, fid_val 743.914, fid_test 738.872
+[12-20 05:50:53]   quality after task 4, task 4: eval_acc 0.016, fid_val 752.783, fid_test 794.626
+[12-20 05:50:53] task 4 done: train 6.0 min, quality eval 32s
+[12-20 05:50:53] finished
+[05:50] launch (free 17G swap 2435.06M): .venv/bin/python -m cl_diffusion.run_b2 --seed 2 --gen b_reg_lora_lr3e-3
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 2 match after task 0: pair acc {'0': 0.99}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 2 match after task 1: pair acc {'0': 0.937, '1': 0.861}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 2 match after task 2: pair acc {'0': 0.8035, '1': 0.854, '2': 0.9045}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 2 match after task 3: pair acc {'0': 0.835, '1': 0.8595, '2': 0.891, '3': 0.6315}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 2 match after task 4: pair acc {'0': 0.4975, '1': 0.789, '2': 0.8115, '3': 0.5915, '4': 0.6205}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_reg_lora_lr3e-3 seed 2 chosen on validation: {'sampling': 'w2_N4_max', 'sdedit': 't0600_mse', 'diffusion_classifier': 'nt32'}; B2 = sampling
+b_reg_lora_lr3e-3 seed 2 test: {"sampling": {"CL3": 0.5946, "task_inference": 0.6023, "CL2": 0.8767, "CL1_oracle_task": 0.9495}, "sdedit": {"CL3": 0.4403, "task_inference": 0.4945, "CL2": 0.7013, "CL1_oracle_task": 0.7796}, "diffusion_classifier": {"CL3": 0.7678, "task_inference": 0.8082, "CL2": 0.8727, "CL1_oracle_task": 0.9315}, "b2": {"CL3": 0.5946, "task_inference": 0.6023, "CL2": 0.8767, "CL1_oracle_task": 0.9495}}
+[06:25] launch (free 17G swap 2371.06M): .venv/bin/python -m cl_diffusion.run_b2 --seed 2 --gen b_embed_only_lora_lr3e-3
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 2 match after task 0: pair acc {'0': 0.99}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 2 match after task 1: pair acc {'0': 0.8465, '1': 0.8125}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 2 match after task 2: pair acc {'0': 0.806, '1': 0.6565, '2': 0.766}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 2 match after task 3: pair acc {'0': 0.6935, '1': 0.531, '2': 0.4165, '3': 0.7885}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 2 match after task 4: pair acc {'0': 0.81, '1': 0.558, '2': 0.3405, '3': 0.7375, '4': 0.783}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 2 chosen on validation: {'sampling': 'w2_N1_max', 'sdedit': 't0400_mse', 'diffusion_classifier': 'nt32'}; B2 = sdedit
+b_embed_only_lora_lr3e-3 seed 2 test: {"sampling": {"CL3": 0.1577, "task_inference": 0.1658, "CL2": 0.7709, "CL1_oracle_task": 0.7422}, "sdedit": {"CL3": 0.1724, "task_inference": 0.2653, "CL2": 0.5708, "CL1_oracle_task": 0.5814}, "diffusion_classifier": {"CL3": 0.3068, "task_inference": 0.4255, "CL2": 0.6373, "CL1_oracle_task": 0.6447}, "b2": {"CL3": 0.1724, "task_inference": 0.2653, "CL2": 0.5708, "CL1_oracle_task": 0.5814}}
+[06:58] launch (free 18G swap 2281.56M): .venv/bin/python -m cl_diffusion.run_replay --seed 2 --source b_reg_lora_lr3e-3
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_reg_lora_lr3e-3 task 1: 10880 samples in 70s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_reg_lora_lr3e-3 task 2: 10137 samples in 66s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_reg_lora_lr3e-3 task 3: 10965 samples in 71s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_reg_lora_lr3e-3 task 4: 10620 samples in 69s
+b_reg_lora_lr3e-3 seed 2 CL1: ACC 0.9745 BWT -0.0283 (13s)
+b_reg_lora_lr3e-3 seed 2 CL2: ACC 0.8814 BWT -0.1389 (11s)
+b_reg_lora_lr3e-3 seed 2 CL3: ACC 0.5713 BWT -0.5263 (11s)
+[07:03] launch (free 18G swap 2265.56M): .venv/bin/python -m cl_diffusion.run_replay --seed 2 --source b_embed_only_lora_lr3e-3
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 1: 10880 samples in 70s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 2: 10137 samples in 66s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 3: 10965 samples in 71s
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+  replay set b_embed_only_lora_lr3e-3 task 4: 10620 samples in 69s
+b_embed_only_lora_lr3e-3 seed 2 CL1: ACC 0.7733 BWT -0.2795 (12s)
+b_embed_only_lora_lr3e-3 seed 2 CL2: ACC 0.7430 BWT -0.3144 (11s)
+b_embed_only_lora_lr3e-3 seed 2 CL3: ACC 0.2511 BWT -0.9283 (13s)
+LANE_B_DONE

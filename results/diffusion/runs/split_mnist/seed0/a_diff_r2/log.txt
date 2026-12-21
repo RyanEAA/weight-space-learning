@@ -1,0 +1,51 @@
+[12-07 14:02:10] a_diff_r2 split_mnist seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 2.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 14:02:11] task 0: copied from a_diff (identical training)
+[12-07 14:02:23]   quality after task 0, task 0: eval_acc 0.959, fid_val 10.338, fid_test 10.684
+[12-07 14:02:23] task 0 done: train 20.1 min, quality eval 11s
+[12-07 14:02:23] task 1 classes (2, 3): 10880 training examples
+[12-07 14:04:19]   [a_diff t1] replay set 10880 samples of classes 0-1 in 117s
+[12-07 14:13:56]   [a_diff t1] step 1000/4000 loss 0.0225 (576s)
+[12-07 14:23:10]   [a_diff t1] step 2000/4000 loss 0.0224 (1130s)
+[12-07 14:32:02]   [a_diff t1] step 3000/4000 loss 0.0216 (1661s)
+[12-07 14:47:29]   [a_diff t1] step 4000/4000 loss 0.0214 (2588s)
+[12-07 14:47:47]   quality after task 1, task 0: eval_acc 0.939, fid_val 20.816, fid_test 21.962
+[12-07 14:48:05]   quality after task 1, task 1: eval_acc 0.955, fid_val 14.942, fid_test 16.056
+[12-07 14:48:06] task 1 done: train 43.1 min, quality eval 37s
+[12-07 14:48:06] finished
+[12-07 15:36:13] a_diff_r2 split_mnist seed 0 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 2.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 15:36:15] task 0: loaded checkpoint
+[12-07 15:36:15] task 1: loaded checkpoint
+[12-07 15:36:15] task 2 classes (4, 5): 10137 training examples
+[12-07 15:39:25]   [a_diff t2] replay set 10137 samples of classes 0-3 in 190s
+[12-07 15:56:53]   [a_diff t2] step 1000/4000 loss 0.0248 (1047s)
+[12-07 16:15:42]   [a_diff t2] step 2000/4000 loss 0.0254 (2176s)
+[12-07 16:32:04]   [a_diff t2] step 3000/4000 loss 0.0251 (3158s)
+[12-07 16:46:34]   [a_diff t2] step 4000/4000 loss 0.0250 (4027s)
+[12-07 16:46:48]   quality after task 2, task 0: eval_acc 0.947, fid_val 26.537, fid_test 27.656
+[12-07 16:47:01]   quality after task 2, task 1: eval_acc 0.943, fid_val 25.489, fid_test 26.821
+[12-07 16:47:15]   quality after task 2, task 2: eval_acc 0.947, fid_val 15.547, fid_test 13.705
+[12-07 16:47:15] task 2 done: train 67.1 min, quality eval 41s
+[12-07 16:47:15] task 3 classes (6, 7): 10965 training examples
+[12-07 16:50:25]   [a_diff t3] replay set 10965 samples of classes 0-5 in 190s
+[12-07 17:05:27]   [a_diff t3] step 1000/4000 loss 0.0248 (902s)
+[12-07 17:18:55]   [a_diff t3] step 2000/4000 loss 0.0251 (1710s)
+[12-07 17:34:20]   [a_diff t3] step 3000/4000 loss 0.0259 (2635s)
+[12-07 17:49:24]   [a_diff t3] step 4000/4000 loss 0.0247 (3539s)
+[12-07 17:49:37]   quality after task 3, task 0: eval_acc 0.915, fid_val 45.492, fid_test 45.854
+[12-07 17:49:51]   quality after task 3, task 1: eval_acc 0.925, fid_val 43.074, fid_test 44.990
+[12-07 17:50:04]   quality after task 3, task 2: eval_acc 0.927, fid_val 27.987, fid_test 25.678
+[12-07 17:50:17]   quality after task 3, task 3: eval_acc 0.973, fid_val 11.427, fid_test 12.294
+[12-07 17:50:18] task 3 done: train 59.0 min, quality eval 53s
+[12-07 17:50:18] task 4 classes (8, 9): 10620 training examples
+[12-07 17:52:50]   [a_diff t4] replay set 10620 samples of classes 0-7 in 153s
+[12-07 18:08:03]   [a_diff t4] step 1000/4000 loss 0.0244 (913s)
+[12-07 18:23:03]   [a_diff t4] step 2000/4000 loss 0.0238 (1813s)
+[12-07 18:38:38]   [a_diff t4] step 3000/4000 loss 0.0243 (2748s)
+[12-07 18:53:30]   [a_diff t4] step 4000/4000 loss 0.0230 (3640s)
+[12-07 18:53:47]   quality after task 4, task 0: eval_acc 0.910, fid_val 54.683, fid_test 54.990
+[12-07 18:53:59]   quality after task 4, task 1: eval_acc 0.913, fid_val 54.967, fid_test 54.637
+[12-07 18:54:11]   quality after task 4, task 2: eval_acc 0.916, fid_val 32.455, fid_test 30.141
+[12-07 18:54:23]   quality after task 4, task 3: eval_acc 0.949, fid_val 21.129, fid_test 21.322
+[12-07 18:54:36]   quality after task 4, task 4: eval_acc 0.948, fid_val 13.848, fid_test 14.195
+[12-07 18:54:36] task 4 done: train 60.7 min, quality eval 66s
+[12-07 18:54:36] finished

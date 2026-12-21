@@ -1,0 +1,54 @@
+{
+ "method": "b_reg",
+ "tag": "_lora_lr3e-3",
+ "seed": 2,
+ "dataset": "split_mnist",
+ "cfg": {
+  "steps": 4000,
+  "lr": 0.0003,
+  "bs": 128,
+  "ratio": 1.0,
+  "beta": 0.01,
+  "te_dim": 32,
+  "vae_steps": 4000,
+  "design": "lora",
+  "lr_later": 0.003
+ },
+ "tasks": {
+  "0": {
+   "train_s": 2641.6657049655914,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.019068166334182023,
+   "quality_eval_s": 102.77822303771973
+  },
+  "1": {
+   "train_s": 508.4089448451996,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.029155684635043144,
+   "quality_eval_s": 12.966544151306152
+  },
+  "2": {
+   "train_s": 372.39440417289734,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.027227640338242053,
+   "quality_eval_s": 19.478859186172485
+  },
+  "3": {
+   "train_s": 377.15378975868225,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.025002660416066646,
+   "quality_eval_s": 25.99215793609619
+  },
+  "4": {
+   "train_s": 378.8108298778534,
+   "steps": 4000,
+   "batch": 128,
+   "final_loss": 0.027733969315886498,
+   "quality_eval_s": 32.50350618362427
+  }
+ }
+}

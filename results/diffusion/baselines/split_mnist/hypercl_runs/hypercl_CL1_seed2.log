@@ -1,0 +1,111 @@
+/Users/ryanaparicio/Desktop/weight-space-learning/third_party/hypercl/mnist/../utils/optim_step.py:291: UserWarning: This overload of add_ is deprecated:
+	add_(Number alpha, Tensor other)
+Consider using one of the following signatures instead:
+	add_(Tensor other, *, Number alpha = 1) (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/python_arg_parser.cpp:1833.)
+  exp_avg.mul_(beta1).add_(1 - beta1, grad)
+Creating data handlers for SplitMNIST tasks ...
+Reading MNIST dataset ...
+Elapsed time to read dataset: 0.236061 sec
+Created SplitMNIST task with labels [0, 1] and 12665 train, 2115 test and 0 val samples.
+Reading MNIST dataset ...
+Elapsed time to read dataset: 0.130237 sec
+Created SplitMNIST task with labels [2, 3] and 12089 train, 2042 test and 0 val samples.
+Reading MNIST dataset ...
+Elapsed time to read dataset: 0.097882 sec
+Created SplitMNIST task with labels [4, 5] and 11263 train, 1874 test and 0 val samples.
+Reading MNIST dataset ...
+Elapsed time to read dataset: 0.069016 sec
+Created SplitMNIST task with labels [6, 7] and 12183 train, 1986 test and 0 val samples.
+Reading MNIST dataset ...
+Elapsed time to read dataset: 0.067657 sec
+Created SplitMNIST task with labels [8, 9] and 11800 train, 1983 test and 0 val samples.
+Creating data handlers for SplitMNIST tasks ... Done
+Created output folder /Users/ryanaparicio/Desktop/weight-space-learning/results/diffusion/baselines/split_mnist/hypercl_runs/hypercl_CL1_seed2.
+Using cuda: False
+Training final classifier ...
+For the Classifier: 
+Creating an MLP with 478410 weights.
+Constructed MLP with shapes:  [[400, 784], [400], [400, 400], [400], [10, 400], [10]]
+Constructed hypernetwork with 465672 parameters (465192 network weights + 480 task embedding weights).
+The hypernetwork has a total of 478410 outputs.
+Created classifier Hypernetwork with ratio:  0.9733743023766226
+Training MNIST (task inference) classifier ...
+Training classifier on data handler:  0
+Training step 0: Classifier Accuracy: 46.875 (on current training batch).
+Training step 200: Classifier Accuracy: 100.000 (on current training batch).
+Training step 400: Classifier Accuracy: 100.000 (on current training batch).
+Training step 600: Classifier Accuracy: 100.000 (on current training batch).
+Training step 800: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1000: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1200: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1400: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1600: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1800: Classifier Accuracy: 100.000 (on current training batch).
+Testing task:  0
+Accuracy of task:  0  %  tensor(99.9527)
+Training classifier on data handler:  1
+Training step 0: Classifier Accuracy: 41.406 (on current training batch).
+Training step 200: Classifier Accuracy: 99.219 (on current training batch).
+Training step 400: Classifier Accuracy: 100.000 (on current training batch).
+Training step 600: Classifier Accuracy: 99.219 (on current training batch).
+Training step 800: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1000: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1200: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1400: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1600: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1800: Classifier Accuracy: 100.000 (on current training batch).
+Testing task:  1
+Accuracy of task:  1  %  tensor(99.5592)
+Training classifier on data handler:  2
+Training step 0: Classifier Accuracy: 46.875 (on current training batch).
+Training step 200: Classifier Accuracy: 100.000 (on current training batch).
+Training step 400: Classifier Accuracy: 100.000 (on current training batch).
+Training step 600: Classifier Accuracy: 100.000 (on current training batch).
+Training step 800: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1000: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1200: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1400: Classifier Accuracy: 99.219 (on current training batch).
+Training step 1600: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1800: Classifier Accuracy: 100.000 (on current training batch).
+Testing task:  2
+Accuracy of task:  2  %  tensor(99.8399)
+Training classifier on data handler:  3
+Training step 0: Classifier Accuracy: 52.344 (on current training batch).
+Training step 200: Classifier Accuracy: 100.000 (on current training batch).
+Training step 400: Classifier Accuracy: 100.000 (on current training batch).
+Training step 600: Classifier Accuracy: 100.000 (on current training batch).
+Training step 800: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1000: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1200: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1400: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1600: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1800: Classifier Accuracy: 100.000 (on current training batch).
+Testing task:  3
+Accuracy of task:  3  %  tensor(99.8489)
+Training classifier on data handler:  4
+Training step 0: Classifier Accuracy: 52.344 (on current training batch).
+Training step 200: Classifier Accuracy: 98.438 (on current training batch).
+Training step 400: Classifier Accuracy: 100.000 (on current training batch).
+Training step 600: Classifier Accuracy: 99.219 (on current training batch).
+Training step 800: Classifier Accuracy: 99.219 (on current training batch).
+Training step 1000: Classifier Accuracy: 98.438 (on current training batch).
+Training step 1200: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1400: Classifier Accuracy: 100.000 (on current training batch).
+Training step 1600: Classifier Accuracy: 99.219 (on current training batch).
+Training step 1800: Classifier Accuracy: 100.000 (on current training batch).
+Testing task:  4
+Accuracy of task:  4  %  tensor(99.3444)
+Testing final classifier ...
+Testing task:  0
+Accuracy of task:  0  %  tensor(99.9527)
+Testing task:  1
+Accuracy of task:  1  %  tensor(99.7062)
+Testing task:  2
+Accuracy of task:  2  %  tensor(99.8399)
+Testing task:  3
+Accuracy of task:  3  %  tensor(99.8489)
+Testing task:  4
+Accuracy of task:  4  %  tensor(99.3444)
+Overall mean acc:  tensor(99.7384)
+[0.8037825059101654, 0.7835455435847208, 0.8004268943436499, 0.8056394763343404, 0.8068582955118508] 0.8000505431369455
+Program finished successfully.

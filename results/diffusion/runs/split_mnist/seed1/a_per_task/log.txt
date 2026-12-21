@@ -1,0 +1,53 @@
+[12-07 17:17:44] a_per_task split_mnist seed 1 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 17:17:58]   eval-classifier epoch 0: val acc 0.9747
+[12-07 17:18:12]   eval-classifier epoch 1: val acc 0.9815
+[12-07 17:18:26]   eval-classifier epoch 2: val acc 0.9857
+[12-07 17:18:42]   eval-classifier epoch 3: val acc 0.9887
+[12-07 17:18:59]   eval-classifier epoch 4: val acc 0.9888
+[12-07 17:18:59] evaluation classifier split_mnist seed 1: {'val_acc': 0.9888314719119853, 'test_acc_all_classes': 0.9897, 'train_s': 75.5, 'n_params': 421642}
+[12-07 17:19:00] task 0 classes (0, 1): 11399 training examples
+[12-07 17:25:01]   step 1000/4000 loss 0.0282 (360s)
+[12-07 17:31:06]   step 2000/4000 loss 0.0207 (725s)
+[12-07 17:37:12]   step 3000/4000 loss 0.0195 (1091s)
+[12-07 17:43:07]   step 4000/4000 loss 0.0194 (1446s)
+[12-07 17:43:24]   quality after task 0, task 0: eval_acc 0.974, fid_val 19.079, fid_test 19.467
+[12-07 17:43:25] task 0 done: train 24.1 min, quality eval 18s
+[12-07 17:43:25] task 1 classes (2, 3): 10880 training examples
+[12-07 17:49:19]   step 1000/4000 loss 0.0362 (354s)
+[12-07 17:54:51]   step 2000/4000 loss 0.0300 (686s)
+[12-07 18:00:59]   step 3000/4000 loss 0.0280 (1054s)
+[12-07 18:07:22]   step 4000/4000 loss 0.0265 (1436s)
+[12-07 18:07:39]   quality after task 1, task 0: eval_acc 0.965, fid_val 17.823, fid_test 18.454
+[12-07 18:07:55]   quality after task 1, task 1: eval_acc 0.938, fid_val 23.445, fid_test 27.108
+[12-07 18:07:55] task 1 done: train 23.9 min, quality eval 33s
+[12-07 18:07:55] task 2 classes (4, 5): 10137 training examples
+[12-07 18:13:49]   step 1000/4000 loss 0.0338 (353s)
+[12-07 18:19:39]   step 2000/4000 loss 0.0269 (704s)
+[12-07 18:25:35]   step 3000/4000 loss 0.0258 (1060s)
+[12-07 18:31:32]   step 4000/4000 loss 0.0241 (1416s)
+[12-07 18:31:49]   quality after task 2, task 0: eval_acc 0.974, fid_val 16.508, fid_test 16.198
+[12-07 18:32:06]   quality after task 2, task 1: eval_acc 0.940, fid_val 22.884, fid_test 27.504
+[12-07 18:32:23]   quality after task 2, task 2: eval_acc 0.964, fid_val 43.365, fid_test 44.533
+[12-07 18:32:25] task 2 done: train 23.6 min, quality eval 52s
+[12-07 18:32:25] task 3 classes (6, 7): 10965 training examples
+[12-07 18:38:48]   step 1000/4000 loss 0.0307 (383s)
+[12-07 18:44:43]   step 2000/4000 loss 0.0253 (738s)
+[12-07 18:50:18]   step 3000/4000 loss 0.0229 (1073s)
+[12-07 18:55:42]   step 4000/4000 loss 0.0235 (1397s)
+[12-07 18:55:57]   quality after task 3, task 0: eval_acc 0.970, fid_val 20.867, fid_test 20.539
+[12-07 18:56:12]   quality after task 3, task 1: eval_acc 0.937, fid_val 20.938, fid_test 25.458
+[12-07 18:56:27]   quality after task 3, task 2: eval_acc 0.958, fid_val 41.824, fid_test 43.698
+[12-07 18:56:45]   quality after task 3, task 3: eval_acc 0.976, fid_val 25.305, fid_test 24.020
+[12-07 18:56:47] task 3 done: train 23.3 min, quality eval 63s
+[12-07 18:56:47] task 4 classes (8, 9): 10620 training examples
+[12-07 19:03:13]   step 1000/4000 loss 0.0303 (386s)
+[12-07 19:09:04]   step 2000/4000 loss 0.0272 (737s)
+[12-07 19:15:20]   step 3000/4000 loss 0.0257 (1112s)
+[12-07 19:20:12]   step 4000/4000 loss 0.0257 (1404s)
+[12-07 19:20:28]   quality after task 4, task 0: eval_acc 0.965, fid_val 16.155, fid_test 16.738
+[12-07 19:20:42]   quality after task 4, task 1: eval_acc 0.930, fid_val 23.593, fid_test 28.662
+[12-07 19:20:57]   quality after task 4, task 2: eval_acc 0.973, fid_val 45.373, fid_test 45.772
+[12-07 19:21:11]   quality after task 4, task 3: eval_acc 0.976, fid_val 26.387, fid_test 24.001
+[12-07 19:21:26]   quality after task 4, task 4: eval_acc 0.921, fid_val 30.934, fid_test 36.148
+[12-07 19:21:28] task 4 done: train 23.4 min, quality eval 74s
+[12-07 19:21:28] finished

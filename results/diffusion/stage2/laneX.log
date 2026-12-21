@@ -45,3 +45,205 @@
   covmean = linalg.sqrtm(s1.dot(s2))
 [12-07 16:19:50]   quality after task 2, task 0: eval_acc 0.979, fid_val 10.487, fid_test 12.908
 [12-07 16:20:08]   quality after task 2, task 1: eval_acc 0.966, fid_val 19.544, fid_test 18.106
+[12-07 16:20:27]   quality after task 2, task 2: eval_acc 0.946, fid_val 44.510, fid_test 46.241
+[12-07 16:20:28] task 2 done: train 30.0 min, quality eval 57s
+[12-07 16:20:28] task 3 classes (6, 7): 10965 training examples
+[12-07 16:26:57]   step 1000/4000 loss 0.0306 (389s)
+[12-07 16:33:10]   step 2000/4000 loss 0.0255 (762s)
+[12-07 16:39:12]   step 3000/4000 loss 0.0246 (1123s)
+[12-07 16:44:50]   step 4000/4000 loss 0.0235 (1462s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 16:45:06]   quality after task 3, task 0: eval_acc 0.973, fid_val 11.768, fid_test 14.404
+[12-07 16:45:20]   quality after task 3, task 1: eval_acc 0.957, fid_val 16.977, fid_test 15.879
+[12-07 16:45:35]   quality after task 3, task 2: eval_acc 0.956, fid_val 47.419, fid_test 49.089
+[12-07 16:45:50]   quality after task 3, task 3: eval_acc 0.984, fid_val 14.427, fid_test 15.497
+[12-07 16:45:51] task 3 done: train 24.4 min, quality eval 59s
+[12-07 16:45:51] task 4 classes (8, 9): 10620 training examples
+[12-07 16:52:02]   step 1000/4000 loss 0.0334 (371s)
+[12-07 16:57:53]   step 2000/4000 loss 0.0261 (722s)
+[12-07 17:04:03]   step 3000/4000 loss 0.0265 (1092s)
+[12-07 17:09:48]   step 4000/4000 loss 0.0235 (1437s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:10:06]   quality after task 4, task 0: eval_acc 0.985, fid_val 12.563, fid_test 14.804
+[12-07 17:10:23]   quality after task 4, task 1: eval_acc 0.948, fid_val 17.772, fid_test 15.681
+[12-07 17:10:39]   quality after task 4, task 2: eval_acc 0.939, fid_val 48.799, fid_test 50.274
+[12-07 17:10:56]   quality after task 4, task 3: eval_acc 0.978, fid_val 14.390, fid_test 15.504
+[12-07 17:11:13]   quality after task 4, task 4: eval_acc 0.904, fid_val 20.834, fid_test 22.045
+[12-07 17:11:15] task 4 done: train 24.0 min, quality eval 85s
+[12-07 17:11:15] finished
+[12-07 17:11:18] a_vae split_mnist seed 0 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 17:11:19] task 0 classes (0, 1): 11399 training examples
+[12-07 17:12:31]   [a_vae t0] 4000 steps, loss 74.69 (71s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:12:31]   quality after task 0, task 0: eval_acc 0.997, fid_val 19.743, fid_test 17.183
+[12-07 17:12:31] task 0 done: train 1.2 min, quality eval 0s
+[12-07 17:12:31] task 1 classes (2, 3): 10880 training examples
+[12-07 17:13:44]   [a_vae t1] 4000 steps, loss 95.86 (73s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:13:44]   quality after task 1, task 0: eval_acc 0.996, fid_val 29.879, fid_test 26.357
+[12-07 17:13:44]   quality after task 1, task 1: eval_acc 0.971, fid_val 64.887, fid_test 65.311
+[12-07 17:13:44] task 1 done: train 1.2 min, quality eval 0s
+[12-07 17:13:44] task 2 classes (4, 5): 10137 training examples
+[12-07 17:15:06]   [a_vae t2] 4000 steps, loss 101.06 (81s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:15:06]   quality after task 2, task 0: eval_acc 0.997, fid_val 38.340, fid_test 34.412
+[12-07 17:15:06]   quality after task 2, task 1: eval_acc 0.959, fid_val 115.868, fid_test 116.730
+[12-07 17:15:06]   quality after task 2, task 2: eval_acc 0.967, fid_val 47.460, fid_test 49.231
+[12-07 17:15:06] task 2 done: train 1.3 min, quality eval 0s
+[12-07 17:15:06] task 3 classes (6, 7): 10965 training examples
+[12-07 17:16:23]   [a_vae t3] 4000 steps, loss 98.54 (77s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:16:23]   quality after task 3, task 0: eval_acc 0.997, fid_val 50.454, fid_test 45.525
+[12-07 17:16:23]   quality after task 3, task 1: eval_acc 0.936, fid_val 185.321, fid_test 184.480
+[12-07 17:16:24]   quality after task 3, task 2: eval_acc 0.928, fid_val 88.117, fid_test 91.528
+[12-07 17:16:24]   quality after task 3, task 3: eval_acc 0.962, fid_val 52.100, fid_test 51.704
+[12-07 17:16:24] task 3 done: train 1.3 min, quality eval 1s
+[12-07 17:16:24] task 4 classes (8, 9): 10620 training examples
+[12-07 17:17:41]   [a_vae t4] 4000 steps, loss 104.70 (77s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:17:41]   quality after task 4, task 0: eval_acc 0.999, fid_val 60.460, fid_test 54.903
+[12-07 17:17:41]   quality after task 4, task 1: eval_acc 0.956, fid_val 218.841, fid_test 218.012
+[12-07 17:17:41]   quality after task 4, task 2: eval_acc 0.939, fid_val 125.060, fid_test 128.460
+[12-07 17:17:41]   quality after task 4, task 3: eval_acc 0.962, fid_val 92.391, fid_test 93.319
+[12-07 17:17:42]   quality after task 4, task 4: eval_acc 0.989, fid_val 30.757, fid_test 31.945
+[12-07 17:17:42] task 4 done: train 1.3 min, quality eval 1s
+[12-07 17:17:42] finished
+[12-07 17:17:44] a_per_task split_mnist seed 1 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 17:17:58]   eval-classifier epoch 0: val acc 0.9747
+[12-07 17:18:12]   eval-classifier epoch 1: val acc 0.9815
+[12-07 17:18:26]   eval-classifier epoch 2: val acc 0.9857
+[12-07 17:18:42]   eval-classifier epoch 3: val acc 0.9887
+[12-07 17:18:59]   eval-classifier epoch 4: val acc 0.9888
+[12-07 17:18:59] evaluation classifier split_mnist seed 1: {'val_acc': 0.9888314719119853, 'test_acc_all_classes': 0.9897, 'train_s': 75.5, 'n_params': 421642}
+[12-07 17:19:00] task 0 classes (0, 1): 11399 training examples
+[12-07 17:25:01]   step 1000/4000 loss 0.0282 (360s)
+[12-07 17:31:06]   step 2000/4000 loss 0.0207 (725s)
+[12-07 17:37:12]   step 3000/4000 loss 0.0195 (1091s)
+[12-07 17:43:07]   step 4000/4000 loss 0.0194 (1446s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 17:43:24]   quality after task 0, task 0: eval_acc 0.974, fid_val 19.079, fid_test 19.467
+[12-07 17:43:25] task 0 done: train 24.1 min, quality eval 18s
+[12-07 17:43:25] task 1 classes (2, 3): 10880 training examples
+[12-07 17:49:19]   step 1000/4000 loss 0.0362 (354s)
+[12-07 17:54:51]   step 2000/4000 loss 0.0300 (686s)
+[12-07 18:00:59]   step 3000/4000 loss 0.0280 (1054s)
+[12-07 18:07:22]   step 4000/4000 loss 0.0265 (1436s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:07:39]   quality after task 1, task 0: eval_acc 0.965, fid_val 17.823, fid_test 18.454
+[12-07 18:07:55]   quality after task 1, task 1: eval_acc 0.938, fid_val 23.445, fid_test 27.108
+[12-07 18:07:55] task 1 done: train 23.9 min, quality eval 33s
+[12-07 18:07:55] task 2 classes (4, 5): 10137 training examples
+[12-07 18:13:49]   step 1000/4000 loss 0.0338 (353s)
+[12-07 18:19:39]   step 2000/4000 loss 0.0269 (704s)
+[12-07 18:25:35]   step 3000/4000 loss 0.0258 (1060s)
+[12-07 18:31:32]   step 4000/4000 loss 0.0241 (1416s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:31:49]   quality after task 2, task 0: eval_acc 0.974, fid_val 16.508, fid_test 16.198
+[12-07 18:32:06]   quality after task 2, task 1: eval_acc 0.940, fid_val 22.884, fid_test 27.504
+[12-07 18:32:23]   quality after task 2, task 2: eval_acc 0.964, fid_val 43.365, fid_test 44.533
+[12-07 18:32:25] task 2 done: train 23.6 min, quality eval 52s
+[12-07 18:32:25] task 3 classes (6, 7): 10965 training examples
+[12-07 18:38:48]   step 1000/4000 loss 0.0307 (383s)
+[12-07 18:44:43]   step 2000/4000 loss 0.0253 (738s)
+[12-07 18:50:18]   step 3000/4000 loss 0.0229 (1073s)
+[12-07 18:55:42]   step 4000/4000 loss 0.0235 (1397s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 18:55:57]   quality after task 3, task 0: eval_acc 0.970, fid_val 20.867, fid_test 20.539
+[12-07 18:56:12]   quality after task 3, task 1: eval_acc 0.937, fid_val 20.938, fid_test 25.458
+[12-07 18:56:27]   quality after task 3, task 2: eval_acc 0.958, fid_val 41.824, fid_test 43.698
+[12-07 18:56:45]   quality after task 3, task 3: eval_acc 0.976, fid_val 25.305, fid_test 24.020
+[12-07 18:56:47] task 3 done: train 23.3 min, quality eval 63s
+[12-07 18:56:47] task 4 classes (8, 9): 10620 training examples
+[12-07 19:03:13]   step 1000/4000 loss 0.0303 (386s)
+[12-07 19:09:04]   step 2000/4000 loss 0.0272 (737s)
+[12-07 19:15:20]   step 3000/4000 loss 0.0257 (1112s)
+[12-07 19:20:12]   step 4000/4000 loss 0.0257 (1404s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 19:20:28]   quality after task 4, task 0: eval_acc 0.965, fid_val 16.155, fid_test 16.738
+[12-07 19:20:42]   quality after task 4, task 1: eval_acc 0.930, fid_val 23.593, fid_test 28.662
+[12-07 19:20:57]   quality after task 4, task 2: eval_acc 0.973, fid_val 45.373, fid_test 45.772
+[12-07 19:21:11]   quality after task 4, task 3: eval_acc 0.976, fid_val 26.387, fid_test 24.001
+[12-07 19:21:26]   quality after task 4, task 4: eval_acc 0.921, fid_val 30.934, fid_test 36.148
+[12-07 19:21:28] task 4 done: train 23.4 min, quality eval 74s
+[12-07 19:21:28] finished
+[12-07 19:21:30] a_vae split_mnist seed 1 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 19:21:31] task 0 classes (0, 1): 11399 training examples
+[12-07 19:22:51]   [a_vae t0] 4000 steps, loss 76.80 (79s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 19:22:51]   quality after task 0, task 0: eval_acc 0.999, fid_val 28.359, fid_test 25.153
+[12-07 19:22:51] task 0 done: train 1.3 min, quality eval 0s
+[12-07 19:22:51] task 1 classes (2, 3): 10880 training examples
+[12-07 19:24:15]   [a_vae t1] 4000 steps, loss 95.84 (84s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 19:24:15]   quality after task 1, task 0: eval_acc 0.993, fid_val 41.050, fid_test 35.216
+[12-07 19:24:15]   quality after task 1, task 1: eval_acc 0.973, fid_val 65.560, fid_test 74.247
+[12-07 19:24:15] task 1 done: train 1.4 min, quality eval 0s
+[12-07 19:24:15] task 2 classes (4, 5): 10137 training examples
+[12-07 19:25:40]   [a_vae t2] 4000 steps, loss 100.21 (84s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 19:25:40]   quality after task 2, task 0: eval_acc 0.995, fid_val 51.985, fid_test 46.393
+[12-07 19:25:40]   quality after task 2, task 1: eval_acc 0.931, fid_val 126.862, fid_test 140.455
+[12-07 19:25:40]   quality after task 2, task 2: eval_acc 0.988, fid_val 53.096, fid_test 61.148
+[12-07 19:25:40] task 2 done: train 1.4 min, quality eval 0s
+[12-07 19:25:40] task 3 classes (6, 7): 10965 training examples
+[12-07 19:27:06]   [a_vae t3] 4000 steps, loss 97.71 (86s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 19:27:06]   quality after task 3, task 0: eval_acc 0.996, fid_val 66.019, fid_test 60.081
+[12-07 19:27:06]   quality after task 3, task 1: eval_acc 0.913, fid_val 186.613, fid_test 201.677
+[12-07 19:27:07]   quality after task 3, task 2: eval_acc 0.950, fid_val 120.944, fid_test 135.195
+[12-07 19:27:07]   quality after task 3, task 3: eval_acc 0.964, fid_val 44.393, fid_test 45.634
+[12-07 19:27:07] task 3 done: train 1.4 min, quality eval 1s
+[12-07 19:27:07] task 4 classes (8, 9): 10620 training examples
+[12-07 19:28:47]   [a_vae t4] 4000 steps, loss 105.47 (100s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 19:28:47]   quality after task 4, task 0: eval_acc 0.995, fid_val 83.176, fid_test 76.881
+[12-07 19:28:47]   quality after task 4, task 1: eval_acc 0.902, fid_val 234.173, fid_test 251.193
+[12-07 19:28:48]   quality after task 4, task 2: eval_acc 0.959, fid_val 147.388, fid_test 158.932
+[12-07 19:28:48]   quality after task 4, task 3: eval_acc 0.960, fid_val 94.658, fid_test 98.118
+[12-07 19:28:48]   quality after task 4, task 4: eval_acc 0.973, fid_val 38.042, fid_test 44.030
+[12-07 19:28:48] task 4 done: train 1.7 min, quality eval 1s
+[12-07 19:28:48] finished
+[12-07 19:28:50] a_per_task split_mnist seed 2 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 19:29:08]   eval-classifier epoch 0: val acc 0.9803
+[12-07 19:29:26]   eval-classifier epoch 1: val acc 0.9853
+[12-07 19:29:44]   eval-classifier epoch 2: val acc 0.9882
+[12-07 19:30:01]   eval-classifier epoch 3: val acc 0.9880
+[12-07 19:30:18]   eval-classifier epoch 4: val acc 0.9882
+[12-07 19:30:19] evaluation classifier split_mnist seed 2: {'val_acc': 0.988164694115686, 'test_acc_all_classes': 0.9873, 'train_s': 88.6, 'n_params': 421642}
+[12-07 19:30:20] task 0 classes (0, 1): 11399 training examples
+[12-07 19:35:53]   step 1000/4000 loss 0.0277 (333s)
+[12-07 19:41:27]   step 2000/4000 loss 0.0204 (666s)
+[12-07 19:47:01]   step 3000/4000 loss 0.0208 (1001s)
+[12-07 19:53:59]   step 4000/4000 loss 0.0190 (1418s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 19:54:23]   quality after task 0, task 0: eval_acc 0.980, fid_val 9.515, fid_test 7.925
+[12-07 19:54:24] task 0 done: train 23.6 min, quality eval 24s
+[12-07 19:54:24] task 1 classes (2, 3): 10880 training examples
+[12-07 20:02:51]   step 1000/4000 loss 0.0344 (506s)
+[12-07 20:11:17]   step 2000/4000 loss 0.0275 (1013s)
+[12-07 20:20:56]   step 3000/4000 loss 0.0267 (1591s)
+[12-07 20:31:30]   step 4000/4000 loss 0.0281 (2226s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-07 20:31:56]   quality after task 1, task 0: eval_acc 0.992, fid_val 9.877, fid_test 8.363
+[12-07 20:32:22]   quality after task 1, task 1: eval_acc 0.933, fid_val 60.584, fid_test 64.902
+[12-07 20:32:24] task 1 done: train 37.1 min, quality eval 52s
+[12-07 20:32:24] task 2 classes (4, 5): 10137 training examples

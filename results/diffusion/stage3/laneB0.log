@@ -1,0 +1,6 @@
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 0 match after task 0: pair acc {'0': 0.9735}
+Constructed hypernetwork with 118976 parameters (118816 network weights + 160 task embedding weights).
+The hypernetwork has a total of 37632 outputs.
+b_embed_only_lora_lr3e-3 seed 0 match after task 1: pair acc {'0': 0.835, '1': 0.8065}

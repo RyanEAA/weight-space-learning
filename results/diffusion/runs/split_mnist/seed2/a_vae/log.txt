@@ -1,0 +1,32 @@
+[12-20 04:18:40] a_vae split_mnist seed 2 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-20 04:18:41] task 0 classes (0, 1): 11399 training examples
+[12-20 04:19:25]   [a_vae t0] 4000 steps, loss 73.65 (44s)
+[12-20 04:19:25]   quality after task 0, task 0: eval_acc 0.997, fid_val 19.637, fid_test 17.947
+[12-20 04:19:25] task 0 done: train 0.7 min, quality eval 0s
+[12-20 04:19:25] task 1 classes (2, 3): 10880 training examples
+[12-20 04:20:12]   [a_vae t1] 4000 steps, loss 95.57 (47s)
+[12-20 04:20:12]   quality after task 1, task 0: eval_acc 0.989, fid_val 29.788, fid_test 26.534
+[12-20 04:20:13]   quality after task 1, task 1: eval_acc 0.978, fid_val 54.625, fid_test 56.494
+[12-20 04:20:13] task 1 done: train 0.8 min, quality eval 0s
+[12-20 04:20:13] task 2 classes (4, 5): 10137 training examples
+[12-20 04:21:00]   [a_vae t2] 4000 steps, loss 101.63 (47s)
+[12-20 04:21:00]   quality after task 2, task 0: eval_acc 0.988, fid_val 39.949, fid_test 36.793
+[12-20 04:21:00]   quality after task 2, task 1: eval_acc 0.963, fid_val 111.670, fid_test 116.959
+[12-20 04:21:00]   quality after task 2, task 2: eval_acc 0.983, fid_val 40.220, fid_test 42.113
+[12-20 04:21:00] task 2 done: train 0.8 min, quality eval 0s
+[12-20 04:21:00] task 3 classes (6, 7): 10965 training examples
+[12-20 04:21:47]   [a_vae t3] 4000 steps, loss 97.88 (47s)
+[12-20 04:21:47]   quality after task 3, task 0: eval_acc 0.982, fid_val 55.926, fid_test 51.473
+[12-20 04:21:47]   quality after task 3, task 1: eval_acc 0.944, fid_val 171.872, fid_test 179.105
+[12-20 04:21:47]   quality after task 3, task 2: eval_acc 0.949, fid_val 92.013, fid_test 96.848
+[12-20 04:21:47]   quality after task 3, task 3: eval_acc 0.945, fid_val 46.707, fid_test 47.043
+[12-20 04:21:47] task 3 done: train 0.8 min, quality eval 0s
+[12-20 04:21:47] task 4 classes (8, 9): 10620 training examples
+[12-20 04:22:35]   [a_vae t4] 4000 steps, loss 104.91 (47s)
+[12-20 04:22:35]   quality after task 4, task 0: eval_acc 0.987, fid_val 70.943, fid_test 66.256
+[12-20 04:22:35]   quality after task 4, task 1: eval_acc 0.942, fid_val 207.747, fid_test 214.859
+[12-20 04:22:35]   quality after task 4, task 2: eval_acc 0.949, fid_val 122.234, fid_test 126.566
+[12-20 04:22:35]   quality after task 4, task 3: eval_acc 0.922, fid_val 92.387, fid_test 96.024
+[12-20 04:22:35]   quality after task 4, task 4: eval_acc 0.964, fid_val 29.655, fid_test 31.115
+[12-20 04:22:35] task 4 done: train 0.8 min, quality eval 0s
+[12-20 04:22:35] finished

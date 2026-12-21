@@ -1,0 +1,182 @@
+[02:27] launch (free 19G swap 2.31M): .venv/bin/python -m cl_diffusion.run_gen --seed 2 --method a_diff --tag _r2 --cfg {"ratio":2.0}
+[12-20 02:27:13] a_diff_r2 split_mnist seed 2 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 2.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-20 02:27:14] task 0: loaded checkpoint
+[12-20 02:27:14] task 1: loaded checkpoint
+[12-20 02:27:14] task 2: loaded checkpoint
+[12-20 02:27:14] task 3 classes (6, 7): 10965 training examples
+[12-20 02:28:29]   [a_diff t3] replay set 10965 samples of classes 0-5 in 75s
+[12-20 02:35:17]   [a_diff t3] step 1000/4000 loss 0.0239 (407s)
+[12-20 02:43:02]   [a_diff t3] step 2000/4000 loss 0.0233 (872s)
+[12-20 02:51:57]   [a_diff t3] step 3000/4000 loss 0.0228 (1408s)
+[12-20 03:00:45]   [a_diff t3] step 4000/4000 loss 0.0233 (1935s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 03:00:56]   quality after task 3, task 0: eval_acc 0.843, fid_val 125.709, fid_test 118.274
+[12-20 03:01:06]   quality after task 3, task 1: eval_acc 0.894, fid_val 72.206, fid_test 71.051
+[12-20 03:01:17]   quality after task 3, task 2: eval_acc 0.910, fid_val 54.135, fid_test 54.925
+[12-20 03:01:27]   quality after task 3, task 3: eval_acc 0.964, fid_val 11.602, fid_test 10.828
+[12-20 03:01:27] task 3 done: train 32.3 min, quality eval 42s
+[12-20 03:01:27] task 4 classes (8, 9): 10620 training examples
+[12-20 03:03:18]   [a_diff t4] replay set 10620 samples of classes 0-7 in 111s
+[12-20 03:12:18]   [a_diff t4] step 1000/4000 loss 0.0254 (540s)
+[12-20 03:21:14]   [a_diff t4] step 2000/4000 loss 0.0251 (1076s)
+[12-20 03:30:14]   [a_diff t4] step 3000/4000 loss 0.0248 (1616s)
+[12-20 03:38:38]   [a_diff t4] step 4000/4000 loss 0.0250 (2121s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 03:38:46]   quality after task 4, task 0: eval_acc 0.849, fid_val 131.288, fid_test 123.731
+[12-20 03:38:55]   quality after task 4, task 1: eval_acc 0.886, fid_val 83.787, fid_test 82.743
+[12-20 03:39:04]   quality after task 4, task 2: eval_acc 0.897, fid_val 52.084, fid_test 51.439
+[12-20 03:39:13]   quality after task 4, task 3: eval_acc 0.949, fid_val 20.358, fid_test 17.489
+[12-20 03:39:20]   quality after task 4, task 4: eval_acc 0.952, fid_val 11.418, fid_test 10.002
+[12-20 03:39:20] task 4 done: train 35.3 min, quality eval 41s
+[12-20 03:39:20] finished
+[03:39] launch (free 17G swap 2570.25M): .venv/bin/python -m cl_diffusion.run_gen --seed 2 --method a_per_task
+[12-20 03:39:22] a_per_task split_mnist seed 2 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-20 03:39:22] task 0: loaded checkpoint
+[12-20 03:39:23] task 1: loaded checkpoint
+[12-20 03:39:23] task 2 classes (4, 5): 10137 training examples
+[12-20 03:41:51]   step 1000/4000 loss 0.0348 (148s)
+[12-20 03:44:27]   step 2000/4000 loss 0.0287 (304s)
+[12-20 03:47:04]   step 3000/4000 loss 0.0248 (461s)
+[12-20 03:50:16]   step 4000/4000 loss 0.0252 (653s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 03:50:27]   quality after task 2, task 0: eval_acc 0.985, fid_val 11.922, fid_test 9.793
+[12-20 03:50:38]   quality after task 2, task 1: eval_acc 0.932, fid_val 57.844, fid_test 62.736
+[12-20 03:50:48]   quality after task 2, task 2: eval_acc 0.968, fid_val 11.267, fid_test 11.555
+[12-20 03:50:48] task 2 done: train 10.9 min, quality eval 32s
+[12-20 03:50:48] task 3 classes (6, 7): 10965 training examples
+[12-20 03:54:07]   step 1000/4000 loss 0.0304 (199s)
+[12-20 03:57:24]   step 2000/4000 loss 0.0253 (396s)
+[12-20 04:00:43]   step 3000/4000 loss 0.0235 (595s)
+[12-20 04:03:54]   step 4000/4000 loss 0.0218 (786s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 04:04:05]   quality after task 3, task 0: eval_acc 0.979, fid_val 13.157, fid_test 10.738
+[12-20 04:04:15]   quality after task 3, task 1: eval_acc 0.928, fid_val 61.982, fid_test 66.458
+[12-20 04:04:26]   quality after task 3, task 2: eval_acc 0.966, fid_val 12.024, fid_test 11.972
+[12-20 04:04:37]   quality after task 3, task 3: eval_acc 0.955, fid_val 25.416, fid_test 29.166
+[12-20 04:04:37] task 3 done: train 13.1 min, quality eval 42s
+[12-20 04:04:37] task 4 classes (8, 9): 10620 training examples
+[12-20 04:07:58]   step 1000/4000 loss 0.0314 (201s)
+[12-20 04:11:21]   step 2000/4000 loss 0.0262 (404s)
+[12-20 04:14:33]   step 3000/4000 loss 0.0260 (597s)
+[12-20 04:17:45]   step 4000/4000 loss 0.0241 (788s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 04:17:55]   quality after task 4, task 0: eval_acc 0.982, fid_val 12.141, fid_test 10.031
+[12-20 04:18:06]   quality after task 4, task 1: eval_acc 0.923, fid_val 58.464, fid_test 62.531
+[12-20 04:18:16]   quality after task 4, task 2: eval_acc 0.962, fid_val 12.025, fid_test 11.396
+[12-20 04:18:27]   quality after task 4, task 3: eval_acc 0.957, fid_val 28.120, fid_test 30.589
+[12-20 04:18:37]   quality after task 4, task 4: eval_acc 0.960, fid_val 14.377, fid_test 14.545
+[12-20 04:18:37] task 4 done: train 13.1 min, quality eval 53s
+[12-20 04:18:37] finished
+[04:18] launch (free 18G swap 1785.62M): .venv/bin/python -m cl_diffusion.run_gen --seed 2 --method a_vae
+[12-20 04:18:40] a_vae split_mnist seed 2 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-20 04:18:41] task 0 classes (0, 1): 11399 training examples
+[12-20 04:19:25]   [a_vae t0] 4000 steps, loss 73.65 (44s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 04:19:25]   quality after task 0, task 0: eval_acc 0.997, fid_val 19.637, fid_test 17.947
+[12-20 04:19:25] task 0 done: train 0.7 min, quality eval 0s
+[12-20 04:19:25] task 1 classes (2, 3): 10880 training examples
+[12-20 04:20:12]   [a_vae t1] 4000 steps, loss 95.57 (47s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 04:20:12]   quality after task 1, task 0: eval_acc 0.989, fid_val 29.788, fid_test 26.534
+[12-20 04:20:13]   quality after task 1, task 1: eval_acc 0.978, fid_val 54.625, fid_test 56.494
+[12-20 04:20:13] task 1 done: train 0.8 min, quality eval 0s
+[12-20 04:20:13] task 2 classes (4, 5): 10137 training examples
+[12-20 04:21:00]   [a_vae t2] 4000 steps, loss 101.63 (47s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 04:21:00]   quality after task 2, task 0: eval_acc 0.988, fid_val 39.949, fid_test 36.793
+[12-20 04:21:00]   quality after task 2, task 1: eval_acc 0.963, fid_val 111.670, fid_test 116.959
+[12-20 04:21:00]   quality after task 2, task 2: eval_acc 0.983, fid_val 40.220, fid_test 42.113
+[12-20 04:21:00] task 2 done: train 0.8 min, quality eval 0s
+[12-20 04:21:00] task 3 classes (6, 7): 10965 training examples
+[12-20 04:21:47]   [a_vae t3] 4000 steps, loss 97.88 (47s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 04:21:47]   quality after task 3, task 0: eval_acc 0.982, fid_val 55.926, fid_test 51.473
+[12-20 04:21:47]   quality after task 3, task 1: eval_acc 0.944, fid_val 171.872, fid_test 179.105
+[12-20 04:21:47]   quality after task 3, task 2: eval_acc 0.949, fid_val 92.013, fid_test 96.848
+[12-20 04:21:47]   quality after task 3, task 3: eval_acc 0.945, fid_val 46.707, fid_test 47.043
+[12-20 04:21:47] task 3 done: train 0.8 min, quality eval 0s
+[12-20 04:21:47] task 4 classes (8, 9): 10620 training examples
+[12-20 04:22:35]   [a_vae t4] 4000 steps, loss 104.91 (47s)
+/Users/ryanaparicio/Desktop/weight-space-learning/cl_diffusion/classifiers.py:111: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1.dot(s2))
+[12-20 04:22:35]   quality after task 4, task 0: eval_acc 0.987, fid_val 70.943, fid_test 66.256
+[12-20 04:22:35]   quality after task 4, task 1: eval_acc 0.942, fid_val 207.747, fid_test 214.859
+[12-20 04:22:35]   quality after task 4, task 2: eval_acc 0.949, fid_val 122.234, fid_test 126.566
+[12-20 04:22:35]   quality after task 4, task 3: eval_acc 0.922, fid_val 92.387, fid_test 96.024
+[12-20 04:22:35]   quality after task 4, task 4: eval_acc 0.964, fid_val 29.655, fid_test 31.115
+[12-20 04:22:35] task 4 done: train 0.8 min, quality eval 0s
+[12-20 04:22:35] finished
+[04:22] launch (free 18G swap 1777.62M): .venv/bin/python -m cl_diffusion.run_replay --seed 1 --source a_diff_r2
+  replay set a_diff_r2 task 1: 10880 samples in 111s
+  replay set a_diff_r2 task 2: 10137 samples in 104s
+  replay set a_diff_r2 task 3: 10965 samples in 113s
+  replay set a_diff_r2 task 4: 10620 samples in 111s
+a_diff_r2 seed 1 CL1: ACC 0.9902 BWT -0.0073 (18s)
+a_diff_r2 seed 1 CL2: ACC 0.8222 BWT -0.2147 (15s)
+a_diff_r2 seed 1 CL3: ACC 0.5967 BWT -0.4984 (16s)
+[04:30] launch (free 18G swap 2540.88M): .venv/bin/python -m cl_diffusion.run_replay --seed 2 --source a_diff_r2
+  replay set a_diff_r2 task 1: 10880 samples in 111s
+  replay set a_diff_r2 task 2: 10137 samples in 103s
+  replay set a_diff_r2 task 3: 10965 samples in 111s
+  replay set a_diff_r2 task 4: 10620 samples in 109s
+a_diff_r2 seed 2 CL1: ACC 0.9838 BWT -0.0169 (16s)
+a_diff_r2 seed 2 CL2: ACC 0.8630 BWT -0.1625 (15s)
+a_diff_r2 seed 2 CL3: ACC 0.6779 BWT -0.3956 (16s)
+[04:38] launch (free 18G swap 2702.19M): .venv/bin/python -m cl_diffusion.run_replay --seed 0 --source a_per_task
+  replay set a_per_task task 1: 10880 samples in 111s
+  replay set a_per_task task 2: 10137 samples in 103s
+  replay set a_per_task task 3: 10965 samples in 66s
+  replay set a_per_task task 4: 10620 samples in 60s
+a_per_task seed 0 CL1: ACC 0.9964 BWT -0.0015 (13s)
+a_per_task seed 0 CL2: ACC 0.9559 BWT -0.0473 (10s)
+a_per_task seed 0 CL3: ACC 0.8644 BWT -0.1623 (11s)
+[04:45] launch (free 16G swap 3800.62M): .venv/bin/python -m cl_diffusion.run_replay --seed 0 --source a_vae
+  replay set a_vae task 1: 10880 samples in 0s
+  replay set a_vae task 2: 10137 samples in 0s
+  replay set a_vae task 3: 10965 samples in 0s
+  replay set a_vae task 4: 10620 samples in 0s
+a_vae seed 0 CL1: ACC 0.9943 BWT -0.0042 (18s)
+a_vae seed 0 CL2: ACC 0.9618 BWT -0.0401 (16s)
+a_vae seed 0 CL3: ACC 0.9317 BWT -0.0750 (16s)
+[04:46] launch (free 16G swap 3728.62M): .venv/bin/python -m cl_diffusion.run_replay --seed 1 --source a_per_task
+  replay set a_per_task task 1: 10880 samples in 109s
+  replay set a_per_task task 2: 10137 samples in 103s
+  replay set a_per_task task 3: 10965 samples in 112s
+  replay set a_per_task task 4: 10620 samples in 100s
+a_per_task seed 1 CL1: ACC 0.9965 BWT -0.0006 (23s)
+a_per_task seed 1 CL2: ACC 0.9394 BWT -0.0685 (22s)
+a_per_task seed 1 CL3: ACC 0.8510 BWT -0.1785 (14s)
+[04:54] launch (free 15G swap 3527.25M): .venv/bin/python -m cl_diffusion.run_replay --seed 1 --source a_vae
+  replay set a_vae task 1: 10880 samples in 0s
+  replay set a_vae task 2: 10137 samples in 0s
+  replay set a_vae task 3: 10965 samples in 0s
+  replay set a_vae task 4: 10620 samples in 0s
+a_vae seed 1 CL1: ACC 0.9925 BWT -0.0061 (13s)
+a_vae seed 1 CL2: ACC 0.9614 BWT -0.0410 (11s)
+a_vae seed 1 CL3: ACC 0.9281 BWT -0.0791 (12s)
+[04:54] launch (free 16G swap 3383.06M): .venv/bin/python -m cl_diffusion.run_replay --seed 2 --source a_per_task
+  replay set a_per_task task 1: 10880 samples in 61s
+  replay set a_per_task task 2: 10137 samples in 84s
+  replay set a_per_task task 3: 10965 samples in 100s
+  replay set a_per_task task 4: 10620 samples in 97s
+a_per_task seed 2 CL1: ACC 0.9955 BWT -0.0034 (17s)
+a_per_task seed 2 CL2: ACC 0.9155 BWT -0.1000 (15s)
+a_per_task seed 2 CL3: ACC 0.8219 BWT -0.2163 (16s)
+[05:01] launch (free 17G swap 2907.12M): .venv/bin/python -m cl_diffusion.run_replay --seed 2 --source a_vae
+  replay set a_vae task 1: 10880 samples in 0s
+  replay set a_vae task 2: 10137 samples in 0s
+  replay set a_vae task 3: 10965 samples in 0s
+  replay set a_vae task 4: 10620 samples in 0s
+a_vae seed 2 CL1: ACC 0.9939 BWT -0.0056 (19s)
+a_vae seed 2 CL2: ACC 0.9682 BWT -0.0317 (16s)
+a_vae seed 2 CL3: ACC 0.9317 BWT -0.0732 (15s)
+LANE_A_DONE

@@ -25,3 +25,8 @@ notebooks/.ipynb_checkpoints/
 results/diffusion/**/*.pt
 results/diffusion/**/*.npz
 results/diffusion/baselines/split_mnist/hypercl_runs/**/*.pt
+
+# regenerable run byproducts (2026-12-21): tensorboard event logs, process ids, the Opus driver's temporary per-run configs
+**/events.out.tfevents.*
+*.pid
+results/ext_arch_datasets/stage_runs_tmp/

@@ -24,6 +24,10 @@ diffusion-classifier rule (Li et al., 2023) on the same generator and B2 with an
 
 Output: runs/{dataset}/seed{s}/{gen}/b2.json (+ match_task{t}.pt checkpoints, gitignored).
 
+--dc-only (added 2026-12-20): only the diffusion-classifier rule, for any diffusion generator with eps_fn(t) -> (eps, null)
+(A-diff, A-per-task as well as B); no match network, no sampling / SDEdit. Same validation subset, same n_t grid, same
+seeds and same selection rule as the full run. Output: runs/{dataset}/seed{s}/{gen}/dc.json.
+
     .venv/bin/python -m cl_diffusion.run_b2 --dataset split_mnist --seed 0 --gen b_reg
 """
 from __future__ import annotations
@@ -115,6 +119,7 @@ def main():
     ap.add_argument("--dataset", default="split_mnist")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--gen", required=True, help="generator run folder (b_reg..., b_embed_only...)")
+    ap.add_argument("--dc-only", action="store_true", help="diffusion-classifier rule only (any diffusion generator)")
     a = ap.parse_args()
     dev = get_device()
     data = load_data(a.dataset, a.seed)
@@ -122,15 +127,17 @@ def main():
     dims = 2 if a.dataset == "split_mnist" else 1
     shape = data.shape
     d = os.path.join(RUNS, a.dataset, f"seed{a.seed}", a.gen)
-    outp = os.path.join(d, "b2.json")
+    outp = os.path.join(d, "dc.json" if a.dc_only else "b2.json")
     res = json.load(open(outp)) if os.path.exists(outp) else {"dataset": a.dataset, "seed": a.seed, "gen": a.gen,
                                                               "match_pair_acc": {}, "timings_s": {}}
+    if a.dc_only:
+        res["mode"] = "diffusion_classifier_only"
     seed_all(a.seed * 100 + 77)
     match = MatchNet(dims=dims, side=shape[-1]).to(dev)
     rng = np.random.default_rng([a.seed, 78])
 
     # ---------------- 1. continual match classifier ----------------
-    for t in range(T):
+    for t in range(0 if a.dc_only else T):        # (no match classifier in --dc-only)
         ck = os.path.join(d, f"match_task{t}.pt")
         if os.path.exists(ck):
             match.load_state_dict(torch.load(ck, map_location=dev)["model"]); continue
@@ -194,7 +201,8 @@ def main():
 
     # ---------------- 2a. sampling B2 ----------------
     sync(dev); t0 = time.time()
-    cands = {w: gen_pool(gen, T - 1, cpt, max(NS), a.seed * 1000 + 999 + int(10 * w), a.dataset, w=w) for w in WS}
+    cands = {} if a.dc_only else {w: gen_pool(gen, T - 1, cpt, max(NS), a.seed * 1000 + 999 + int(10 * w), a.dataset, w=w)
+                                  for w in WS}
     res["timings_s"]["candidates"] = time.time() - t0
 
     def sampling_scores(x, w):
@@ -252,15 +260,15 @@ def main():
     xv, ytv, ycv = inputs("val")
     rs = np.random.default_rng([a.seed, 4])
     sub = np.sort(rs.choice(len(xv), min(VAL_SUB, len(xv)), replace=False))
-    val = {"sampling": {}, "sdedit": {}, "diffusion_classifier": {}}
+    val = {"diffusion_classifier": {}} if a.dc_only else {"sampling": {}, "sdedit": {}, "diffusion_classifier": {}}
     sync(dev); t0 = time.time()
-    for w in WS:
+    for w in ([] if a.dc_only else WS):
         P = sampling_scores(xv, w)
         for N in NS:
             for agg in ("max", "mean"):
                 S = P[..., :N].max(-1) if agg == "max" else P[..., :N].mean(-1)
                 val["sampling"][f"w{w:g}_N{N}_{agg}"] = decide(S, ytv, ycv)
-    for t0_ in T0S:
+    for t0_ in ([] if a.dc_only else T0S):
         rec, k = sdedit_recon(xv[sub], t0_, a.seed * 31 + 1)
         for kind, S in sdedit_scores(xv[sub], rec).items():
             val["sdedit"][f"t0{t0_}_{kind}"] = decide(S, ytv[sub], ycv[sub])
@@ -270,38 +278,43 @@ def main():
     res["val"] = val
     best = {k: max(v, key=lambda s: (v[s]["CL3"], -list(v).index(s))) for k, v in val.items()}
     res["chosen"] = best
-    res["b2_variant"] = "sampling" if val["sampling"][best["sampling"]]["CL3"] >= val["sdedit"][best["sdedit"]]["CL3"] else "sdedit"
-    print(f"{a.gen} seed {a.seed} chosen on validation: {best}; B2 = {res['b2_variant']}", flush=True)
+    if not a.dc_only:
+        res["b2_variant"] = ("sampling" if val["sampling"][best["sampling"]]["CL3"] >= val["sdedit"][best["sdedit"]]["CL3"]
+                             else "sdedit")
+    print(f"{a.gen} seed {a.seed} chosen on validation: {best}" + ("" if a.dc_only else f"; B2 = {res['b2_variant']}"),
+          flush=True)
     json.dump(res, open(outp, "w"), indent=1)
 
     # ---------------- test (reporting) ----------------
     xt, ytt, yct = inputs("test")
     test, cost = {}, {}
-    w_, N_, agg_ = best["sampling"].split("_"); w_ = float(w_[1:]); N_ = int(N_[1:])
-    sync(dev); t0 = time.time()
-    P = sampling_scores(xt, w_)
-    S = P[..., :N_].max(-1) if agg_ == "max" else P[..., :N_].mean(-1)
-    sync(dev); el = time.time() - t0
-    test["sampling"] = {**decide(S, ytt, yct), "per_task_CL3": per_task_acc(S, ytt, yct, T)}
-    cost["sampling"] = {"nfe_per_input_nominal": T * cpt * N_ * 25 * (2 if w_ > 0 else 1),
-                        "nfe_total_shared_candidates": T * cpt * N_ * 25 * (2 if w_ > 0 else 1),
-                        "match_evals_per_input": T * cpt * N_, "ms_per_input_scoring": 1000 * el / len(xt) * N_ / max(NS)}
-    # (candidates are generated once and shared by all inputs; their generation time is timings_s.candidates)
-    t0s, kind = best["sdedit"].split("_"); t0s = int(t0s[2:])
-    sync(dev); t0 = time.time()
-    rec, k = sdedit_recon(xt, t0s, a.seed * 31 + 3)
-    S = sdedit_scores(xt, rec)[kind]
-    sync(dev); el = time.time() - t0
-    test["sdedit"] = {**decide(S, ytt, yct), "per_task_CL3": per_task_acc(S, ytt, yct, T)}
-    cost["sdedit"] = {"nfe_per_input": T * cpt * k, "ms_per_input": 1000 * el / len(xt)}
-    del rec
+    if not a.dc_only:
+        w_, N_, agg_ = best["sampling"].split("_"); w_ = float(w_[1:]); N_ = int(N_[1:])
+        sync(dev); t0 = time.time()
+        P = sampling_scores(xt, w_)
+        S = P[..., :N_].max(-1) if agg_ == "max" else P[..., :N_].mean(-1)
+        sync(dev); el = time.time() - t0
+        test["sampling"] = {**decide(S, ytt, yct), "per_task_CL3": per_task_acc(S, ytt, yct, T)}
+        cost["sampling"] = {"nfe_per_input_nominal": T * cpt * N_ * 25 * (2 if w_ > 0 else 1),
+                            "nfe_total_shared_candidates": T * cpt * N_ * 25 * (2 if w_ > 0 else 1),
+                            "match_evals_per_input": T * cpt * N_, "ms_per_input_scoring": 1000 * el / len(xt) * N_ / max(NS)}
+        # (candidates are generated once and shared by all inputs; their generation time is timings_s.candidates)
+        t0s, kind = best["sdedit"].split("_"); t0s = int(t0s[2:])
+        sync(dev); t0 = time.time()
+        rec, k = sdedit_recon(xt, t0s, a.seed * 31 + 3)
+        S = sdedit_scores(xt, rec)[kind]
+        sync(dev); el = time.time() - t0
+        test["sdedit"] = {**decide(S, ytt, yct), "per_task_CL3": per_task_acc(S, ytt, yct, T)}
+        cost["sdedit"] = {"nfe_per_input": T * cpt * k, "ms_per_input": 1000 * el / len(xt)}
+        del rec
     n_t = int(best["diffusion_classifier"][2:])
     sync(dev); t0 = time.time()
     S = dc_scores(xt, n_t, a.seed * 53 + 4)
     sync(dev); el = time.time() - t0
     test["diffusion_classifier"] = {**decide(S, ytt, yct), "per_task_CL3": per_task_acc(S, ytt, yct, T)}
     cost["diffusion_classifier"] = {"nfe_per_input": T * cpt * n_t, "ms_per_input": 1000 * el / len(xt)}
-    test["b2"] = {**test[res["b2_variant"]], "variant": res["b2_variant"]}
+    if not a.dc_only:
+        test["b2"] = {**test[res["b2_variant"]], "variant": res["b2_variant"]}
     res["test"], res["cost"] = test, cost
     json.dump(res, open(outp, "w"), indent=1)
     print(f"{a.gen} seed {a.seed} test: " + json.dumps({k: {m: round(v, 4) for m, v in r.items() if isinstance(v, float)} for k, r in test.items()}), flush=True)

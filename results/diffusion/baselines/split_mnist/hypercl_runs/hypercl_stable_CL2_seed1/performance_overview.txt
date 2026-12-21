@@ -1,0 +1,13 @@
+acc_after_list tensor(86.0047) tensor(94.1724) tensor(90.4482) tensor(90.4834) tensor(67.7761)
+acc_during_list tensor(99.9527) tensor(92.0176) tensor(93.5966) tensor(89.7785) tensor(67.7761)
+acc_after_mean 85.776962
+acc_during_mean 88.624290
+overall_task_infer_accuracy_list tensor(82.4113) tensor(70.8619) tensor(79.8292) tensor(55.8409) tensor(43.9233)
+acc_task_infer_mean 66.573349
+num_train_iter 2000
+num_weights_class_net 475202.000000
+num_weights_rp_net 690684.000000
+num_weights_rp_hyper_net 552712.000000
+num_weights_class_hyper_net 465672.000000
+compression_ratio_class 0.979945
+compression_ratio_rp 4.061550

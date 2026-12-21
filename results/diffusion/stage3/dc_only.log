@@ -1,0 +1,19 @@
+[12-20 16:12:30] start a_diff_r2 seed 0
+a_diff_r2 seed 0 chosen on validation: {'diffusion_classifier': 'nt16'}
+a_diff_r2 seed 0 test: {"diffusion_classifier": {"CL3": 0.6642, "task_inference": 0.6681, "CL2": 0.8422, "CL1_oracle_task": 0.9886}}
+[12-20 16:23:02] start a_diff_r2 seed 1
+a_diff_r2 seed 1 chosen on validation: {'diffusion_classifier': 'nt16'}
+a_diff_r2 seed 1 test: {"diffusion_classifier": {"CL3": 0.5678, "task_inference": 0.5708, "CL2": 0.7784, "CL1_oracle_task": 0.9881}}
+[12-20 16:33:32] start a_diff_r2 seed 2
+a_diff_r2 seed 2 chosen on validation: {'diffusion_classifier': 'nt8'}
+a_diff_r2 seed 2 test: {"diffusion_classifier": {"CL3": 0.5823, "task_inference": 0.5886, "CL2": 0.7944, "CL1_oracle_task": 0.967}}
+[12-20 16:40:57] start a_per_task seed 0
+a_per_task seed 0 chosen on validation: {'diffusion_classifier': 'nt32'}
+a_per_task seed 0 test: {"diffusion_classifier": {"CL3": 0.9696, "task_inference": 0.9728, "CL2": 0.9851, "CL1_oracle_task": 0.9958}}
+[12-20 16:57:37] start a_per_task seed 1
+a_per_task seed 1 chosen on validation: {'diffusion_classifier': 'nt32'}
+a_per_task seed 1 test: {"diffusion_classifier": {"CL3": 0.9711, "task_inference": 0.9731, "CL2": 0.987, "CL1_oracle_task": 0.9961}}
+[12-20 17:14:15] start a_per_task seed 2
+a_per_task seed 2 chosen on validation: {'diffusion_classifier': 'nt32'}
+a_per_task seed 2 test: {"diffusion_classifier": {"CL3": 0.9693, "task_inference": 0.9728, "CL2": 0.9854, "CL1_oracle_task": 0.9953}}
+DC_ONLY_DONE

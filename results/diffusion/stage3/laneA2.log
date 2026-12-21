@@ -1,0 +1,4 @@
+[12-07 20:18:24] a_diff_r2 split_mnist seed 2 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 2.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000}
+[12-07 20:18:32] task 0 classes (0, 1): 11399 training examples
+[12-07 20:30:09]   [a_diff t0] step 1000/4000 loss 0.0268 (696s)
+[12-07 21:00:54]   [a_diff t0] step 2000/4000 loss 0.0233 (2541s)

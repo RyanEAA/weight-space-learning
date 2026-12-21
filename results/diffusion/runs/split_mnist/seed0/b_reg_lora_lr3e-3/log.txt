@@ -1,0 +1,47 @@
+[12-07 14:59:41] b_reg_lora_lr3e-3 split_mnist seed 0 tasks 0..1 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+[12-07 14:59:43] task 0: copied from b_reg_lora (identical training)
+[12-07 15:00:13]   quality after task 0, task 0: eval_acc 0.938, fid_val 16.680, fid_test 21.226
+[12-07 15:00:14] task 0 done: train 20.0 min, quality eval 30s
+[12-07 15:00:14] task 1 classes (2, 3): 10880 training examples
+[12-07 15:07:58]   [hnet t1] step 1000/4000 loss 0.0285 reg 1.783e+01 (462s)
+[12-07 15:15:31]   [hnet t1] step 2000/4000 loss 0.0279 reg 7.123e+00 (916s)
+[12-07 15:23:09]   [hnet t1] step 3000/4000 loss 0.0297 reg 5.551e+00 (1374s)
+[12-07 15:30:20]   [hnet t1] step 4000/4000 loss 0.0275 reg 4.229e+00 (1804s)
+[12-07 15:32:09]   quality after task 1, task 0: eval_acc 0.941, fid_val 16.570, fid_test 20.557
+[12-07 15:35:29]   quality after task 1, task 1: eval_acc 0.882, fid_val 32.734, fid_test 31.824
+[12-07 15:35:31] task 1 done: train 30.1 min, quality eval 310s
+[12-07 15:35:31] finished
+[12-07 15:36:13] b_reg_lora_lr3e-3 split_mnist seed 0 tasks 0..4 on mps (Apple MPS (arm64, macOS-15.3.1-arm64-arm-64bit-Mach-O)); cfg {'steps': 4000, 'lr': 0.0003, 'bs': 128, 'ratio': 1.0, 'beta': 0.01, 'te_dim': 32, 'vae_steps': 4000, 'design': 'lora', 'lr_later': 0.003}
+[12-07 15:36:15] task 0: loaded checkpoint
+[12-07 15:36:16] task 1: loaded checkpoint
+[12-07 15:36:16] task 2 classes (4, 5): 10137 training examples
+[12-07 15:43:08]   [hnet t2] step 1000/4000 loss 0.0264 reg 1.441e+01 (411s)
+[12-07 15:50:03]   [hnet t2] step 2000/4000 loss 0.0269 reg 6.915e+00 (826s)
+[12-07 15:57:11]   [hnet t2] step 3000/4000 loss 0.0260 reg 5.498e+00 (1255s)
+[12-07 16:04:22]   [hnet t2] step 4000/4000 loss 0.0265 reg 4.852e+00 (1685s)
+[12-07 16:04:49]   quality after task 2, task 0: eval_acc 0.957, fid_val 15.004, fid_test 18.970
+[12-07 16:05:16]   quality after task 2, task 1: eval_acc 0.904, fid_val 29.726, fid_test 29.286
+[12-07 16:05:41]   quality after task 2, task 2: eval_acc 0.706, fid_val 131.236, fid_test 134.957
+[12-07 16:05:42] task 2 done: train 28.1 min, quality eval 79s
+[12-07 16:05:42] task 3 classes (6, 7): 10965 training examples
+[12-07 16:13:14]   [hnet t3] step 1000/4000 loss 0.0258 reg 1.024e+01 (452s)
+[12-07 16:20:22]   [hnet t3] step 2000/4000 loss 0.0259 reg 6.166e+00 (881s)
+[12-07 16:26:50]   [hnet t3] step 3000/4000 loss 0.0263 reg 5.422e+00 (1269s)
+[12-07 16:33:07]   [hnet t3] step 4000/4000 loss 0.0265 reg 5.066e+00 (1646s)
+[12-07 16:33:30]   quality after task 3, task 0: eval_acc 0.942, fid_val 16.945, fid_test 21.607
+[12-07 16:33:51]   quality after task 3, task 1: eval_acc 0.896, fid_val 31.452, fid_test 31.628
+[12-07 16:34:12]   quality after task 3, task 2: eval_acc 0.683, fid_val 147.016, fid_test 150.110
+[12-07 16:34:33]   quality after task 3, task 3: eval_acc 0.141, fid_val 447.313, fid_test 451.321
+[12-07 16:34:34] task 3 done: train 27.4 min, quality eval 86s
+[12-07 16:34:34] task 4 classes (8, 9): 10620 training examples
+[12-07 16:40:42]   [hnet t4] step 1000/4000 loss 0.0286 reg 7.174e+00 (368s)
+[12-07 16:46:27]   [hnet t4] step 2000/4000 loss 0.0272 reg 5.228e+00 (714s)
+[12-07 16:52:44]   [hnet t4] step 3000/4000 loss 0.0291 reg 4.943e+00 (1090s)
+[12-07 16:58:50]   [hnet t4] step 4000/4000 loss 0.0270 reg 4.620e+00 (1457s)
+[12-07 16:59:19]   quality after task 4, task 0: eval_acc 0.950, fid_val 16.105, fid_test 20.075
+[12-07 16:59:44]   quality after task 4, task 1: eval_acc 0.885, fid_val 28.988, fid_test 28.097
+[12-07 17:00:06]   quality after task 4, task 2: eval_acc 0.708, fid_val 139.331, fid_test 142.956
+[12-07 17:00:26]   quality after task 4, task 3: eval_acc 0.173, fid_val 421.154, fid_test 425.918
+[12-07 17:00:45]   quality after task 4, task 4: eval_acc 0.126, fid_val 393.759, fid_test 394.460
+[12-07 17:00:45] task 4 done: train 24.3 min, quality eval 114s
+[12-07 17:00:45] finished

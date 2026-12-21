@@ -1,0 +1,47 @@
+2026-12-07 14:47:39  [1/15] ext_merge_opus.yaml mnist1d/mlp full seed 0
+2026-12-07 14:47:42    already done (skipped)
+2026-12-07 14:47:42  [2/15] ext_merge_opus.yaml mnist1d/mlp last seed 0
+2026-12-07 15:01:58    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ds0-ms10: all=0.525 $4.81 14.2 min
+2026-12-07 15:01:58    stage 5 so far: $4.81 / 0.24 h  (stop at $208 / 12.3 h)
+2026-12-07 15:01:58  [3/15] ext_merge_opus.yaml mnist1d/mlp head seed 0
+2026-12-07 15:12:41    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ds0-ms10: all=0.448 $2.67 10.7 min
+2026-12-07 15:12:41    stage 5 so far: $7.49 / 0.42 h  (stop at $208 / 12.3 h)
+2026-12-07 15:12:41  [4/15] ext_merge_opus.yaml mnist1d/mlp full seed 1
+2026-12-07 15:56:19    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds1-ms11: all=0.403 $12.15 43.6 min
+2026-12-07 15:56:19    stage 5 so far: $19.64 / 1.14 h  (stop at $208 / 12.3 h)
+2026-12-07 15:56:19  [5/15] ext_merge_opus.yaml mnist1d/mlp last seed 1
+2026-12-07 16:35:02    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ds1-ms11: all=0.437 $12.96 38.7 min
+2026-12-07 16:35:02    stage 5 so far: $32.60 / 1.79 h  (stop at $208 / 12.3 h)
+2026-12-07 16:35:02  [6/15] ext_merge_opus.yaml mnist1d/mlp head seed 1
+2026-12-07 16:41:20    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ds1-ms11: all=0.439 $1.90 6.3 min
+2026-12-07 16:41:20    stage 5 so far: $34.50 / 1.89 h  (stop at $208 / 12.3 h)
+2026-12-07 16:41:20  [7/15] ext_merge_opus.yaml mnist1d/mlp full seed 2
+2026-12-07 16:59:49    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_ds2-ms12: all=0.432 $6.20 18.4 min
+2026-12-07 16:59:49    stage 5 so far: $40.70 / 2.20 h  (stop at $208 / 12.3 h)
+2026-12-07 16:59:49  [8/15] ext_merge_opus.yaml mnist1d/mlp last seed 2
+2026-12-07 17:39:13    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-last_ds2-ms12: all=0.465 $13.74 39.4 min
+2026-12-07 17:39:13    stage 5 so far: $54.44 / 2.86 h  (stop at $208 / 12.3 h)
+2026-12-07 17:39:13  [9/15] ext_merge_opus.yaml mnist1d/mlp head seed 2
+2026-12-07 17:44:54    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K25_fz-head_ds2-ms12: all=0.487 $1.46 5.6 min
+2026-12-07 17:44:54    stage 5 so far: $55.90 / 2.95 h  (stop at $208 / 12.3 h)
+2026-12-07 17:44:54  [10/15] ext_merge_opus_budget.yaml mnist1d/mlp  seed 0
+2026-12-07 18:26:48    llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds0-ms10: all=0.390 $7.66 21.4 min
+2026-12-07 18:26:48    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds0-ms10: all=0.440 $7.04 20.4 min
+2026-12-07 18:26:48    stage 5 so far: $70.59 / 3.65 h  (stop at $208 / 12.3 h)
+2026-12-07 18:26:48  [11/15] ext_merge_opus_budget.yaml mnist1d/mlp  seed 1
+2026-12-07 18:48:54    llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds1-ms11: all=0.395 $0.82 2.6 min
+2026-12-07 18:48:54    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds1-ms11: all=0.407 $6.29 19.4 min
+2026-12-07 18:48:54    stage 5 so far: $77.70 / 4.02 h  (stop at $208 / 12.3 h)
+2026-12-07 18:48:54  [12/15] ext_merge_opus_budget.yaml mnist1d/mlp  seed 2
+2026-12-07 19:38:47    llm-C1-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K0_ds2-ms12: all=0.398 $2.13 8.2 min
+2026-12-07 19:38:47    llm-C2-claude-opus-5-5-high_ext-mnist1d-mlp_merge-k10-o10-K10_ds2-ms12: all=0.407 $12.64 41.7 min
+2026-12-07 19:38:47    stage 5 so far: $92.47 / 4.85 h  (stop at $208 / 12.3 h)
+2026-12-07 19:38:47  [13/15] ext_loop_opus.yaml mnist1d/mlp  seed 0
+2026-12-07 19:38:49    already done (skipped)
+2026-12-07 19:38:49  [14/15] ext_loop_opus.yaml mnist1d/mlp  seed 1
+2026-12-07 19:45:31    loop-llm-claude-opus-5-5-high_ext-mnist1d-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds1-ms11: all=0.347 $1.66 6.7 min
+2026-12-07 19:45:31    stage 5 so far: $94.13 / 4.96 h  (stop at $208 / 12.3 h)
+2026-12-07 19:45:31  [15/15] ext_loop_opus.yaml mnist1d/mlp  seed 2
+2026-12-07 19:53:11    loop-llm-claude-opus-5-5-high_ext-mnist1d-mlp_ck0-5-10-20-40-e1-e3-K25-p10-pold_ds2-ms12: all=0.321 $1.68 7.6 min
+2026-12-07 19:53:11    stage 5 so far: $95.81 / 5.09 h  (stop at $208 / 12.3 h)
+2026-12-07 19:53:11  stage 5 DONE: $95.81 nominal, 5.09 h

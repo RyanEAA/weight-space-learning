@@ -1,0 +1,29 @@
+dataset,comparison,metric,mean,ci,n,verdict
+split_mnist,B1: B-reg − A-diff,task-1 sample eval-acc after final task,0.08,0.09377414219063673,3,NOT MET
+split_mnist,B1 (secondary): A-diff − B-reg,"task-1 FID (test) after final task, FID units (positive = B-reg better)",84.31952575154617,121.24119175002244,3,exploratory
+split_mnist,B-reg − B-embed-only,task-1 sample eval-acc after final task,0.0013333333333333346,0.007985385511444131,3,exploratory
+split_mnist,B-reg − A-per-task,task-1 sample eval-acc after final task,-0.030666666666666658,0.0493295794367578,3,exploratory
+split_mnist,B2: B2(B-reg) − HNET+ENT (authors' hypercl),CL3 accuracy,0.13507540000000004,0.5717935184891422,3,NOT MET
+split_mnist,"B2(B-reg) − HNET+ENT (hypercl, NaN-free entropy)",CL3 accuracy,0.13507540000000004,0.5717935184891422,3,exploratory
+split_mnist,B2(B-reg) − HNET+ENT (authors' hypercl),CL3 task-inference accuracy,0.13974206666666666,0.5670139880537721,3,exploratory
+split_mnist,diffusion classifier(B-reg) − HNET+ENT (authors' hypercl),CL3 accuracy,0.19674206666666672,0.286897221691768,3,exploratory
+split_mnist,B3: B-reg replay − A-diff replay (CL1),CL1 final average accuracy,-0.0022211336835572895,0.01559052687924608,3,NOT MET
+split_mnist,B3: B-reg replay − A-diff replay (CL2),CL2 final average accuracy,0.05403475075016132,0.14401676397625038,3,NOT MET
+split_mnist,B3: B-reg replay − A-diff replay (CL3),CL3 final average accuracy,0.05459267672208138,0.514770348050462,3,NOT MET
+split_mnist,Embedding-only: B2(B-embed-only) − B2(B-reg),CL3 accuracy,-0.5627,0.36736348682604714,3,NOT MET
+split_mnist,B-embed-only replay − B-reg replay,CL3 final average accuracy,-0.48977185066035966,0.3650188954545625,3,exploratory
+split_mnist,A-diff replay − A-VAE replay,CL3 final average accuracy,-0.23296626033288323,0.27425054639612995,3,exploratory
+split_mnist,A-diff replay − ER (A-matched buffer),CL3 final average accuracy,-0.1815776065494105,0.28357007017916447,3,exploratory
+mnist1d,B1: B-reg − A-diff,task-1 sample eval-acc after final task,0.13106666666666675,0.08844274533436422,3,exploratory
+mnist1d,B1 (secondary): A-diff − B-reg,"task-1 FID (test) after final task, FID units (positive = B-reg better)",103.63773392566058,35.29591171727609,3,exploratory
+mnist1d,B-reg − B-embed-only,task-1 sample eval-acc after final task,0.0006666666666666673,0.0028684351531663103,3,exploratory
+mnist1d,B-reg − A-per-task,task-1 sample eval-acc after final task,-0.011866666666666617,0.014099168511176687,3,exploratory
+mnist1d,"B2: B2(B-reg) − HNET+ENT (our reimpl., NaN-free entropy)",CL3 accuracy,0.10111111111111115,0.05602073763587466,3,exploratory
+mnist1d,B2(B-reg) − HNET+ENT (hypercl on the CNN),CL3 accuracy,0.028611111111111143,0.12721244006234625,3,exploratory
+mnist1d,"B2(B-reg) − HNET+ENT (our reimpl., NaN-free entropy)",CL3 task-inference accuracy,,,0,exploratory
+mnist1d,"diffusion classifier(B-reg) − HNET+ENT (our reimpl., NaN-free entropy)",CL3 accuracy,0.22,0.04347240995563082,3,exploratory
+mnist1d,B3: B-reg replay − A-diff replay (CL3),CL3 final average accuracy,-0.030255780001126904,0.09463274655865504,3,exploratory
+mnist1d,Embedding-only: B2(B-embed-only) − B2(B-reg),CL3 accuracy,-0.1627777777777778,0.020106061760859585,3,exploratory
+mnist1d,B-embed-only replay − B-reg replay,CL3 final average accuracy,0.0,0.0,3,exploratory
+mnist1d,A-diff replay − A-VAE replay,CL3 final average accuracy,0.23380041135474236,0.08698756474181359,3,exploratory
+mnist1d,A-diff replay − ER (A-matched buffer),CL3 final average accuracy,-0.08288416834705754,0.037831631397955645,3,exploratory
